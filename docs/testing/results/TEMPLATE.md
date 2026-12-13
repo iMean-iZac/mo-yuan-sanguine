@@ -19,12 +19,14 @@
 
 ## Save context
 
-<!-- One column per save used, precise enough for someone else to load the same situation. -->
+<!-- One column per save used, precise enough for someone else to load the same situation.
+     Tempering: when another weapon's tempering is the switch, name it in brackets, for example
+     "tempered (Sanguine)". For the mod weapon's own tempering, write the state alone. -->
 
 | | Save 1 | Save 2 |
 | --- | --- | --- |
 | **Name / slot** | | |
-| **Tempering** | <untempered / tempered> | |
+| **Tempering** | <untempered / tempered> (<weapon>) | |
 | **NG level** | <NG / NG+ / NG+2 ...> | |
 | **Story progress** | <chapter or last boss beaten> | |
 | **Bell point** | <the bell point the save loads at> | |

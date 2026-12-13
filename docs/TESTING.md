@@ -23,7 +23,7 @@ before using it in a case.
 
 | Word | Meaning |
 | --- | --- |
-| **Tempered / untempered** | Whether the default Sanguine is tempered on the save in use. |
+| **Tempered / untempered** | The tempering state of a weapon. When another weapon's tempering is the switch, its name follows in brackets: **tempered (Sanguine)** means the default Sanguine is tempered. Alone, it means the mod weapon's own tempering. |
 | **NG+** | A save in New Game Plus. |
 | **Reference weapon** | The default Sanguine, which the mod never changes, used as the damage baseline. |
 
