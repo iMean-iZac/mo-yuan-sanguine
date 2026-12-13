@@ -3,6 +3,7 @@
 A first direction for the mod, not a promise. Subject 1.2 turns it into planned stages with
 their own IDs, and the list can change as probes find things out.
 Stage types are described in [the workflow](WORKFLOW.md#stage-types).
+What each release does for a player is in [the features](FEATURES.md).
 
 ## Decisions behind it
 
