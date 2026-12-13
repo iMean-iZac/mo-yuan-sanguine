@@ -26,6 +26,26 @@ down follow the same lifecycle without the build and test parts.
 9. **Squash-merge:** one commit per stage on `master`.
 10. **Status updated:** the stage is marked done on the status card.
 
+## Stage types
+
+Every stage has one type. The type decides what its plan must add to
+[the template](stages/TEMPLATE.md) and what "passed" means.
+
+| Type | What it does | The plan adds | Passes when |
+| --- | --- | --- | --- |
+| **Probe** | Finds facts in the game. Strictly read-only: it changes nothing in the game or the save. | The questions to answer, and the log line that answers each one. | Every question is answered with log evidence, and the game behaves exactly as without the mod. |
+| **Feature** | Changes what the mod does in game. | Unit tests for the logic, and the in-game cases. | Unit tests are green and every in-game case passed. |
+| **Tooling** | Test page, log watcher, CI or scripts. Changes nothing in game. | A dry run: how to try the tool once. | The dry run works on my PC. |
+| **Release** | Packaging, docs and store pages. | Zip layout, checksums, install steps, store page texts. | A clean install from the release zip passes the smoke cases. |
+
+A probe's findings go in `docs/findings/<ID>-<short-name>.md`, so later stages can cite them.
+
+### Naming
+
+A stage keeps its step ID and gets its type as a tag, for example **2.1.1 · Probe**. Its plan
+lives in `docs/stages/<ID>-<short-name>.md`, copied from the template. The order of the stages
+is in [the roadmap](ROADMAP.md).
+
 ## Architecture: light SOLID
 
 The mod follows the SOLID principles, implemented with the simplest Lua tools: modules, plain

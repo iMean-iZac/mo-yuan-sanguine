@@ -1,9 +1,10 @@
 # Stage <ID>: <name>
 
 <!-- Copy this file to docs/stages/<ID>-<short-name>.md and fill every section.
-     Delete a section only if it truly doesn't apply, and say why in one line. -->
+     Delete a section only if it truly doesn't apply, and say why in one line.
+     The type decides what the plan adds and when it passes: see "Stage types" in WORKFLOW.md. -->
 
-**Status:** Planned · **Depends on:** <IDs, or none> · **Build tag:** `<version>+stage-<ID>`
+**Type:** <Probe | Feature | Tooling | Release> · **Status:** Planned · **Depends on:** <IDs, or none> · **Build tag:** `<version>+stage-<ID>`
 
 ## Goal
 
