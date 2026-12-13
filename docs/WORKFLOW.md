@@ -116,12 +116,13 @@ Three layers, cheapest first:
 
 | Layer | Tool | Runs | Catches |
 | --- | --- | --- | --- |
-| Lint | [luacheck](https://github.com/lunarmodules/luacheck), settings in `.luacheckrc` | CI, every push | Globals, typos, unused variables |
-| Unit tests | [busted](https://lunarmodules.github.io/busted/) on Lua 5.4, added to CI with the first stage that has code | CI, every push | Logic mistakes in the `logic/` modules |
-| In-game round | Test page + live log watcher | By hand, once per dev build | Anything that touches the game |
+| Lint | [luacheck](https://github.com/lunarmodules/luacheck), settings in `.luacheckrc` | Locally before a dev build is shared (step 4), then CI on the pull request | Globals, typos, unused variables |
+| Unit tests | [busted](https://lunarmodules.github.io/busted/) on Lua 5.4, added to CI with the first stage that has code | Locally before a dev build is shared (step 4), then CI on the pull request | Logic mistakes in the `logic/` modules |
+| In-game round | Test page + live log watcher | By hand, once per dev build, before anything is pushed (step 6) | Anything that touches the game |
 
 Unit tests only cover code that doesn't call UE4SS, which is why the logic / game split above is a
-hard rule. A failing test fails the `build` check. Running the tests on a PC is optional.
+hard rule. A failing test stops the stage at step 4 and fails the `build` check on the pull request.
+Running the tests on your own PC is optional.
 
 In-game rounds read `UE4SS.log`. The test page tooling reads PBZModLoader's `loader.log` today
 and gets a UE4SS mode before the first in-game round.
