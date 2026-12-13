@@ -1,5 +1,8 @@
 # How this mod is built
 
+The **maintainer** is whoever owns the repository or fork: they validate designs, run the
+in-game rounds and merge.
+
 Every change to the mod goes through the same stage workflow. It keeps quality the same from
 stage to stage and lets anyone pick up the next stage without asking how things are done.
 
@@ -22,7 +25,7 @@ the pull requests are the record of what shipped.
 **Design**
 
 1. **Plan:** a stage plan written from [the template](stages/TEMPLATE.md), shared for review.
-2. **Design validated:** I say go. Nothing is implemented before that.
+2. **Design validated:** the maintainer says go. Nothing is implemented before that.
 
 **Build and test (nothing pushed)**
 
@@ -30,10 +33,10 @@ the pull requests are the record of what shipped.
 4. **Local checks:** luacheck and busted pass locally, the same checks CI runs.
 5. **Dev build shared:** a dev zip with the build tag set (see Versions), shared with the test
    page and a summary of the changes.
-6. **In-game test round:** I run the cases from the plan on the test page, with the live log
+6. **In-game test round:** the maintainer runs the cases from the plan, with the live log
    open. A failed case loops back to step 3 on the same branch.
 7. **Results recorded:** the round's results go in `docs/testing/results/` on the local branch.
-8. **Work validated:** I validate the tested result.
+8. **Work validated:** the maintainer validates the tested result.
 
 **Ship**
 
@@ -50,7 +53,7 @@ Every stage has one type. The type decides what its plan must add to
 | --- | --- | --- | --- |
 | **Probe** | Finds facts in the game. Strictly read-only: it changes nothing in the game or the save. | The questions to answer, and the log line that answers each one. | Every question is answered with log evidence, and the game behaves exactly as without the mod. |
 | **Feature** | Changes what the mod does in game. | Unit tests for the logic, and the in-game cases. | Unit tests are green and every in-game case passed. |
-| **Tooling** | Test page, log watcher, CI or scripts. Changes nothing in game. | A dry run: how to try the tool once. | The dry run works on my PC. |
+| **Tooling** | Test page, log watcher, CI or scripts. Changes nothing in game. | A dry run: how to try the tool once. | The dry run works on the maintainer's PC. |
 | **Release** | Packaging, docs and store pages. | Zip layout, checksums, install steps, store page texts. | A clean install from the release zip passes the smoke cases. |
 
 A probe's findings go in `docs/findings/<ID>-<short-name>.md`, so later stages can cite them.
@@ -112,26 +115,8 @@ today. "Might need it later" isn't enough.
 
 ## Testing
 
-Three layers, cheapest first:
-
-| Layer | Tool | Runs | Catches |
-| --- | --- | --- | --- |
-| Lint | [luacheck](https://github.com/lunarmodules/luacheck), settings in `.luacheckrc` | Locally before a dev build is shared (step 4), then CI on the pull request | Globals, typos, unused variables |
-| Unit tests | [busted](https://lunarmodules.github.io/busted/) on Lua 5.4, added to CI with the first stage that has code | Locally before a dev build is shared (step 4), then CI on the pull request | Logic mistakes in the `logic/` modules |
-| In-game round | Test page + live log watcher | By hand, once per dev build, before anything is pushed (step 6) | Anything that touches the game |
-
-Unit tests only cover code that doesn't call UE4SS, which is why the logic / game split above is a
-hard rule. A failing test stops the stage at step 4 and fails the `build` check on the pull request.
-Running the tests on your own PC is optional.
-
-In-game rounds read `UE4SS.log`. The test page tooling reads PBZModLoader's `loader.log` today
-and gets a UE4SS mode before the first in-game round.
-
-Rules for test rounds:
-
-- Never save the game during a test round.
-- Every in-game case lists its steps, the log lines expected and the log lines that must not appear.
-- A case passes only on what is seen in game and in the log, never on the code alone.
+How to test the mod, the words test cases use, and where results are kept are all in
+[TESTING.md](TESTING.md).
 
 ## Branches, commits and versions
 
@@ -141,7 +126,7 @@ Rules for test rounds:
 - Test builds keep the release version and add a build tag (for example `1.0.0+stage-2.1`),
   printed in the mod's start-up log line. Releases have no build tag.
 - `CHANGELOG.md` gets a line for every change players can notice.
-- Each test round's results are saved as `docs/testing/results/<date>-<stage>-run<n>.md`.
+- Each test round gets its own results file (see [TESTING.md](TESTING.md#where-results-live)).
 
 ## Definition of done
 
@@ -149,7 +134,7 @@ A stage is done when all of these are true:
 
 - [ ] CI `build` is green on the merged commit.
 - [ ] Its in-game test round passed and the results are committed.
-- [ ] New and changed functions have their annotations (see the documentation rules in the Lua cheatsheet).
+- [ ] New and changed functions have their annotations ([LuaCATS](https://luals.github.io/wiki/annotations/) `---@param`, `---@return`).
 - [ ] README and CHANGELOG are updated when players would notice the change.
 - [ ] Anything the stage changes in the game is undone when the mod stops or restarts.
 - [ ] The status card shows the stage as done.
