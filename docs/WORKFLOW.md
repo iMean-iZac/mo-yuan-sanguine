@@ -10,21 +10,36 @@ theme `1`, subject `1.2`, step `1.2.3`, and a step's items `a`, `b`, `c`. A depe
 written as the ID it waits on, for example "needs 1.1.3".
 
 A **stage** is one step that changes the mod's code. Steps that only decide or write things
-down follow the same lifecycle without the build and test parts.
+down follow the same lifecycle without steps 4 to 7: plan, go, draft shared, validated, then a
+pull request.
 
 ## Stage lifecycle
 
-1. **Plan:** a stage plan written from [the template](stages/TEMPLATE.md).
-2. **Go:** I approve the plan. Nothing is branched or coded before that.
-3. **Branch:** one branch per stage, from the latest `master`.
-4. **Code and unit tests:** the pure Lua logic gets unit tests in the same commit.
-5. **CI green:** the `build` check passes (lint and unit tests).
-6. **Dev build:** the zip from the CI run, with the build tag set (see Versions).
-7. **In-game test round:** the cases from the plan, run on a test page, with the live log open.
-8. **Results recorded:** the round's results go in `docs/testing/results/`. A failed round
-   loops back to step 4 on the same branch.
-9. **Squash-merge:** one commit per stage on `master`.
-10. **Status updated:** the stage is marked done on the status card.
+Two gates: a design is validated before anything is implemented, and work is tested and
+validated before anything is pushed. A pull request only ever holds validated, tested work, so
+the pull requests are the record of what shipped.
+
+**Design**
+
+1. **Plan:** a stage plan written from [the template](stages/TEMPLATE.md), shared for review.
+2. **Design validated:** I say go. Nothing is implemented before that.
+
+**Build and test (nothing pushed)**
+
+3. **Implement locally:** code and unit tests on a local branch from the latest `master`.
+4. **Local checks:** luacheck and busted pass locally, the same checks CI runs.
+5. **Dev build shared:** a dev zip with the build tag set (see Versions), shared with the test
+   page and a summary of the changes.
+6. **In-game test round:** I run the cases from the plan on the test page, with the live log
+   open. A failed case loops back to step 3 on the same branch.
+7. **Results recorded:** the round's results go in `docs/testing/results/` on the local branch.
+8. **Work validated:** I validate the tested result.
+
+**Ship**
+
+9. **Push and pull request:** one commit, pull request opened, CI `build` green.
+10. **Squash-merge:** one commit per stage on `master`.
+11. **Status updated:** the stage is marked done on the status card.
 
 ## Stage types
 
@@ -120,6 +135,7 @@ Rules for test rounds:
 ## Branches, commits and versions
 
 - One branch and one squash-merged commit per stage. `master` only changes through pull requests.
+- A branch is pushed only after its work is validated (lifecycle step 8).
 - Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 - Test builds keep the release version and add a build tag (for example `1.0.0+stage-2.1`),
   printed in the mod's start-up log line. Releases have no build tag.
