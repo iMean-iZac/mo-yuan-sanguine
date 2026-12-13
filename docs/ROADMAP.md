@@ -21,6 +21,8 @@ What each release does for a player is in [the features](FEATURES.md).
 
 ## Theme 2: v1.0.0 on the Wooden Sanguine
 
+In **Depends on**, each link is a stage that must be closed first (a hard dependency); "after"
+marks a soft one, see [the workflow](WORKFLOW.md#dependencies).
 Every Feature stage also passes F6 (safe to remove): with the mod removed, the test save loads
 with the Wooden Sanguine as in the base game.
 
@@ -28,30 +30,30 @@ with the Wooden Sanguine as in the base game.
 
 | ID | Stage | Goal | Done when | Depends on |
 | :--- | :--- | :--- | :--- | :--- |
-| 2.1.1 | UE4SS in this game | Learn how a UE4SS Lua mod runs here: the mod loads, where `UE4SS.log` is, how `require` finds files, the Wooden Sanguine's weapon config, the tempering flag, whether the moveset can change live, and Mods Menu for UE4SS mods (does UE4SS pass console commands, where the mods folder is from the game's working folder, which JSON library to use). | Every question is answered with a log line, and the game behaves exactly as without the mod. | none |
-| 2.1.2 | Mo Yuan in the base game | Find where the Mo Yuan moves live in the game's data, and what the black, grip and red attacks are, so they can be left out. | Every question is answered with a log line, and the game behaves exactly as without the mod. | needs 2.1.1 |
-| 2.1.3 | Damage and weapon upgrades | Find what a weapon upgrade changes (base attack, multipliers or weapon power), on the default Sanguine and the Wooden, at two upgrade levels, on the dummy. | Every question is answered with a log line or a dummy measurement, and the game behaves exactly as without the mod. | needs 2.1.1 |
+| <a id="s2-1-1"></a>2.1.1 | UE4SS in this game | Learn how a UE4SS Lua mod runs here: the mod loads, where `UE4SS.log` is, how `require` finds files, the Wooden Sanguine's weapon config, the tempering flag, whether the moveset can change live, and Mods Menu for UE4SS mods (does UE4SS pass console commands, where the mods folder is from the game's working folder, which JSON library to use). | Every question is answered with a log line, and the game behaves exactly as without the mod. | none |
+| <a id="s2-1-2"></a>2.1.2 | Mo Yuan in the base game | Find where the Mo Yuan moves live in the game's data, and what the black, grip and red attacks are, so they can be left out. | Every question is answered with a log line, and the game behaves exactly as without the mod. | [2.1.1](#s2-1-1) |
+| <a id="s2-1-3"></a>2.1.3 | Damage and weapon upgrades | Find what a weapon upgrade changes (base attack, multipliers or weapon power), on the default Sanguine and the Wooden, at two upgrade levels, on the dummy. | Every question is answered with a log line or a dummy measurement, and the game behaves exactly as without the mod. | [2.1.1](#s2-1-1) |
 
 ### 2.2 Tooling
 
 | ID | Stage | Goal | Done when | Depends on |
 | :--- | :--- | :--- | :--- | :--- |
-| 2.2.1 | Test tools | The [test tools](https://github.com/iMean-iZac/mo-yuan-sanguine-test-skill) read `UE4SS.log` and build the round's test page; busted unit tests run in CI. | A dry run works on the maintainer's PC, and CI runs busted. | needs 2.1.1 |
+| <a id="s2-2-1"></a>2.2.1 | Test tools | The [test tools](https://github.com/iMean-iZac/mo-yuan-sanguine-test-skill) read `UE4SS.log` and build the round's test page; busted unit tests run in CI. | A dry run works on the maintainer's PC, and CI runs busted. | [2.1.1](#s2-1-1) |
 
 ### 2.3 Features
 
 | ID | Stage | Features | Done when | Depends on |
 | :--- | :--- | :--- | :--- | :--- |
-| 2.3.1 | Untempered | F1 Prologue moves, F7 start-up line | Unit tests pass and every in-game case passes on an untempered save. | needs 2.1.1, 2.2.1 |
-| 2.3.2 | Damage | F4 Damage scale | Unit tests pass and the dummy damage matches the reference weapon in the same round. | needs 2.1.3, 2.3.1 |
-| 2.3.3 | Mods Menu | F5 settings (Enabled, Look, Damage scale) | Unit tests pass, every row shows, is saved and takes effect in game. | needs 2.3.1, after 2.3.2 |
-| 2.3.4 | Tempered | F2 Mo Yuan moves, F3 the switch, H1 moveset choice (test builds) | Unit tests pass and every in-game case passes on untempered, tempered and NG+ saves. | needs 2.1.2, 2.3.1, 2.3.3 |
+| <a id="s2-3-1"></a>2.3.1 | Untempered | F1 Prologue moves, F7 start-up line | Unit tests pass and every in-game case passes on an untempered save. | [2.1.1](#s2-1-1), [2.2.1](#s2-2-1) |
+| <a id="s2-3-2"></a>2.3.2 | Damage | F4 Damage scale | Unit tests pass and the dummy damage matches the reference weapon in the same round. | [2.1.3](#s2-1-3), [2.3.1](#s2-3-1) |
+| <a id="s2-3-3"></a>2.3.3 | Mods Menu | F5 settings (Enabled, Look, Damage scale) | Unit tests pass, every row shows, is saved and takes effect in game. | [2.3.1](#s2-3-1), after [2.3.2](#s2-3-2) |
+| <a id="s2-3-4"></a>2.3.4 | Tempered | F2 Mo Yuan moves, F3 the switch, H1 moveset choice (test builds) | Unit tests pass and every in-game case passes on untempered, tempered and NG+ saves. | [2.1.2](#s2-1-2), [2.3.1](#s2-3-1), [2.3.3](#s2-3-3) |
 
 ### 2.4 Release
 
 | ID | Stage | Goal | Done when | Depends on |
 | :--- | :--- | :--- | :--- | :--- |
-| 2.4.1 | v1.0.0 | Package, document and publish v1.0.0. | A clean install from the release zip passes the smoke cases. | needs 2.3.1, 2.3.2, 2.3.3, 2.3.4 |
+| <a id="s2-4-1"></a>2.4.1 | v1.0.0 | Package, document and publish v1.0.0. | A clean install from the release zip passes the smoke cases. | [2.3.1](#s2-3-1), [2.3.2](#s2-3-2), [2.3.3](#s2-3-3), [2.3.4](#s2-3-4) |
 
 ## Later: a weapon of its own
 
@@ -59,10 +61,10 @@ Not numbered yet: this becomes Theme 3 once v1.0.0 is out.
 
 | Type | Stage | Depends on |
 | :--- | :--- | :--- |
-| Probe | Can a new inventory item exist: a new weapon table row, adding it to the backpack, and what a save does if the mod is removed. | needs 2.1.1, after 2.4.1 |
-| Feature | A new weapon item carries the moveset, and the Wooden Sanguine goes back to normal. | needs 2.4.1 and the probe above |
-| Feature | Its own identity: name and inventory picture (the picture needs a cooked `.pak`). | needs the new item |
-| Release | The new-weapon version. | needs the two features above |
+| Probe | Can a new inventory item exist: a new weapon table row, adding it to the backpack, and what a save does if the mod is removed. | [2.1.1](#s2-1-1), after [2.4.1](#s2-4-1) |
+| Feature | A new weapon item carries the moveset, and the Wooden Sanguine goes back to normal. | 2.4.1 and the probe above |
+| Feature | Its own identity: name and inventory picture (the picture needs a cooked `.pak`). | the new item |
+| Release | The new-weapon version. | the two features above |
 
 ## Dependency graph
 
