@@ -1,6 +1,6 @@
 # Results: stage <ID>, run <n>
 
-<!-- Copy to docs/testing/results/<YYYY-MM-DD>-<stage ID>-run<n>.md. See docs/TESTING.md. -->
+<!-- Results template v1. Copy to docs/testing/results/<YYYY-MM-DD>-<stage ID>-run<n>.md. See docs/TESTING.md. -->
 
 **Tested:** <one or two sentences: what this round checks, and what changed since the last run>
 
