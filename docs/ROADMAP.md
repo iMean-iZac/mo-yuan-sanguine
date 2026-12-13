@@ -19,7 +19,7 @@ What each release does for a player is in [the features](FEATURES.md).
 - **Mods Menu comes before the tempered moveset.** Players on an untempered save get their
   settings first, and the tempered stage can use the test-only moveset choice (H1) from the menu.
 
-## Theme 2: v1.0.0 on the Wooden Sanguine
+## Theme 2 v1.0.0 on the Wooden Sanguine
 
 In **Depends on**, each link is a stage that must be closed first (a hard dependency); "after"
 marks a soft one, see [the workflow](WORKFLOW.md#dependencies).
