@@ -107,7 +107,7 @@ rule for this mod.
 
 | What happened | What we do now |
 | --- | --- |
-| The swap was **built before probing the game**, so the effect of tempering the Sanguine **only showed up after release**. | **No Feature stage starts without a passed Probe** that answered its questions. |
+| The swap was **built before probing the game**, so the effect of tempering the Sanguine **only showed up after release**. | ***No Feature stage starts*** **without a** ***passed Probe*** that answered its questions. |
 | The Weapon Art plan **assumed** the Art lived in Weapon Combos; a probe later **proved it didn't**. | Every **assumption is written as a question for a probe**, never as a fact in a plan. |
 | **Moving weapons between slots** mixed weapons up (v0.2.1). | The mod **never moves items between slots**. |
 | Test rounds covered **only the save at hand**. | Every Feature round **tests both tempering states**, and **NG+** when the stage touches tempering. |
