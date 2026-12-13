@@ -1,0 +1,14 @@
+# Build output
+dist/
+release-check/
+*.zip
+
+# Logs (UE4SS.log, loader.log copies)
+*.log
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
