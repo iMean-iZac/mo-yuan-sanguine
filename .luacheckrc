@@ -12,5 +12,5 @@ read_globals = {
     "FindFirstOf", "FindAllOf", "FindObject", "FindObjects", "StaticFindObject", "StaticConstructObject",
     "LoadAsset", "CreateInvalidObject", "FName", "FText", "UEHelpers",
     "Key", "ModifierKey", "PropertyTypes", "EObjectFlags", "EInternalObjectFlags",
-    "ModRef", "IterateGameDirectories", "print",
+    "ModRef", "IterateGameDirectories", "print", "UE4SS",
 }
