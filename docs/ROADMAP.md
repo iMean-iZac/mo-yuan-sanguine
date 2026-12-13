@@ -35,6 +35,19 @@ Stage types are described in [the workflow](WORKFLOW.md#stage-types).
 | 10 | Feature | Its own identity: name and inventory picture (the picture needs a cooked `.pak`). |
 | 11 | Release | The new-weapon version (version number decided in subject 1.2). |
 
+## Lessons from the TypeScript version
+
+The first version of this weapon, built with PBZModLoader, taught us these. Each one is now a
+rule for this mod.
+
+| What happened | What we do now |
+| --- | --- |
+| The swap was built before probing the game, so the effect of tempering the Sanguine only showed up after release. | No Feature stage starts without a passed Probe that answered its questions. |
+| The Weapon Art plan assumed the Art lived in Weapon Combos; a probe later proved it didn't. | Every assumption is written as a question for a probe, never as a fact in a plan. |
+| Moving weapons between slots mixed weapons up (v0.2.1). | The mod never moves items between slots. |
+| Test rounds covered only the save at hand. | Every Feature round tests both tempering states, and NG+ when the stage touches tempering. |
+| Designs went straight to code and builds were tested after being pushed. | Designs are validated before any implementation, and work is tested before any pull request (see [the workflow](WORKFLOW.md#stage-lifecycle)). |
+
 ## Ideas for later
 
 Not scheduled. To look at once we have more experience with modding this game.
