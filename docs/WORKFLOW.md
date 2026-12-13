@@ -26,6 +26,55 @@ down follow the same lifecycle without the build and test parts.
 9. **Squash-merge:** one commit per stage on `master`.
 10. **Status updated:** the stage is marked done on the status card.
 
+## Architecture: light SOLID
+
+The mod follows the SOLID principles, implemented with the simplest Lua tools: modules, plain
+tables and functions passed in. No class hierarchies, no frameworks.
+
+### Three layers (hard rule)
+
+| Layer | Folder | Does | May call UE4SS | Tested by |
+| --- | --- | --- | --- | --- |
+| Logic | `Scripts/logic/` | Every decision (which moveset, which scale, what to restore) | Never | Unit tests in CI |
+| Game | `Scripts/game/` | Reads and writes the game; makes no decisions | Yes, only here | In-game rounds |
+| Entry | `Scripts/main.lua` | Wires the layers together, registers hooks | Only to register hooks | In-game rounds |
+
+A function that makes a choice goes in `logic/`. A function that touches the game goes in
+`game/` and makes no choice. Dependencies point one way: entry → logic and game.
+
+### The principles, the light way
+
+| Principle | What we keep | How in Lua |
+| --- | --- | --- |
+| Single responsibility | One job per module | `logic/moveset.lua` decides, `game/weapons.lua` reads and writes, `log.lua` logs |
+| Open/closed | Add behaviour without editing working code | Data tables: a new state is a new row in a config table, not a new `if` branch |
+| Liskov substitution | Any stand-in can replace the real thing | A test fake has the same functions and return types as the game module, checked by its `---@class` contract |
+| Interface segregation | Callers only see what they use | Each game module exposes 2 to 4 functions, not one big "Game" object |
+| Dependency inversion | Logic never reaches for the game itself | `main.lua` passes the game module in (`moveset.new(game.player)`); tests pass a fake |
+
+### Too heavy for Lua
+
+- **Inheritance chains** built with metatables: slow lookups, unclear errors, nothing checks overrides.
+- **Abstract base classes** that error on every method: the missing override only shows when that line runs in game. A `---@class` annotation is the contract instead.
+- **An interface for a single implementation**: the test fake is the only other one needed.
+- **Factories, DI containers, service locators**: `main.lua` wires by hand. Global registries also leak when UE4SS restarts mods, because it runs `main.lua` again.
+- **Getters and setters for every field**: read fields directly; use functions only where a change must trigger something.
+- **Event buses** for one or two listeners: call directly.
+- **One module per tiny function**: group by job; every `require` path must match UE4SS's search rules.
+
+An abstraction stays only if a test needs it (a fake) or a second real implementation exists
+today. "Might need it later" isn't enough.
+
+## Logging
+
+- Every line starts with `[MoYuanSanguine]`, so the live log watcher can filter and colour it.
+- Levels: `debug` (off in releases), `info`, `warn`, `error`. All logging goes through `log.lua`.
+- The mod logs its start line with version and build tag, every state change once
+  (for example "moveset -> Prologue"), and every error with what it was doing. Never once per tick.
+- Each stage plan lists its log lines; in-game cases name the lines expected and the lines that must not appear.
+- Still to confirm in the first probe: where `UE4SS.log` is written in the game folder, and how
+  UE4SS's `print` handles line endings.
+
 ## Testing
 
 Three layers, cheapest first:
@@ -33,11 +82,11 @@ Three layers, cheapest first:
 | Layer | Tool | Runs | Catches |
 | --- | --- | --- | --- |
 | Lint | [luacheck](https://github.com/lunarmodules/luacheck), settings in `.luacheckrc` | CI, every push | Globals, typos, unused variables |
-| Unit tests | [busted](https://lunarmodules.github.io/busted/) | CI, every push | Logic mistakes in the pure Lua modules |
+| Unit tests | [busted](https://lunarmodules.github.io/busted/) on Lua 5.4, added to CI with the first stage that has code | CI, every push | Logic mistakes in the `logic/` modules |
 | In-game round | Test page + live log watcher | By hand, once per dev build | Anything that touches the game |
 
-Unit tests only cover code that doesn't call UE4SS. That is why game access stays in its own
-thin layer and the decisions live in plain Lua modules that can run outside the game.
+Unit tests only cover code that doesn't call UE4SS, which is why the logic / game split above is a
+hard rule. A failing test fails the `build` check. Running the tests on a PC is optional.
 
 In-game rounds read `UE4SS.log`. The test page tooling reads PBZModLoader's `loader.log` today
 and gets a UE4SS mode before the first in-game round.
