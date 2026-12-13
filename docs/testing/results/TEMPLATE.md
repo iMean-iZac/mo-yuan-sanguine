@@ -14,6 +14,7 @@
 | **Game build** | <build number> |
 | **UE4SS** | <version> |
 | **Mods Menu** | <version> |
+| **Mods Menu UE4SS Bridge** | <version> |
 | **Save type** | <untempered / tempered / NG+> (details in *Save context* below) |
 
 ## Save context

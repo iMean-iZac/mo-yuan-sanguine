@@ -49,7 +49,7 @@ before using it in a case.
 You need:
 
 - Phantom Blade Zero, with the game build noted in each results file.
-- UE4SS and Mods Menu, at the versions listed in the README.
+- UE4SS, Mods Menu and its UE4SS Bridge, at the versions listed in the README.
 - A damage-test tool for the dummy (chosen in the Tooling stage, see [the roadmap](ROADMAP.md)).
 - Test saves: at least one **untempered** and one **tempered**, and an **NG+** save for stages
   that touch tempering. Keep a backup of each.
@@ -106,7 +106,7 @@ A damage case also gives the expected line, written as
 Copy [the results template](testing/results/TEMPLATE.md). It has:
 
 - **Summary:** what the round tests, and the result it is looking for.
-- **Header:** stage, build tag, date, game build, UE4SS and Mods Menu versions, save type
+- **Header:** stage, build tag, date, game build, UE4SS, Mods Menu and Mods Menu UE4SS Bridge versions, save type
   (**untempered**, **tempered** or **NG+**).
 - **Save context:** for each save used, everything needed to load the same situation again:
   tempering, NG level, story progress, **bell point**, weapons equipped, other switches and
