@@ -12,7 +12,7 @@ Priorities: **Must** holds back the release; **Should** is planned for the relea
 ### Must: v1.0.0 is not released without these
 
 | ID | Feature | Done when (what a player sees) | Depends on |
-| --- | --- | --- | --- |
+| :--- | :--- | :--- | :--- |
 | F1 | **Prologue moves while the Sanguine is untempered.** The Wooden Sanguine plays with the Prologue Sanguine's moves and look. | With the default Sanguine untempered, every attack of the Wooden Sanguine is the Prologue Sanguine's, with its look and trail. | needs probe 1 |
 | F2 | **Mo Yuan moves once the Sanguine is tempered.** The Wooden Sanguine plays a curated Mo Yuan moveset, without the black, grip and red attacks. | With the default Sanguine tempered, the Wooden Sanguine plays the curated Mo Yuan moves, and none of the black, grip or red attacks. | needs probe 2 |
 | F3 | **The switch between the two movesets.** Two options, decided from probe 1's findings: **(1) preferred:** the moveset changes as soon as the Sanguine is tempered; **(2)** it changes at the next save load. | (1) Tempering the Sanguine changes the Wooden's moves without reloading. (2) After tempering, the next save load shows the new moves. | needs probe 1 |
@@ -23,7 +23,7 @@ Priorities: **Must** holds back the release; **Should** is planned for the relea
 ### Should: bonus, planned for v1.0.0 but can move to a later release
 
 | ID | Feature | Done when (what a player sees) | Depends on |
-| --- | --- | --- | --- |
+| :--- | :--- | :--- | :--- |
 | F5 | **Mods Menu settings:** Enabled, Look and Damage scale, as in the TS version. | Each setting shows in Mods Menu, is saved, and takes effect as its row says. | needs probe 1 |
 
 ### Could
@@ -33,7 +33,7 @@ None yet.
 ### Test helper
 
 | ID | Helper | Done when |
-| --- | --- | --- |
+| :--- | :--- | :--- |
 | H1 | **Moveset choice:** Auto (follows the Sanguine's tempering), Always Prologue, Always Mo Yuan. Shown in test builds only, so a round can test both movesets on one save. It is built as a normal Mods Menu setting, so it can become a player feature later. | In a test build, each choice gives the matching moves; in a release build the row is not shown. |
 
 ## Open decisions
