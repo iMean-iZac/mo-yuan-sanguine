@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+    tags-ignore: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The job is named "build" because the master ruleset requires a check with that name.
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install luacheck
+        run: sudo apt-get update -q && sudo apt-get install -y -q lua-check
+
+      - name: Lint the Lua code
+        run: |
+          if find . -name '*.lua' -not -path './.git/*' | grep -q .; then
+            luacheck --no-color .
+          else
+            echo "No Lua files yet: nothing to lint."
+          fi
