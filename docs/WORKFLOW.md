@@ -72,8 +72,14 @@ A stage lists what it depends on in its plan's **Depends on** field:
   it is done. This is how "no Feature without a passed Probe behind it" is checked.
 - **Soft** (`after 2.1.1`): better in that order, but not blocking.
 
-Stages whose hard dependencies are all done may be prepared side by side, but only one in-game
-round runs at a time, so results never mix builds.
+Rules for starting a stage:
+
+- A stage with hard dependencies starts no work (no implementation, build or test) until every
+  stage it needs is **closed**: squash-merged and marked done (lifecycle steps 10 and 11).
+- Planning is never blocked: a stage's plan can be written and reviewed while the stages it needs
+  are still open.
+- Stages with no dependency between them may run in parallel, but it is not recommended. Even
+  then, only one in-game round runs at a time, so results never mix builds.
 
 Dependencies outside this repository are written down too:
 
