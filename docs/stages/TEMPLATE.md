@@ -4,7 +4,7 @@
      Delete a section only if it truly doesn't apply, and say why in one line.
      The type decides what the plan adds and when it passes: see "Stage types" in WORKFLOW.md. -->
 
-**Type:** <Probe | Feature | Tooling | Release> · **Status:** Planned · **Depends on:** <IDs, or none> · **Build tag:** `<version>+stage-<ID>`
+**Type:** <Probe | Feature | Tooling | Release> · **Status:** Planned · **Depends on:** <needs ID, after ID, or none> · **Build tag:** `<version>+stage-<ID>`
 
 ## Goal
 
