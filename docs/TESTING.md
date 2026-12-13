@@ -15,6 +15,7 @@ before using it in a case.
 | --- | --- |
 | **Restart** | Return to the main menu and load the save. |
 | **Relaunch** | Quit the game completely and start it again. |
+| **Bell point** | The in-game bell point the save loads at. Results name it so a round can start from the same place. |
 | **Test save** | A save kept only for testing. It is never saved over during a round. |
 | **Equip** | Select the weapon in the inventory and leave the menu. |
 
@@ -105,7 +106,10 @@ A damage case also gives the expected line, written as
 Copy [the results template](testing/results/TEMPLATE.md). It has:
 
 - **Summary:** what the round tests, and the result it is looking for.
-- **Header:** stage, build tag, date, game build, UE4SS and Mods Menu versions, saves used.
+- **Header:** stage, build tag, date, game build, UE4SS and Mods Menu versions.
+- **Save context:** for each save used, everything needed to load the same situation again:
+  tempering, NG level, story progress, **bell point**, weapons equipped, other switches and
+  Mods Menu settings.
 - **Cases:** one row per case, with its verdict (**Pass**, **To confirm** or **Not pass**), the
   log lines that prove it, and notes.
 - **Round verdict:** passed or not, and, if not, what changes before the next run.

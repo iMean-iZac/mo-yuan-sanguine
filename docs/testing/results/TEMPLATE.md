@@ -14,7 +14,22 @@
 | **Game build** | <build number> |
 | **UE4SS** | <version> |
 | **Mods Menu** | <version> |
-| **Saves used** | <untempered / tempered / NG+> |
+| **Saves used** | See *Save context* below |
+
+## Save context
+
+<!-- One column per save used, precise enough for someone else to load the same situation. -->
+
+| | Save 1 | Save 2 |
+| --- | --- | --- |
+| **Name / slot** | | |
+| **Tempering** | <untempered / tempered> | |
+| **NG level** | <NG / NG+ / NG+2 ...> | |
+| **Story progress** | <chapter or last boss beaten> | |
+| **Bell point** | <the bell point the save loads at> | |
+| **Weapons equipped** | <both weapon slots, with their level> | |
+| **Other switches** | <anything else that can change behaviour: difficulty, items, other mods enabled> | |
+| **Mods Menu settings** | <non-default settings, or "defaults"> | |
 
 ## Cases
 
