@@ -14,7 +14,7 @@
 | **Game build** | <build number> |
 | **UE4SS** | <version> |
 | **Mods Menu** | <version> |
-| **Saves used** | See *Save context* below |
+| **Save type** | <untempered / tempered / NG+> (details in *Save context* below) |
 
 ## Save context
 

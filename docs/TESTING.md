@@ -106,7 +106,8 @@ A damage case also gives the expected line, written as
 Copy [the results template](testing/results/TEMPLATE.md). It has:
 
 - **Summary:** what the round tests, and the result it is looking for.
-- **Header:** stage, build tag, date, game build, UE4SS and Mods Menu versions.
+- **Header:** stage, build tag, date, game build, UE4SS and Mods Menu versions, save type
+  (**untempered**, **tempered** or **NG+**).
 - **Save context:** for each save used, everything needed to load the same situation again:
   tempering, NG level, story progress, **bell point**, weapons equipped, other switches and
   Mods Menu settings.
