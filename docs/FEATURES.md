@@ -39,14 +39,22 @@ None yet.
 
 ## Open decisions
 
-- **Weapon Art.** Not decided yet. Ideas so far: untempered, Infernal Rouge's second state or the
-  Prologue Sanguine's Art; tempered, the grip attack as the Art, with the untempered Art kept as a
-  combo pattern. Until it is decided, v1.0.0 leaves the Weapon Art as the game does it.
+- ***Untempered Weapon Art.*** Not decided yet: the wish is an Art **better than** Infernal
+  Rouge's. Until it is decided, v1.0.0 leaves the Weapon Art as the game does it, in both
+  tempering states.
 
-## Not in v1.0.0
+## Later
 
-- A weapon of its own: a new inventory item, its name and picture (roadmap, Later).
-- The weapon's own tempering mechanic.
-- Damage auto-scaling, so players don't balance the weapon themselves.
+Wanted, but not in v1.0.0. **Next** is the following version (roadmap Later, to become Theme 3);
+**Later** waits for v1.0.0 and the item it names; **Idea** has no plan yet and waits for more
+experience with modding this game.
 
-Step 1.2.3 lists these in a **Later** section.
+| ID | Feature | When | Why it waits, and what for |
+| :--- | :--- | :--- | :--- |
+| L1 | ***A weapon of its own:*** a new inventory item carries the moveset, and the Wooden Sanguine goes back to normal. | Next | Waits for v1.0.0 and a probe of new items: a new weapon table row, save safety if the mod is removed, and whether the item **survives the NG to NG+ transition**. |
+| L2 | ***Its own identity:*** name and inventory picture. | Next | Waits for L1 A weapon of its own (same probe and version). The picture needs a **cooked `.pak`**. |
+| L3 | ***Tempered Weapon Art:*** Mo Yuan's **grip** (the ground punch). | Later | Not needed for v1.0.0. Waits for the Untempered Weapon Art decision and [2.1.2 Probe: Mo Yuan in the base game](ROADMAP.md#s2-1-2). Until then the tempered state keeps the untempered Art. |
+| L4 | ***Damage auto-scaling:*** the Wooden matches a reference weapon by itself, capped by story progress. | Later | Waits for [2.1.3 Probe: damage and weapon upgrades](ROADMAP.md#s2-1-3) and for Milestones. For v1.0.0, the **Mods Menu Damage scale** with the TS version's measures is enough. |
+| L5 | ***Sounds patch.*** | Later | Waits for a **sounds probe** (read-only): where the Sanguine's sounds live, and whether Lua can swap them or they need a cooked `.pak`. The probe decides its priority. |
+| L6 | ***Player moveset choice:*** H1 Moveset choice (test helper) offered to players. | Idea | H1 stays **test-only** for now. As a player setting, "Always Mo Yuan" **skips the tempering gate**, and each value needs its own in-game cases on every save type. |
+| L7 | ***Own tempering mechanic*** for the new weapon, instead of reading DSang's. | Idea | Waits for more experience. It **must carry the tempered state into NG+**, which DSang's tempering does for free. |

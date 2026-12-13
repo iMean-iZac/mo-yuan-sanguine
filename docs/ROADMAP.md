@@ -30,7 +30,7 @@ with the Wooden Sanguine as in the base game.
 
 | ID | Stage | Goal | Done when | Depends on |
 | :--- | :--- | :--- | :--- | :--- |
-| <a id="s2-1-1"></a>2.1.1 | UE4SS in this game | Learn how a UE4SS Lua mod runs here: the mod loads, where `UE4SS.log` is, how `require` finds files, the Wooden Sanguine's weapon config, the tempering flag, whether the moveset can change live, and Mods Menu for UE4SS mods (does UE4SS pass console commands, where the mods folder is from the game's working folder, which JSON library to use). | Every question is answered with a log line, and the game behaves exactly as without the mod. | none |
+| <a id="s2-1-1"></a>2.1.1 | UE4SS in this game | Learn how a UE4SS Lua mod runs here: the mod loads, where `UE4SS.log` is, how `require` finds files, the Wooden Sanguine's weapon config, the tempering flag and whether it survives the NG to NG+ transition, whether the moveset can change live, and Mods Menu for UE4SS mods (does UE4SS pass console commands, where the mods folder is from the game's working folder, which JSON library to use). | Every question is answered with a log line, and the game behaves exactly as without the mod. | none |
 | <a id="s2-1-2"></a>2.1.2 | Mo Yuan in the base game | Find where the Mo Yuan moves live in the game's data, and what the black, grip and red attacks are, so they can be left out. | Every question is answered with a log line, and the game behaves exactly as without the mod. | [2.1.1 Probe: UE4SS in this game](#s2-1-1) |
 | <a id="s2-1-3"></a>2.1.3 | Damage and weapon upgrades | Find what a weapon upgrade changes (base attack, multipliers or weapon power), on the default Sanguine and the Wooden, at two upgrade levels, on the dummy. | Every question is answered with a log line or a dummy measurement, and the game behaves exactly as without the mod. | [2.1.1 Probe: UE4SS in this game](#s2-1-1) |
 
@@ -61,7 +61,7 @@ Not numbered yet: this becomes Theme 3 once v1.0.0 is out.
 
 | Type | Stage | Depends on |
 | :--- | :--- | :--- |
-| Probe | Can a new inventory item exist: a new weapon table row, adding it to the backpack, and what a save does if the mod is removed. | [2.1.1 Probe: UE4SS in this game](#s2-1-1)<br>after [2.4.1 Release: v1.0.0](#s2-4-1) |
+| Probe | Can a new inventory item exist: a new weapon table row, adding it to the backpack, what a save does if the mod is removed, and whether the item survives the NG to NG+ transition. | [2.1.1 Probe: UE4SS in this game](#s2-1-1)<br>after [2.4.1 Release: v1.0.0](#s2-4-1) |
 | Feature | A new weapon item carries the moveset, and the Wooden Sanguine goes back to normal. | [2.4.1 Release: v1.0.0](#s2-4-1)<br>the probe above |
 | Feature | Its own identity: name and inventory picture (the picture needs a cooked `.pak`). | the new item |
 | Release | The new-weapon version. | the two features above |
@@ -115,6 +115,5 @@ rule for this mod.
 
 ## Ideas for later
 
-Not scheduled. To look at once we have more experience with modding this game.
-
-- The new weapon's own tempering mechanic, instead of reading the Sanguine's.
+Every feature that waits for a later version, with why it waits, is in
+[the features, Later](FEATURES.md#later).
