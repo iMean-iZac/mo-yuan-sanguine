@@ -68,7 +68,8 @@ Not numbered yet: this becomes Theme 3 once v1.0.0 is out.
 
 ## Dependency graph
 
-Solid arrows are hard dependencies, the dotted one is soft. See
+Solid arrows are hard dependencies, the dotted one is soft. Colours give the stage type: blue
+probe, purple tooling, green feature, amber release. See
 [the workflow](WORKFLOW.md#dependencies) for what they mean.
 
 ```mermaid
@@ -89,6 +90,14 @@ flowchart LR
   F2 --> R1
   F3 --> R1
   F4 --> R1
+  classDef probe fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+  classDef tooling fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
+  classDef feature fill:#dcfce7,stroke:#16a34a,color:#14532d
+  classDef release fill:#fef3c7,stroke:#d97706,color:#78350f
+  class P1,P2,P3 probe
+  class T1 tooling
+  class F1,F2,F3,F4 feature
+  class R1 release
 ```
 
 ## Lessons from the TypeScript version
