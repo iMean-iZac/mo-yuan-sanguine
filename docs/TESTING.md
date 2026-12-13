@@ -109,6 +109,9 @@ Copy [the results template](testing/results/TEMPLATE.md). It has:
 - **Cases:** one row per case, with its verdict (**Pass**, **To confirm** or **Not pass**), the
   log lines that prove it, and notes.
 - **Round verdict:** passed or not, and, if not, what changes before the next run.
+- **Hypotheses:** ideas raised during the round, even a passed one: something fixed that
+  revealed something else, an odd behaviour, a doubt. Each gets a follow-up (open, turned into a
+  new case, or dropped with a reason), so the results files keep a history of potential test cases.
 
 ## Test tools
 

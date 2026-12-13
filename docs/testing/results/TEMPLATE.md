@@ -25,3 +25,12 @@
 ## Round verdict
 
 **<Passed / Not passed>.** <If not passed: what changes before run <n+1>.>
+
+## Hypotheses
+
+<!-- Ideas raised during the round, even if it passed: something fixed that revealed something
+     else, an odd behaviour, a doubt. Each one is a candidate test case for a later round. -->
+
+| # | Seen during | Hypothesis | Could be tested by | Follow-up |
+| --- | --- | --- | --- | --- |
+| H1 | <case ID> | <what might be happening> | <a new case or a probe question> | <open / new case <ID> / dropped: why> |
