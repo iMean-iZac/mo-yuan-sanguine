@@ -87,7 +87,7 @@ Dependencies outside this repository are written down too:
   and checksum).
 - A stage that relies on a probe's findings names the game build the probe ran on.
 
-**When the game build changes**, probe 1 (UE4SS in this game) runs again before the next in-game
+**When the game build changes**, probe 2.1.1 (UE4SS in this game) runs again before the next in-game
 round. Later probes run again only if something they found breaks.
 
 The dependencies of the planned stages are in [the roadmap](ROADMAP.md).
