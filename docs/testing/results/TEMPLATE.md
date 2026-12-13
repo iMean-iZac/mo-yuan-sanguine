@@ -21,18 +21,20 @@
 
 <!-- One column per save used, precise enough for someone else to load the same situation.
      Tempering: when another weapon's tempering is the switch, name it in brackets, for example
-     "tempered (Sanguine)". For the mod weapon's own tempering, write the state alone. -->
+     "tempered (Sanguine)". For the mod weapon's own tempering, write the state alone.
+     Story progress: the chapter, or the last boss beaten. Bell point: the one the save loads at.
+     Other switches: anything else that can change behaviour (difficulty, items, other mods). -->
 
 | | Save 1 | Save 2 |
 | --- | --- | --- |
-| **Name / slot** | | |
+| **Name / slot** | <name> / <slot> | |
 | **Tempering** | <untempered / tempered> (<weapon>) | |
 | **NG level** | <NG / NG+ / NG+2 ...> | |
-| **Story progress** | <chapter or last boss beaten> | |
-| **Bell point** | <the bell point the save loads at> | |
-| **Weapons equipped** | <both weapon slots, with their level> | |
-| **Other switches** | <anything else that can change behaviour: difficulty, items, other mods enabled> | |
-| **Mods Menu settings** | <non-default settings, or "defaults"> | |
+| **Story progress** | <chapter> | |
+| **Bell point** | <name> | |
+| **Weapons equipped** | <weapon 1> (<level>), <weapon 2> (<level>) | |
+| **Other switches** | <switch>: <value> | |
+| **Mods Menu settings** | <setting>: <value>, or defaults | |
 
 ## Cases
 
