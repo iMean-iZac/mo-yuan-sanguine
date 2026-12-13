@@ -130,8 +130,8 @@ Copy [the results template](testing/results/TEMPLATE.md). It has:
 
 ## Test tools
 
-The test tools (an interactive test page and a live log watcher) are public, with a skill so
-maintainers of forks can use them too. The Tooling stage (see [the roadmap](ROADMAP.md)) builds
-them, decides whether they live in their own repository (fetched by dev builds at a pinned tag
-and checksum) or in this one, and adds the link here. The tools are a convenience: cases and
-results stay plain Markdown that can be followed without them.
+The test tools (an interactive test page and a live log watcher) live in their own public
+repository, [mo-yuan-sanguine-test-skill](https://github.com/iMean-iZac/mo-yuan-sanguine-test-skill),
+with a skill so maintainers of forks can use them too. Dev builds fetch them at a pinned tag and
+checksum. The Tooling stage (see [the roadmap](ROADMAP.md)) builds them. The tools are a
+convenience: cases and results stay plain Markdown that can be followed without them.

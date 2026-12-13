@@ -64,6 +64,34 @@ A stage keeps its step ID and gets its type as a tag, for example **2.1.1 · Pro
 lives in `docs/stages/<ID>-<short-name>.md`, copied from the template. The order of the stages
 is in [the roadmap](ROADMAP.md).
 
+## Dependencies
+
+A stage lists what it depends on in its plan's **Depends on** field:
+
+- **Hard** (`needs 2.1.1`): the stage uses that stage's output or findings, so it can't start before
+  it is done. This is how "no Feature without a passed Probe behind it" is checked.
+- **Soft** (`after 2.1.1`): better in that order, but not blocking.
+
+Rules for starting a stage:
+
+- A stage with hard dependencies starts no work (no implementation, build or test) until every
+  stage it needs is **closed**: squash-merged and marked done (lifecycle steps 10 and 11).
+- Planning is never blocked: a stage's plan can be written and reviewed while the stages it needs
+  are still open.
+- Stages with no dependency between them may run in parallel, but it is not recommended. Even
+  then, only one in-game round runs at a time, so results never mix builds.
+
+Dependencies outside this repository are written down too:
+
+- A stage that needs a test tool names its [test tools](TESTING.md#test-tools) version (pinned tag
+  and checksum).
+- A stage that relies on a probe's findings names the game build the probe ran on.
+
+**When the game build changes**, probe 1 (UE4SS in this game) runs again before the next in-game
+round. Later probes run again only if something they found breaks.
+
+The dependencies of the planned stages are in [the roadmap](ROADMAP.md).
+
 ## Architecture: light SOLID
 
 The mod follows the SOLID principles, implemented with the simplest Lua tools: modules, plain
