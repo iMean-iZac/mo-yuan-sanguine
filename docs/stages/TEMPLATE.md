@@ -1,0 +1,55 @@
+# Stage <ID>: <name>
+
+<!-- Copy this file to docs/stages/<ID>-<short-name>.md and fill every section.
+     Delete a section only if it truly doesn't apply, and say why in one line. -->
+
+**Status:** Planned · **Depends on:** <IDs, or none> · **Build tag:** `<version>+stage-<ID>`
+
+## Goal
+
+<!-- One or two sentences: what players or developers get when this stage is done, and why now. -->
+
+## Scope
+
+**In:**
+
+- <what this stage changes>
+
+**Out:**
+
+- <what it deliberately leaves for later>
+
+## Changes
+
+| File or module | Change |
+| --- | --- |
+| `Scripts/...` | <what and why> |
+
+## Unit tests
+
+<!-- The pure Lua logic this stage adds or changes, and the cases that prove it. -->
+
+- [ ] <function>: <case> → <expected result>
+
+## Log lines
+
+<!-- What the mod prints, so test rounds can check it. Prefix: [MoYuanSanguine] -->
+
+| When | Line |
+| --- | --- |
+| <event> | `[MoYuanSanguine] ...` |
+
+## In-game test cases
+
+| Case | Steps | Pass when | Must not see |
+| --- | --- | --- | --- |
+| <ID>-1 | <numbered steps from the game's start> | <what is seen in game and in the log> | <forbidden log lines or behaviour> |
+
+## Risks and how to undo
+
+- **Risk:** <what could go wrong> · **Undo:** <how the mod or the player gets back to normal>
+
+## Done when
+
+- [ ] Everything in the [definition of done](../WORKFLOW.md#definition-of-done)
+- [ ] <anything specific to this stage>
