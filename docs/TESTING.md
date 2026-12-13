@@ -104,6 +104,7 @@ A damage case also gives the expected line, written as
 
 Copy [the results template](testing/results/TEMPLATE.md). It has:
 
+- **Summary:** what the round tests, and the result it is looking for.
 - **Header:** stage, build tag, date, game build, UE4SS and Mods Menu versions, saves used.
 - **Cases:** one row per case, with its verdict (**Pass**, **To confirm** or **Not pass**), the
   log lines that prove it, and notes.

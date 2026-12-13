@@ -2,6 +2,10 @@
 
 <!-- Copy to docs/testing/results/<YYYY-MM-DD>-<stage ID>-run<n>.md. See docs/TESTING.md. -->
 
+**Tested:** <one or two sentences: what this round checks, and what changed since the last run>
+
+**Looking for:** <one or two sentences: the result that makes the round pass>
+
 | | |
 | --- | --- |
 | **Stage** | <ID> · <name> |
