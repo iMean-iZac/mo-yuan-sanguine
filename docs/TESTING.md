@@ -27,6 +27,16 @@ before using it in a case.
 | **NG+** | A save in New Game Plus. |
 | **Reference weapon** | The default Sanguine, which the mod never changes, used as the damage baseline. |
 
+**Milestones**
+
+A milestone is a key setup in the save that a test needs in order to be reproduced. Results name
+it in the *Save context*. The list grows as stages need new ones; add a milestone here before a
+case uses it.
+
+| ID | Milestone | How to reach it |
+| --- | --- | --- |
+| M1 | Tempering unlocked | <filled in by the first probe> |
+
 **Measuring**
 
 | Word | Meaning |
@@ -109,7 +119,7 @@ Copy [the results template](testing/results/TEMPLATE.md). It has:
 - **Header:** stage, build tag, date, game build, UE4SS, Mods Menu and Mods Menu UE4SS Bridge versions, save type
   (**untempered**, **tempered** or **NG+**).
 - **Save context:** for each save used, everything needed to load the same situation again:
-  tempering, NG level, story progress, **bell point**, weapons equipped, other switches and
+  tempering, NG level, story progress, **milestone**, **bell point**, weapons equipped, other switches and
   Mods Menu settings.
 - **Cases:** one row per case, with its verdict (**Pass**, **To confirm** or **Not pass**), the
   log lines that prove it, and notes.

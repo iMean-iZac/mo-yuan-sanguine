@@ -22,7 +22,8 @@
 <!-- One column per save used, precise enough for someone else to load the same situation.
      Tempering: when another weapon's tempering is the switch, name it in brackets, for example
      "tempered (Sanguine)". For the mod weapon's own tempering, write the state alone.
-     Story progress: the chapter, or the last boss beaten. Bell point: the one the save loads at.
+     Story progress: where the save is in the story, as the game shows it.
+     Milestone: the key setup for this round, from the Milestones list in docs/TESTING.md. Bell point: the one the save loads at.
      Other switches: anything else that can change behaviour (difficulty, items, other mods). -->
 
 | | Save 1 | Save 2 |
@@ -30,7 +31,8 @@
 | **Name / slot** | <name> / <slot> | |
 | **Tempering** | <untempered / tempered> (<weapon>) | |
 | **NG level** | <NG / NG+ / NG+2 ...> | |
-| **Story progress** | <chapter> | |
+| **Story progress** | <chapter> · last boss beaten: <boss> | |
+| **Milestone** | <milestone ID> · <name> | |
 | **Bell point** | <name> | |
 | **Weapons equipped** | <weapon 1> (<level>), <weapon 2> (<level>) | |
 | **Other switches** | <switch>: <value> | |
