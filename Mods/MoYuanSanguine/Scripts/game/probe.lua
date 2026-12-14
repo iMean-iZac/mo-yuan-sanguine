@@ -16,25 +16,41 @@ local MOD_FOLDERS = {
 }
 local CONFIG_DEFAULTS = '{ "ProbePing": false }\n'
 
+-- Run 1 found the Wooden config at this path. The PrlgS paths are guesses: the first one that
+-- exists is the answer. A config not in memory is loaded from its path (LoadAsset), which reads
+-- the asset and changes nothing in the game or the save.
+local CONFIG_CLASS = "PBZ_MainWeaponConfig_C"
+local WEAPON_DIR = "/PBZCombatAsset/ActorData/Players/Hun/Weapon/"
 local WEAPONS = {
-    { label = "Wooden", name = "Weapon_Hun_WoodenSword" },
-    { label = "PrlgS", name = "Weapon_Hun_HeiMoShang_Prologue" },
+    { label = "Wooden", paths = { WEAPON_DIR .. "WoodenSword/Weapon_Hun_WoodenSword.Weapon_Hun_WoodenSword" } },
+    { label = "PrlgS", paths = {
+        WEAPON_DIR .. "HeiMoShang/Weapon_Hun_HeiMoShang_Prologue.Weapon_Hun_HeiMoShang_Prologue",
+        WEAPON_DIR .. "HeiMoShang_Prologue/Weapon_Hun_HeiMoShang_Prologue.Weapon_Hun_HeiMoShang_Prologue",
+        WEAPON_DIR .. "Tang/Weapon_Hun_HeiMoShang_Prologue.Weapon_Hun_HeiMoShang_Prologue",
+    } },
 }
 
--- Property names that might hold the NG+ cycle or the equipped weapon (case-insensitive).
-local CONTEXT_PATTERNS = { "ng", "cycle", "round", "plus", "loop", "equip", "cur", "main" }
+-- Plain value types worth printing: the NG+ marker, if any, is one of these.
+local PLAIN = { Bool = true, Int = true, Int64 = true, Byte = true, Float = true, Double = true,
+    Enum = true, Name = true, Str = true, UInt32 = true, Int8 = true, Int16 = true }
+
+-- Subsystems that might hold the save's NG level; a class that isn't found is a finding too.
+local SAVE_CLASSES = { "PBZSaveSubsystem", "PBZSaveGameSubsystem", "PBZGameSaveSubsystem", "PBZSaveGame" }
 
 local saveCount = 0
 local modsFolder -- the entry of MOD_FOLDERS that worked, once known
 local lastEvents -- raw text of the events file last logged
 
---- Text for any value UE4SS hands back: strings, numbers, booleans, FName, FString, UObject.
+--- Text for any value UE4SS hands back: strings, numbers, booleans, FName, FString, UObject,
+--- and the wrappers a TMap or TArray gives (unwrapped with get first).
 ---@param v any
 ---@return string
 local function str(v)
     local t = type(v)
     if t == "nil" then return "nil" end
     if t ~= "userdata" and t ~= "table" then return tostring(v) end
+    local okGet, inner = pcall(function() return v:get() end)
+    if okGet and inner ~= nil and inner ~= v then return str(inner) end
     for _, method in ipairs({ "ToString", "GetFullName" }) do
         local ok, out = pcall(function() return v[method](v) end)
         if ok and out ~= nil then return tostring(out) end
@@ -60,7 +76,7 @@ local function valid(obj)
     return ok and res == true
 end
 
---- Name and type of every property of obj's class (own class and parents).
+--- Name and short type of every property of obj's class (own class and parents).
 ---@param obj any
 ---@return table list of { name = string, type = string }
 local function properties(obj)
@@ -68,7 +84,8 @@ local function properties(obj)
     local class = obj:GetClass()
     while valid(class) do
         class:ForEachProperty(function(prop)
-            list[#list + 1] = { name = str(prop:GetFName()), type = str(prop:GetClass():GetFName()) }
+            local kind = str(prop:GetClass():GetFName()):gsub("Property$", "")
+            list[#list + 1] = { name = str(prop:GetFName()), type = kind }
         end)
         local ok, super = pcall(function() return class:GetSuperStruct() end)
         class = ok and super or nil
@@ -76,25 +93,18 @@ local function properties(obj)
     return list
 end
 
---- Logs every property name of obj, then the values of the ones matching CONTEXT_PATTERNS.
+--- Logs the value of every plain property of obj (no delegates, objects, arrays or maps).
 ---@param label string
 ---@param obj any
-local function scan(label, obj)
-    local props = properties(obj)
-    local names, hits = {}, {}
-    for _, p in ipairs(props) do
-        names[#names + 1] = p.name .. ":" .. p.type:gsub("Property$", "")
-        local lower = p.name:lower()
-        for _, pat in ipairs(CONTEXT_PATTERNS) do
-            if lower:find(pat, 1, true) and not p.type:find("Array") and not p.type:find("Map") then
-                local ok, v = pcall(function() return obj[p.name] end)
-                hits[#hits + 1] = p.name .. "=" .. (ok and str(v) or "?")
-                break
-            end
+local function plainValues(label, obj)
+    local values = {}
+    for _, p in ipairs(properties(obj)) do
+        if PLAIN[p.type] then
+            local ok, v = pcall(function() return obj[p.name] end)
+            values[#values + 1] = p.name .. "=" .. (ok and str(v) or "?")
         end
     end
-    log.chunks("props " .. label .. " · " .. #props, table.concat(names, ", "))
-    log.info("candidates " .. label .. " · " .. (#hits > 0 and table.concat(hits, ", ") or "none"))
+    log.chunks("values " .. label .. " · " .. #values, #values > 0 and table.concat(values, ", ") or "none")
 end
 
 --- Q2: how UE4SS.log takes a long line and a line break.
@@ -170,71 +180,108 @@ function M.events(force)
     end
 end
 
---- Q4: the two weapon configs, looked up by name.
+--- Q4: every weapon config already in memory, by path.
+local function loadedConfigs()
+    try("loaded configs", function()
+        local all = FindAllOf(CONFIG_CLASS) or {}
+        local paths = {}
+        for _, obj in ipairs(all) do paths[#paths + 1] = str(obj):gsub("^%S+ ", "") end
+        log.chunks("loaded configs · " .. #paths, #paths > 0 and table.concat(paths, ", ") or "none")
+    end)
+end
+
+--- Q4: the Wooden and PrlgS configs, looked up by path, loaded from it when not in memory.
 local function configs()
     for _, w in ipairs(WEAPONS) do
         try("config " .. w.label, function()
-            -- Two spellings of the flags, since which one this UE4SS build takes is part of the finding.
-            local obj
-            for _, flags in ipairs({ { nil, nil }, { 0, 0 } }) do
-                local ok, res = pcall(FindObject, nil, w.name, flags[1], flags[2])
-                if not ok then
-                    log.warn("config " .. w.label .. " FindObject flags " .. tostring(flags[1])
-                        .. ": " .. tostring(res))
-                end
-                if ok and valid(res) then obj = res break end
+            local obj, how, path
+            for _, p in ipairs(w.paths) do
+                local okF, found = pcall(StaticFindObject, p)
+                if okF and valid(found) then obj, how, path = found, "in memory", p break end
             end
             if not obj then
-                log.warn("config " .. w.label .. " not found · FindObject(nil, " .. w.name .. ")")
+                for _, p in ipairs(w.paths) do
+                    local okL, loaded = pcall(LoadAsset, p)
+                    if okL and valid(loaded) then obj, how, path = loaded, "loaded", p break end
+                    log.debug("config " .. w.label .. " not at " .. p
+                        .. (okL and "" or (" · " .. tostring(loaded))))
+                end
+            end
+            if not obj then
+                log.warn("config " .. w.label .. " not found · tried " .. #w.paths .. " paths")
                 return
             end
             local arrays = {}
             for _, p in ipairs(properties(obj)) do
-                if p.type == "ArrayProperty" then
+                if p.type == "Array" then
                     local ok, n = pcall(function() return obj[p.name]:GetArrayNum() end)
                     arrays[#arrays + 1] = p.name .. "=" .. (ok and tostring(n) or "?")
                 end
             end
-            log.info("config " .. w.label .. " · " .. str(obj:GetClass():GetFName()) .. " · " .. str(obj))
+            log.info("config " .. w.label .. " · " .. how .. " · " .. path)
             log.chunks("config " .. w.label .. " arrays", table.concat(arrays, ", "))
         end)
     end
 end
 
---- Q5: the DSang tempering flag in the backpack's main weapons. Returns "yes", "no" or "unknown".
----@return string
-local function tempering()
-    local result = "unknown"
-    try("tempering", function()
+--- Q5 and the save context: equipped weapon, weapon list and the DSang tempering flag.
+---@return string equipped, string tempered ("yes", "no" or "unknown")
+local function backpack()
+    local equipped, tempered = "unknown", "unknown"
+    try("backpack", function()
         local bp = FindFirstOf("PBZBackPackSubsystem")
         if not valid(bp) then
             log.warn("backpack not found · FindFirstOf(PBZBackPackSubsystem)")
             return
         end
-        scan("backpack", bp)
-        local infos = bp.MainWeaponInfos
+        plainValues("backpack", bp)
+        equipped = str(bp.CurrentMainWeaponID)
+        local list = {}
+        pcall(function()
+            bp.MainWeapons:ForEach(function(_, e) list[#list + 1] = str(e) end)
+        end)
+        log.info("main weapons · " .. #list .. " · " .. table.concat(list, ", "))
         local found = false
-        infos:ForEach(function(a, b)
-            -- TArray gives (index, element); TMap gives (key, value).
-            local key, value = a:get(), b and b:get()
-            local info = value or key
+        bp.MainWeaponInfos:ForEach(function(k, v)
+            local key = str(k)
+            local info = v:get()
             local okId, id = pcall(function() return str(info.ItemId) end)
-            if not okId then id = str(key) end
             local okFlag, flag = pcall(function() return info.bAlreadySnapSoul end)
-            if id == "Tang" or str(key) == "Tang" then
+            local flagText = okFlag and tostring(flag) or "?"
+            log.debug("main weapon key=" .. key .. " ItemId=" .. (okId and id or "?")
+                .. " bAlreadySnapSoul=" .. flagText)
+            if key == "Tang" or (okId and id == "Tang") then
                 found = true
-                log.info("tempering Tang bAlreadySnapSoul=" .. (okFlag and tostring(flag) or "?"))
-                if okFlag then result = flag and "yes" or "no" end
-            else
-                log.debug("main weapon " .. id .. " bAlreadySnapSoul=" .. (okFlag and tostring(flag) or "?"))
+                log.info("tempering Tang bAlreadySnapSoul=" .. flagText)
+                if okFlag then tempered = flag and "yes" or "no" end
             end
         end)
         if not found then log.warn("tempering Tang not found in MainWeaponInfos") end
     end)
-    return result
+    return equipped, tempered
 end
 
---- Q5 and the save-context line: everything the probe reads on a save load.
+--- Q5: plain values of the game instance and of any save subsystem found, to spot the NG+ level.
+local function ngCandidates()
+    try("game instance", function()
+        local okH, helpers = pcall(require, "UEHelpers")
+        local gi = okH and helpers and helpers.GetGameInstance()
+        if valid(gi) then plainValues("game instance", gi) else log.warn("game instance not found") end
+    end)
+    for _, class in ipairs(SAVE_CLASSES) do
+        try("save class " .. class, function()
+            local obj = FindFirstOf(class)
+            if valid(obj) then
+                log.info("save class " .. class .. " found · " .. str(obj))
+                plainValues(class, obj)
+            else
+                log.debug("save class " .. class .. " not found")
+            end
+        end)
+    end
+end
+
+--- Everything the probe reads on a save load, ending with the save-context line.
 ---@param stateId string id of this Lua state, to spot doubled hooks after a hot reload
 function M.onSaveLoaded(stateId)
     saveCount = saveCount + 1
@@ -243,18 +290,12 @@ function M.onSaveLoaded(stateId)
         local okH, helpers = pcall(require, "UEHelpers")
         if okH and helpers then map = str(helpers.GetWorld():GetFName()) end
     end)
-    try("game instance", function()
-        local okH, helpers = pcall(require, "UEHelpers")
-        if okH and helpers then
-            local gi = helpers.GetGameInstance()
-            if valid(gi) then scan("game instance", gi) else log.warn("game instance not found") end
-        end
-    end)
+    ngCandidates()
+    loadedConfigs()
     configs()
-    local tempered = tempering()
+    local equipped, tempered = backpack()
     log.info("save-context #" .. saveCount .. " · state " .. stateId .. " · map " .. map
-        .. " · equipped unknown (see candidates) · DSang tempered " .. tempered
-        .. " · NG+ unknown (see candidates)")
+        .. " · equipped " .. equipped .. " · DSang tempered " .. tempered .. " · NG+ unknown (see values)")
     M.events(true)
 end
 
