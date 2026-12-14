@@ -1,5 +1,5 @@
 -- game/moyuan.lua: read-only reads for 2.1.2 Probe: Mo Yuan in the base game.
--- Finds Mo Yuan during his first fight, lists his abilities, and logs every ability he starts
+-- Finds Mo Yuan during his fights, lists his abilities, and logs every ability he starts
 -- and every montage he or the player plays. Nothing here changes the game or the save.
 -- Two channels per kind of event, so one that doesn't fire on this build is a finding, not a gap:
 --   hooks: UFunctions the game's Blueprints call (they don't see native C++ calls),
@@ -22,7 +22,7 @@ local seenClasses, seenCount = {}, 0
 local lastLine, lastAt, repeats = nil, 0, 0
 local activeCounts = {} -- ability class -> ActiveCount at the last watch tick
 local lastMontage = {} -- "moyuan" / "player" -> montage name at the last watch tick
-local markers = { red = 0, grip = 0 }
+local markers = { red = 0, grip = 0, black = 0 }
 local others = 0 -- montages of other characters, ignored but counted
 
 --- Prints a debug line unless it is the same as the last one within REPEAT_WINDOW.
@@ -230,8 +230,9 @@ function M.watch()
     end
 end
 
---- Ctrl+F5 / Ctrl+F6: the tester marks a red attack or a grip just seen (Q3 Red attacks and grip).
----@param kind string "red" or "grip"
+--- Ctrl+F4 / Ctrl+F5 / Ctrl+F6: the tester marks a black attack, a red attack or a grip just seen
+--- (Q3 Red, black attacks and grip).
+---@param kind string "black", "red" or "grip"
 function M.marker(kind)
     markers[kind] = markers[kind] + 1
     log.info("marker " .. kind .. " #" .. markers[kind])
@@ -240,7 +241,7 @@ end
 --- One line on Ctrl+F7: what this module knows now.
 function M.status()
     log.info("moyuan status · " .. (moYuan and valid(moYuan) and className(moYuan) or "not found")
-        .. " · markers red " .. markers.red .. " grip " .. markers.grip
+        .. " · markers red " .. markers.red .. " grip " .. markers.grip .. " black " .. markers.black
         .. " · other montages " .. others .. " · classes seen " .. seenCount)
 end
 

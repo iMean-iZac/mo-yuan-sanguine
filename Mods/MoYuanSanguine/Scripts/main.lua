@@ -50,7 +50,8 @@ RegisterKeyBind(Key.F7, { ModifierKey.CONTROL }, function()
     end)
 end)
 
--- 2.1.2 Q3 Red attacks and grip: the tester marks each one right after seeing it.
+-- 2.1.2 Q3 Red, black attacks and grip: the tester marks each one right after seeing it.
+RegisterKeyBind(Key.F4, { ModifierKey.CONTROL }, function() moyuan.marker("black") end)
 RegisterKeyBind(Key.F5, { ModifierKey.CONTROL }, function() moyuan.marker("red") end)
 RegisterKeyBind(Key.F6, { ModifierKey.CONTROL }, function() moyuan.marker("grip") end)
 
