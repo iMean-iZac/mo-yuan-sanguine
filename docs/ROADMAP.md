@@ -39,6 +39,9 @@ with the Wooden Sanguine as in the base game.
 | ID | Stage | Goal | Done when | Depends on |
 | :--- | :--- | :--- | :--- | :--- |
 | <a id="s2-2-1"></a>2.2.1 | Test tools | The [test tools](https://github.com/iMean-iZac/mo-yuan-sanguine-test-skill) read `UE4SS.log` and build the round's test page; busted unit tests run in CI. | A dry run works on the maintainer's PC, and CI runs busted. | [2.1.1 Probe: UE4SS in this game](#s2-1-1) |
+| <a id="s2-2-1a"></a>2.2.1a | Log watcher | `watch-log.ps1` shows `UE4SS.log` live, coloured, with a line at each save load. Done in the test tools repo (PR 4). | A dry run passes on the maintainer's PC. | [2.1.1 Probe: UE4SS in this game](#s2-1-1) |
+| <a id="s2-2-1b"></a>2.2.1b | Test page and skill | The UE4SS test round page and the skill that builds it, starting from the 2.1.1 round pages. | A round runs on a page built by the skill. | [2.2.1a Log watcher](#s2-2-1a) |
+| <a id="s2-2-1c"></a>2.2.1c | Dev-tools zip | A release zip of the tools, pinned by tag and SHA-256 in this mod's CI, next to busted. | The mod's dev build carries the pinned tools, and CI runs busted. | [2.2.1b Test page and skill](#s2-2-1b) |
 
 ### 2.3 Features
 

@@ -1,9 +1,11 @@
--- game/probe.lua: read-only reads for 2.1.1 Probe: UE4SS in this game.
+-- game/probe.lua: read-only reads from 2.1.1 Probe: UE4SS in this game, kept for 2.1.2.
 -- Nothing here changes the game or the save. The only file it writes is the mod's own
 -- MoYuanSanguine.config.json, created from defaults when missing, so Mods Menu lists the mod.
 -- Every read is wrapped in pcall: a failure is logged as a finding and the probe carries on.
 
 local log = require("log")
+local ue = require("game.ue")
+local str, try, valid, properties = ue.str, ue.try, ue.valid, ue.properties
 
 local M = {}
 
@@ -40,58 +42,6 @@ local SAVE_CLASSES = { "PBZSaveSubsystem", "PBZSaveGameSubsystem", "PBZGameSaveS
 local saveCount = 0
 local modsFolder -- the entry of MOD_FOLDERS that worked, once known
 local lastEvents -- raw text of the events file last logged
-
---- Text for any value UE4SS hands back: strings, numbers, booleans, FName, FString, UObject,
---- and the wrappers a TMap or TArray gives (unwrapped with get first).
----@param v any
----@return string
-local function str(v)
-    local t = type(v)
-    if t == "nil" then return "nil" end
-    if t ~= "userdata" and t ~= "table" then return tostring(v) end
-    local okGet, inner = pcall(function() return v:get() end)
-    if okGet and inner ~= nil and inner ~= v then return str(inner) end
-    for _, method in ipairs({ "ToString", "GetFullName" }) do
-        local ok, out = pcall(function() return v[method](v) end)
-        if ok and out ~= nil then return tostring(out) end
-    end
-    return tostring(v)
-end
-
---- Calls fn in pcall and logs "[error] <what>: <message>" when it fails.
----@param what string
----@param fn function
----@return boolean ok
-local function try(what, fn)
-    local ok, err = pcall(fn)
-    if not ok then log.error(what .. ": " .. tostring(err)) end
-    return ok
-end
-
----@param obj any
----@return boolean
-local function valid(obj)
-    if obj == nil then return false end
-    local ok, res = pcall(function() return obj:IsValid() end)
-    return ok and res == true
-end
-
---- Name and short type of every property of obj's class (own class and parents).
----@param obj any
----@return table list of { name = string, type = string }
-local function properties(obj)
-    local list = {}
-    local class = obj:GetClass()
-    while valid(class) do
-        class:ForEachProperty(function(prop)
-            local kind = str(prop:GetClass():GetFName()):gsub("Property$", "")
-            list[#list + 1] = { name = str(prop:GetFName()), type = kind }
-        end)
-        local ok, super = pcall(function() return class:GetSuperStruct() end)
-        class = ok and super or nil
-    end
-    return list
-end
 
 --- Logs the value of every plain property of obj (no delegates, objects, arrays or maps).
 ---@param label string
@@ -180,14 +130,29 @@ function M.events(force)
     end
 end
 
---- Q4: every weapon config already in memory, by path.
+--- 2.1.2 Q1 Mo Yuan's data: every weapon config in memory, by path, then the ones that name
+--- Mo Yuan on a line of their own.
 local function loadedConfigs()
     try("loaded configs", function()
         local all = FindAllOf(CONFIG_CLASS) or {}
-        local paths = {}
-        for _, obj in ipairs(all) do paths[#paths + 1] = str(obj):gsub("^%S+ ", "") end
+        local paths, flagged = {}, {}
+        for _, obj in ipairs(all) do
+            local path = str(obj):gsub("^%S+ ", "")
+            paths[#paths + 1] = path
+            if M.namesMoYuan(path) then flagged[#flagged + 1] = path end
+        end
         log.chunks("loaded configs · " .. #paths, #paths > 0 and table.concat(paths, ", ") or "none")
+        log.info("loaded configs moyuan · " .. #flagged .. " · "
+            .. (#flagged > 0 and table.concat(flagged, ", ") or "none"))
     end)
+end
+M.loadedConfigs = loadedConfigs
+
+--- True when a name or path names Mo Yuan (MoYuan, Mo_Yuan, moyuan...).
+---@param text string
+---@return boolean
+function M.namesMoYuan(text)
+    return text:lower():gsub("[_%s%-]", ""):find("moyuan", 1, true) ~= nil
 end
 
 --- Q4: the Wooden and PrlgS configs, looked up by path, loaded from it when not in memory.
@@ -222,6 +187,39 @@ local function configs()
             log.chunks("config " .. w.label .. " arrays", table.concat(arrays, ", "))
         end)
     end
+end
+
+--- The DSang tempering flag alone, read without logging; nil when it can't be read.
+---@return boolean|nil
+function M.tangTempered()
+    local flag
+    pcall(function()
+        local bp = FindFirstOf("PBZBackPackSubsystem")
+        if not valid(bp) then return end
+        bp.MainWeaponInfos:ForEach(function(k, v)
+            if str(k) == "Tang" then flag = v:get().bAlreadySnapSoul end
+        end)
+    end)
+    return flag
+end
+
+local watchedFlag -- last value the tempering watch saw; nil until known
+local watchPaused = false -- true from a save load until its reads ran
+
+--- Pauses the tempering watch while a save loads, so a reload isn't taken for tempering.
+function M.pauseWatch() watchPaused = true end
+
+--- 2.1.2 Q5 Live switch: logs when the DSang flag changes in the running save, then the
+--- configs in memory right after. Called every second on the game thread.
+function M.temperingWatch()
+    if watchPaused then return end
+    local flag = M.tangTempered()
+    if flag == nil then return end
+    if watchedFlag ~= nil and flag ~= watchedFlag then
+        log.info("tempering changed Tang bAlreadySnapSoul " .. tostring(watchedFlag) .. " -> " .. tostring(flag))
+        loadedConfigs()
+    end
+    watchedFlag = flag
 end
 
 --- Q5 and the save context: equipped weapon, weapon list and the DSang tempering flag.
@@ -297,6 +295,8 @@ function M.onSaveLoaded(stateId)
     log.info("save-context #" .. saveCount .. " · state " .. stateId .. " · map " .. map
         .. " · equipped " .. equipped .. " · DSang tempered " .. tempered .. " · NG+ unknown (see values)")
     M.events(true)
+    watchedFlag = M.tangTempered()
+    watchPaused = false
 end
 
 return M
