@@ -13,7 +13,7 @@ before using it in a case.
 
 | Word | Meaning |
 | --- | --- |
-| **Restart** | Return to the main menu and load the save. |
+| **Reload** | Return to the main menu and load the save, without quitting the game. |
 | **Relaunch** | Quit the game completely and start it again. |
 | **Bell point** | The in-game bell point the save loads at. Results name it so a round can start from the same place. |
 | **Test save** | A save kept only for testing. It is never saved over during a round. |
@@ -45,7 +45,7 @@ case uses it.
 | --- | --- |
 | **Dummy** | The training dummy used for damage tests. |
 | **Hit / damage instance** | A hit is one attack landing; one hit can deal several damage instances. |
-| **Live log** | `UE4SS.log`, watched while playing. |
+| **Live log** | `UE4SS.log` in `PBZ\platform\steam\ue4ss\`, watched while playing with the test tools' `watch-log.ps1` (UE4SS starts a new log at each launch). |
 | **Build tag** | The suffix in the mod's start-up log line, like `1.0.0+stage-2.1`, that names the dev build. |
 
 **Verdicts**
