@@ -12,3 +12,6 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Mods Menu settings: written by the mod and the menu, never shipped
+*.config.json

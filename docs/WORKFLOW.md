@@ -138,8 +138,9 @@ today. "Might need it later" isn't enough.
 - The mod logs its start line with version and build tag, every state change once
   (for example "moveset -> Prologue"), and every error with what it was doing. Never once per tick.
 - Each stage plan lists its log lines; in-game cases name the lines expected and the lines that must not appear.
-- Still to confirm in the first probe: where `UE4SS.log` is written in the game folder, and how
-  UE4SS's `print` handles line endings.
+- `UE4SS.log` is written in `PBZ\platform\steam\ue4ss\` and starts over at each launch. UE4SS's `print`
+  doesn't end the line, so `log.lua` adds `\n`; a line break inside a message starts a bare line with no
+  timestamp or prefix, so messages never contain one ([2.1.1 findings](findings/2.1.1-ue4ss.md)).
 
 ## Testing
 
