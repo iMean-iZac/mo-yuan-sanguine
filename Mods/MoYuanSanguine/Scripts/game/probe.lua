@@ -30,6 +30,10 @@ local WEAPONS = {
         WEAPON_DIR .. "HeiMoShang_Prologue/Weapon_Hun_HeiMoShang_Prologue.Weapon_Hun_HeiMoShang_Prologue",
         WEAPON_DIR .. "Tang/Weapon_Hun_HeiMoShang_Prologue.Weapon_Hun_HeiMoShang_Prologue",
     } },
+    -- 2.1.2 round 1: Mo Yuan's own config, listed with its abilities (Q2 His abilities).
+    { label = "MoYuan", list = true, paths = {
+        "/PBZCombatAsset/ActorData/Mobs/067_MoTian/Weapon/Weapon_MoTian_Tang.Weapon_MoTian_Tang",
+    } },
 }
 
 -- Plain value types worth printing: the NG+ marker, if any, is one of these.
@@ -148,11 +152,19 @@ local function loadedConfigs()
 end
 M.loadedConfigs = loadedConfigs
 
---- True when a name or path names Mo Yuan (MoYuan, Mo_Yuan, moyuan...).
+-- Round 1 found that the game's data calls Mo Yuan "MoTian" (class BP_Monster_MoTian_LongZhu_01_C,
+-- config Weapon_MoTian_Tang); a few of his animations still say MoYuan.
+local MOYUAN_NAMES = { "moyuan", "motian" }
+
+--- True when a name or path names Mo Yuan (MoYuan, MoTian, Mo_Yuan...).
 ---@param text string
 ---@return boolean
 function M.namesMoYuan(text)
-    return text:lower():gsub("[_%s%-]", ""):find("moyuan", 1, true) ~= nil
+    local flat = text:lower():gsub("[_%s%-]", "")
+    for _, n in ipairs(MOYUAN_NAMES) do
+        if flat:find(n, 1, true) then return true end
+    end
+    return false
 end
 
 --- Q4: the Wooden and PrlgS configs, looked up by path, loaded from it when not in memory.
@@ -185,6 +197,20 @@ local function configs()
             end
             log.info("config " .. w.label .. " · " .. how .. " · " .. path)
             log.chunks("config " .. w.label .. " arrays", table.concat(arrays, ", "))
+            if w.list then
+                for _, p in ipairs(properties(obj)) do
+                    if p.type == "Array" then
+                        local items = {}
+                        pcall(function()
+                            obj[p.name]:ForEach(function(_, e) items[#items + 1] = str(e):gsub("^%S+ ", "") end)
+                        end)
+                        if #items > 0 then
+                            log.chunks("config " .. w.label .. " " .. p.name .. " · " .. #items,
+                                table.concat(items, ", "))
+                        end
+                    end
+                end
+            end
         end)
     end
 end
