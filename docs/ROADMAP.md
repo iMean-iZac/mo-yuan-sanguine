@@ -7,97 +7,134 @@ What each release does for a player is in [the features](FEATURES.md).
 
 ## Decisions behind it
 
-- **The Wooden Sanguine carries the mod for v1.0.0.** The default Sanguine stays untouched, so
-  every damage test has a fixed reference weapon to compare against.
+- **The Wooden Sanguine carries the mod.** The default Sanguine stays untouched, so every damage
+  test has a fixed reference weapon to compare against.
+- **One release per tempering state.** ***v1.0.0*** ships the ***untempered weapon*** (the
+  Prologue Sanguine's moves). ***v2.0.0*** adds the ***tempered weapon***. The tempered work
+  starts once v1.0.0 is out, which also leaves time to make a tempering save.
 - **The Sanguine's tempering is the switch.** The Wooden Sanguine can't be tempered, so the mod
   reads whether the default Sanguine is tempered: untempered gives the Prologue Sanguine's
-  moves, tempered gives the Mo Yuan moves.
-- **Built from the base game only.** The Mo Yuan moves are found in the game's own data. Nothing
-  is taken from other mods.
+  moves, tempered gives the tempered moveset.
+- **The tempered moveset is designed, not copied.** It mixes ***Prologue Sanguine***,
+  ***Mo Yuan*** and ***Chaos Blade*** moves into one fluent weapon.
+- **Probes stay read-only.** Anything that changes the game, even in test builds only, is a
+  Feature stage, such as [2.3.2 Moves on player](#s2-3-2).
+- **The tempered moveset is decided in a Design stage**, [2.3.3 Design: Tempered moveset](#s2-3-3),
+  validated before any code: which moves of each weapon it keeps, Mo Yuan's black, grip and
+  red attacks included or not.
+- **Built from the base game only.** Every move is found in the game's own data. Nothing is
+  taken from other mods.
 - **One responsibility per stage.** A probe only finds facts; a feature stage builds what one
-  probe made clear. Damage has its own probe and its own feature stage.
-- **Mods Menu comes before the tempered moveset.** Players on an untempered save get their
-  settings first, and the tempered stage can use the test-only moveset choice (H1) from the menu.
+  probe made clear.
+- **Each weapon: creation, then Mods Menu settings, then damage.** Damage is tuned once the
+  moveset is final (the Prologue Sanguine hits much faster than the default Sanguine), and the
+  Damage scale slider is already in the menu to help tuning.
+- **The test tools serve both weapon creations.** They are ready before the untempered weapon
+  is created, and adapted for tempered rounds before the tempered one.
 
-## Theme 2 v1.0.0 on the Wooden Sanguine
+## Theme 2 On the Wooden Sanguine
 
-In **Depends on**, each link is a stage that must be closed first (a hard dependency); "after"
-marks a soft one, see [the workflow](WORKFLOW.md#dependencies).
-Every Feature stage also passes F6 (safe to remove): with the mod removed, the test save loads
+![Theme 2 order of work: v1.0.0 untempered weapon, then v2.0.0 tempered weapon](images/theme2-order.png)
+
+The IDs follow the order of work (the picture's numbers in brackets): one step at a time, one
+in-game round at a time. Each stage keeps its type as a tag (Probe, Tooling, Feature, Design,
+Release). In **Depends on**, each link is a stage that must be closed first (a hard dependency);
+"after" marks a soft one, see [the workflow](WORKFLOW.md#dependencies).
+Every Feature stage also passes F6 Safe to remove: with the mod removed, the test save loads
 with the Wooden Sanguine as in the base game.
 
-### 2.1 Probes
+### 2.1 Untempered weapon (v1.0.0)
 
-| ID | Stage | Goal | Done when | Depends on |
-| :--- | :--- | :--- | :--- | :--- |
-| <a id="s2-1-1"></a>2.1.1 | UE4SS in this game | Learn how a UE4SS Lua mod runs here: the mod loads, where `UE4SS.log` is, how `require` finds files, the Wooden Sanguine's weapon config, the tempering flag and whether it survives the NG to NG+ transition, whether the moveset can change live, and Mods Menu for UE4SS mods (does UE4SS pass console commands, where the mods folder is from the game's working folder, which JSON library to use). | Every question is answered with a log line, and the game behaves exactly as without the mod. | none |
-| <a id="s2-1-2"></a>2.1.2 | Mo Yuan in the base game | Find where the Mo Yuan moves live in the game's data, and what the black, grip and red attacks are, so they can be left out. | Every question is answered with a log line, and the game behaves exactly as without the mod. | [2.1.1 Probe: UE4SS in this game](#s2-1-1) |
-| <a id="s2-1-3"></a>2.1.3 | Damage and weapon upgrades | Find what a weapon upgrade changes (base attack, multipliers or weapon power), on the default Sanguine and the Wooden, at two upgrade levels, on the dummy. | Every question is answered with a log line or a dummy measurement, and the game behaves exactly as without the mod. | [2.1.1 Probe: UE4SS in this game](#s2-1-1) |
+| ID | Type | Stage | Goal | Done when | Depends on |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| <a id="s2-1-1"></a>2.1.1 | Probe | UE4SS in this game | Learn how a UE4SS Lua mod runs here: the mod loads, where `UE4SS.log` is, how `require` finds files, the Wooden Sanguine's weapon config, the tempering flag and whether it survives the NG to NG+ transition, whether the moveset can change live, and Mods Menu for UE4SS mods (does UE4SS pass console commands, where the mods folder is from the game's working folder, which JSON library to use). | Every question is answered with a log line, and the game behaves exactly as without the mod. | none |
+| <a id="s2-1-2"></a>2.1.2 | Probe | Mo Yuan in the base game | Find where Mo Yuan's moves live in the game's data, which ones are the red attacks and the grip, and whether his animations use the player's skeleton. | Every question is answered with a log line, and the game behaves exactly as without the mod. | [2.1.1 Probe: UE4SS in this game](#s2-1-1) |
+| <a id="s2-1-3"></a>2.1.3 | Probe | Damage rules | Find how the game computes damage and what a weapon upgrade changes (base attack, multipliers or weapon power), on the default Sanguine and the Wooden, at two upgrade levels, on the dummy. | Every question is answered with a log line or a dummy measurement, and the game behaves exactly as without the mod. | [2.1.1 Probe: UE4SS in this game](#s2-1-1) |
+| <a id="s2-1-4"></a>2.1.4 | Feature | Untempered weapon creation | F1 Prologue moves, F7 Start-up line | Unit tests pass and every in-game case passes on an untempered save. | [2.1.1 Probe: UE4SS in this game](#s2-1-1)<br>[2.2.1 Tooling: test tools](#s2-2-1) |
+| <a id="s2-1-5"></a>2.1.5 | Feature | Mods Menu settings (untempered) | F5 Mods Menu settings: Enabled, Look, Damage scale | Unit tests pass, every row shows, is saved and takes effect in game. | [2.1.4 Feature: Untempered weapon creation](#s2-1-4) |
+| <a id="s2-1-6"></a>2.1.6 | Feature | Untempered damage | F4 Damage, for the untempered moveset | Unit tests pass and the dummy damage over time matches the reference weapon in the same round. | [2.1.3 Probe: Damage rules](#s2-1-3)<br>[2.1.5 Feature: Mods Menu settings (untempered)](#s2-1-5) |
+| <a id="s2-1-7"></a>2.1.7 | Release | v1.0.0 | Package, document and publish the untempered weapon. | A clean install from the release zip passes the smoke cases. | [2.1.4 Feature: Untempered weapon creation](#s2-1-4)<br>[2.1.5 Feature: Mods Menu settings (untempered)](#s2-1-5)<br>[2.1.6 Feature: Untempered damage](#s2-1-6) |
 
-### 2.2 Tooling
+### 2.2 Test tools
 
-| ID | Stage | Goal | Done when | Depends on |
-| :--- | :--- | :--- | :--- | :--- |
-| <a id="s2-2-1"></a>2.2.1 | Test tools | The [test tools](https://github.com/iMean-iZac/mo-yuan-sanguine-test-skill) read `UE4SS.log` and build the round's test page; busted unit tests run in CI. | A dry run works on the maintainer's PC, and CI runs busted. | [2.1.1 Probe: UE4SS in this game](#s2-1-1) |
+Used by both weapon creations: ready before [2.1.4 Untempered weapon creation](#s2-1-4), adapted for tempered rounds before [2.3.4 Tempered weapon creation](#s2-3-4).
 
-### 2.3 Features
+| ID | Type | Stage | Goal | Done when | Depends on |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| <a id="s2-2-1"></a>2.2.1 | Tooling | Test tools | The [test tools](https://github.com/iMean-iZac/mo-yuan-sanguine-test-skill) read `UE4SS.log` and build the round's test page; busted unit tests run in CI. Ready before [2.1.4 Untempered weapon creation](#s2-1-4), and adapted for tempered rounds before [2.3.4 Tempered weapon creation](#s2-3-4). | A dry run works on the maintainer's PC, and CI runs busted. | [2.1.1 Probe: UE4SS in this game](#s2-1-1) |
+| <a id="s2-2-1a"></a>2.2.1a | Tooling | Log watcher | `watch-log.ps1` shows `UE4SS.log` live, coloured, with a line at each save load. Done in the test tools repo (PR 4). | A dry run passes on the maintainer's PC. | [2.1.1 Probe: UE4SS in this game](#s2-1-1) |
+| <a id="s2-2-1b"></a>2.2.1b | Tooling | Test page and skill | The UE4SS test round page and the skill that builds it, starting from the 2.1.1 round pages. | A round runs on a page built by the skill. | [2.2.1a Log watcher](#s2-2-1a) |
+| <a id="s2-2-1c"></a>2.2.1c | Tooling | Dev-tools zip | A release zip of the tools, pinned by tag and SHA-256 in this mod's CI, next to busted. | The mod's dev build carries the pinned tools, and CI runs busted. | [2.2.1b Test page and skill](#s2-2-1b) |
 
-| ID | Stage | Features | Done when | Depends on |
-| :--- | :--- | :--- | :--- | :--- |
-| <a id="s2-3-1"></a>2.3.1 | Untempered | F1 Prologue moves, F7 start-up line | Unit tests pass and every in-game case passes on an untempered save. | [2.1.1 Probe: UE4SS in this game](#s2-1-1)<br>[2.2.1 Tooling: test tools](#s2-2-1) |
-| <a id="s2-3-2"></a>2.3.2 | Damage | F4 Damage scale | Unit tests pass and the dummy damage matches the reference weapon in the same round. | [2.1.3 Probe: damage and weapon upgrades](#s2-1-3)<br>[2.3.1 Feature: Untempered](#s2-3-1) |
-| <a id="s2-3-3"></a>2.3.3 | Mods Menu | F5 settings (Enabled, Look, Damage scale) | Unit tests pass, every row shows, is saved and takes effect in game. | [2.3.1 Feature: Untempered](#s2-3-1)<br>after [2.3.2 Feature: Damage](#s2-3-2) |
-| <a id="s2-3-4"></a>2.3.4 | Tempered | F2 Mo Yuan moves, F3 the switch, H1 moveset choice (test builds) | Unit tests pass and every in-game case passes on untempered, tempered and NG+ saves. | [2.1.2 Probe: Mo Yuan in the base game](#s2-1-2)<br>[2.3.1 Feature: Untempered](#s2-3-1)<br>[2.3.3 Feature: Mods Menu](#s2-3-3) |
+### 2.3 Tempered weapon (v2.0.0)
 
-### 2.4 Release
+Starts once [2.1.7 Release: v1.0.0](#s2-1-7) is out.
 
-| ID | Stage | Goal | Done when | Depends on |
-| :--- | :--- | :--- | :--- | :--- |
-| <a id="s2-4-1"></a>2.4.1 | v1.0.0 | Package, document and publish v1.0.0. | A clean install from the release zip passes the smoke cases. | [2.3.1 Feature: Untempered](#s2-3-1)<br>[2.3.2 Feature: Damage](#s2-3-2)<br>[2.3.3 Feature: Mods Menu](#s2-3-3)<br>[2.3.4 Feature: Tempered](#s2-3-4) |
+| ID | Type | Stage | Goal | Done when | Depends on |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| <a id="s2-3-1"></a>2.3.1 | Probe | Move catalog | List every move the tempered design can use: input, ability and montage for the Prologue Sanguine (and Infernal Rouge) and the Chaos Blade, Mo Yuan's ***black attacks*** (his second fight, moved from 2.1.2), and the Wooden's Weapon Art montage. | Every move has a row in the findings, backed by a log line. | [2.1.2 Probe: Mo Yuan](#s2-1-2)<br>after [2.1.7 Release: v1.0.0](#s2-1-7) |
+| <a id="s2-3-2"></a>2.3.2 | Feature | Moves on player | Test builds only: a few of Mo Yuan's moves play on the Wooden Sanguine, to learn whether his montages work on the player's skeleton. Each move tried is marked plays well, plays badly or doesn't play, for [2.3.3 Design: Tempered moveset](#s2-3-3). | Unit tests pass and every in-game case passes; release builds don't carry it. | [2.3.1 Probe: Move catalog](#s2-3-1) |
+| <a id="s2-3-3"></a>2.3.3 | Design | Tempered moveset | `docs/design/tempered-moveset.md`: which Prologue Sanguine, Mo Yuan and Chaos Blade moves the tempered weapon keeps, on which input, and why the chain stays fluent. | The maintainer validates the doc. | [2.3.1 Probe: Move catalog](#s2-3-1)<br>[2.3.2 Feature: Moves on player](#s2-3-2) |
+| <a id="s2-3-4"></a>2.3.4 | Feature | Tempered weapon creation | F2 Tempered moveset, F3 The switch (with the Live switch question moved from 2.1.2) | Unit tests pass and every in-game case passes on untempered, tempered and NG+ saves. | [2.3.2 Feature: Moves on player](#s2-3-2)<br>[2.3.3 Design: Tempered moveset](#s2-3-3)<br>[2.2.1 Tooling: test tools](#s2-2-1)<br>[2.1.7 Release: v1.0.0](#s2-1-7) |
+| <a id="s2-3-5"></a>2.3.5 | Feature | Mods Menu settings (tempered) | Test helper rows only: H1 Moveset choice (test helper), hidden in release builds | Unit tests pass, every row shows in test builds, is saved and takes effect in game; no row shows in release builds. | [2.3.4 Feature: Tempered weapon creation](#s2-3-4) |
+| <a id="s2-3-6"></a>2.3.6 | Feature | Tempered damage | F4 Damage, for the tempered moveset | Unit tests pass and the dummy damage over time matches the reference weapon in the same round. | [2.1.3 Probe: Damage rules](#s2-1-3)<br>[2.3.5 Feature: Mods Menu settings (tempered)](#s2-3-5) |
+| <a id="s2-3-7"></a>2.3.7 | Release | v2.0.0 | Package, document and publish the tempered weapon. | A clean install from the release zip passes the smoke cases, on untempered and tempered saves. | [2.3.4 Feature: Tempered weapon creation](#s2-3-4)<br>[2.3.5 Feature: Mods Menu settings (tempered)](#s2-3-5)<br>[2.3.6 Feature: Tempered damage](#s2-3-6) |
 
 ## Later: a weapon of its own
 
-Not numbered yet: this becomes Theme 3 once v1.0.0 is out.
+Not numbered yet: this becomes Theme 3 once v2.0.0 is out.
 
 | Type | Stage | Depends on |
 | :--- | :--- | :--- |
-| Probe | Can a new inventory item exist: a new weapon table row, adding it to the backpack, what a save does if the mod is removed, and whether the item survives the NG to NG+ transition. | [2.1.1 Probe: UE4SS in this game](#s2-1-1)<br>after [2.4.1 Release: v1.0.0](#s2-4-1) |
-| Feature | A new weapon item carries the moveset, and the Wooden Sanguine goes back to normal. | [2.4.1 Release: v1.0.0](#s2-4-1)<br>the probe above |
+| Probe | Can a new inventory item exist: a new weapon table row, adding it to the backpack, what a save does if the mod is removed, and whether the item survives the NG to NG+ transition. | [2.1.1 Probe: UE4SS in this game](#s2-1-1)<br>after [2.3.7 Release: v2.0.0](#s2-3-7) |
+| Feature | A new weapon item carries the moveset, and the Wooden Sanguine goes back to normal. | [2.3.7 Release: v2.0.0](#s2-3-7)<br>the probe above |
 | Feature | Its own identity: name and inventory picture (the picture needs a cooked `.pak`). | the new item |
 | Release | The new-weapon version. | the two features above |
 
 ## Dependency graph
 
-Solid arrows are hard dependencies, the dotted one is soft. Colours give the stage type: blue
-probe, purple tooling, green feature, amber release. See
+Solid arrows are hard dependencies, dotted ones are soft. Colours give the stage type: blue
+probe, purple tooling, grey design, green feature, amber release. See
 [the workflow](WORKFLOW.md#dependencies) for what they mean.
 
 ```mermaid
 flowchart LR
   P1[2.1.1 Probe: UE4SS] --> P2[2.1.2 Probe: Mo Yuan]
-  P1 --> P3[2.1.3 Probe: Damage]
+  P1 --> P3[2.1.3 Probe: Damage rules]
   P1 --> T1[2.2.1 Test tools]
-  P1 --> F1[2.3.1 Untempered]
+  P1 --> F1[2.1.4 Untempered weapon creation]
   T1 --> F1
-  P3 --> F2[2.3.2 Damage]
-  F1 --> F2
-  F1 --> F3[2.3.3 Mods Menu]
-  F2 -.-> F3
-  P2 --> F4[2.3.4 Tempered]
-  F1 --> F4
-  F3 --> F4
-  F1 --> R1[2.4.1 Release v1.0.0]
+  F1 --> F2[2.1.5 Mods Menu settings]
+  F2 --> F3[2.1.6 Untempered damage]
+  P3 --> F3
+  F1 --> R1[2.1.7 Release v1.0.0]
   F2 --> R1
   F3 --> R1
-  F4 --> R1
+  P2 --> P4[2.3.1 Probe: Move catalog]
+  R1 -.-> P4
+  P4 --> P5[2.3.2 Moves on player]
+  P4 --> D1[2.3.3 Design: tempered moveset]
+  P5 --> D1
+  P5 --> F4[2.3.4 Tempered weapon creation]
+  D1 --> F4
+  T1 --> F4
+  R1 --> F4
+  F4 --> F5[2.3.5 Mods Menu settings]
+  F5 --> F6[2.3.6 Tempered damage]
+  P3 --> F6
+  F4 --> R2[2.3.7 Release v2.0.0]
+  F5 --> R2
+  F6 --> R2
   classDef probe fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
   classDef tooling fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
+  classDef design fill:#eef0f3,stroke:#57606a,color:#1f2328
   classDef feature fill:#dcfce7,stroke:#16a34a,color:#14532d
   classDef release fill:#fef3c7,stroke:#d97706,color:#78350f
-  class P1,P2,P3 probe
+  class P1,P2,P3,P4 probe
   class T1 tooling
-  class F1,F2,F3,F4 feature
-  class R1 release
+  class D1 design
+  class P5,F1,F2,F3,F4,F5,F6 feature
+  class R1,R2 release
 ```
 
 ## Lessons from the TypeScript version
