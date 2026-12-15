@@ -35,15 +35,15 @@ None yet.
 
 | ID | Feature | Done when (what a player sees) | Depends on |
 | :--- | :--- | :--- | :--- |
-| F2 | ***Tempered moveset*** **once the Sanguine is** ***tempered***. A designed mix of ***Prologue Sanguine***, ***Mo Yuan*** and ***Chaos Blade*** moves that keeps the chain fluent, without Mo Yuan's black, grip and red attacks. The [tempered moveset design doc](ROADMAP.md#s2-design) says which moves. | With the default Sanguine tempered, the Wooden Sanguine plays the moves of the design doc, and none of the black, grip or red attacks. | [2.1.4 Probe: Move catalog](ROADMAP.md#s2-1-4)<br>[2.1.5 Probe: Moves on player](ROADMAP.md#s2-1-5)<br>[Tempered moveset design doc](ROADMAP.md#s2-design) |
-| F3 | **The** ***switch*** **between the two** ***movesets***. Two options: ***(1) preferred:*** the moveset changes as soon as the Sanguine is tempered; ***(2)*** it changes at the next save load. [2.3.4 Tempered weapon creation](ROADMAP.md#s2-3-4) answers the Live switch question (moved from 2.1.2) and picks one. | (1) Tempering the Sanguine changes the Wooden's moves without reloading. (2) After tempering, the next save load shows the new moves. | [2.1.1 Probe: UE4SS in this game](ROADMAP.md#s2-1-1) |
+| F2 | ***Tempered moveset*** **once the Sanguine is** ***tempered***. A designed mix of ***Prologue Sanguine***, ***Mo Yuan*** and ***Chaos Blade*** moves that keeps the chain fluent, without Mo Yuan's black, grip and red attacks. The [tempered moveset design doc](ROADMAP.md#s2-5-1) says which moves. | With the default Sanguine tempered, the Wooden Sanguine plays the moves of the design doc. | [2.1.4 Probe: Move catalog](ROADMAP.md#s2-1-4)<br>[2.3.4 Feature: Moves on player](ROADMAP.md#s2-3-4)<br>[2.5.1 Design: Tempered moveset](ROADMAP.md#s2-5-1) |
+| F3 | **The** ***switch*** **between the two** ***movesets***. Two options: ***(1) preferred:*** the moveset changes as soon as the Sanguine is tempered; ***(2)*** it changes at the next save load. [2.3.5 Tempered weapon creation](ROADMAP.md#s2-3-5) answers the Live switch question (moved from 2.1.2) and picks one. | (1) Tempering the Sanguine changes the Wooden's moves without reloading. (2) After tempering, the next save load shows the new moves. | [2.1.1 Probe: UE4SS in this game](ROADMAP.md#s2-1-1) |
 | F4 | ***Damage*** for the tempered moveset, as in v1.0.0. | As in v1.0.0, with the default Sanguine tempered. | [2.1.3 Probe: Damage rules](ROADMAP.md#s2-1-3) |
 
 ### Test helper
 
 | ID | Helper | Done when |
 | :--- | :--- | :--- |
-| H1 | ***Moveset choice***: Auto (follows the Sanguine's tempering), Always Prologue, Always tempered. Shown in test builds only, so a round can test both movesets on one save. It is built as a normal Mods Menu setting, so it can become a player feature later. | In a test build, each choice gives the matching moves; in a release build the row is not shown. |
+| H1 | ***Moveset choice*** (built in [2.3.6 Mods Menu settings (tempered)](ROADMAP.md#s2-3-6)): Auto (follows the Sanguine's tempering), Always Prologue, Always tempered. Shown in test builds only, so a round can test both movesets on one save. It is built as a normal Mods Menu setting, so it can become a player feature later. | In a test build, each choice gives the matching moves; in a release build the row is not shown. |
 
 ## Open decisions
 

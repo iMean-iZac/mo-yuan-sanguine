@@ -54,6 +54,7 @@ Every stage has one type. The type decides what its plan must add to
 | **Probe** | Finds facts in the game. Strictly read-only: it changes nothing in the game or the save. | The questions to answer, and the log line that answers each one. | Every question is answered with log evidence, and the game behaves exactly as without the mod. |
 | **Feature** | Changes what the mod does in game. | Unit tests for the logic, and the in-game cases. | Unit tests are green and every in-game case passed. |
 | **Tooling** | Test page, log watcher, CI or scripts. Changes nothing in game. | A dry run: how to try the tool once. | The dry run works on the maintainer's PC. |
+| **Design** | Decides how a feature should play before any code. Changes nothing in game. | The choices, the options weighed, and the findings each choice relies on. | The maintainer validates the design doc. |
 | **Release** | Packaging, docs and store pages. | Zip layout, checksums, install steps, store page texts. | A clean install from the release zip passes the smoke cases. |
 
 A probe's findings go in `docs/findings/<ID>-<short-name>.md`, so later stages can cite them.
