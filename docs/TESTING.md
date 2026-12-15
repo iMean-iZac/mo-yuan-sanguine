@@ -45,6 +45,9 @@ case uses it.
 | --- | --- |
 | **Dummy** | The training dummy used for damage tests. |
 | **Hit / damage instance** | A hit is one attack landing; one hit can deal several damage instances. |
+| **Probe key** | The modifier chosen in the Mods Menu ***Probe keys*** row (Ctrl, Alt or AltGr) plus an F key, in test builds only. **Probe key+F9** starts a series. |
+| **Series** | One run of inputs on the dummy for the [damage bench](#damage-bench), started with Probe key+F9. |
+| **L1, L2 … / H / WP** | Light attack 1, 2 … in a chain; heavy attack; Weapon Art. **H(L3)** is the heavy that ends a chain after L3; **H1** is a heavy that opens one. |
 | **Live log** | `UE4SS.log` in `PBZ\platform\steam\ue4ss\`, watched while playing with the test tools' `watch-log.ps1` (UE4SS starts a new log at each launch). |
 | **Build tag** | The suffix in the mod's start-up log line, like `1.0.0+stage-2.1`, that names the dev build. |
 
@@ -62,7 +65,7 @@ You need:
 
 - Phantom Blade Zero, with the game build noted in each results file.
 - UE4SS, Mods Menu and its UE4SS Bridge, at the versions listed in the README.
-- A damage-test tool for the dummy (chosen in the Tooling stage, see [the roadmap](ROADMAP.md)).
+- ***Damage Lab*** (a PBZModLoader mod) on the dummy, as a cross-check of the mod's hit log (see [Damage bench](#damage-bench)).
 - Test saves: at least one **untempered** and one **tempered**, and an **NG+** save for stages
   that touch tempering. Keep a backup of each.
 
@@ -103,8 +106,42 @@ Each case is one row in the stage plan's *In-game test cases* table:
 | **Pass when** | What is seen in game and the exact log lines expected. |
 | **Must not see** | Log lines or behaviour that fail the case. |
 
-A damage case also gives the expected line, written as
-`<X> damage instances (<Y> hits) = <Z> damage`, and the same line for the **reference weapon**.
+A damage case follows the [damage bench](#damage-bench) and names the expected ratio to the
+**reference weapon**.
+
+## <a id="damage-bench"></a>Damage bench
+
+Damage is measured the same way every time, so a number from one round means the same in the
+next. The mod writes every hit in the log; the tester only plays the series cleanly.
+
+**Setup, for each weapon** (the weapon under test first, then the **reference weapon**):
+
+1. **Reload** the test save, **equip** the weapon, and walk to the **dummy** without fighting.
+2. Stand **in front** of the dummy, close. No buffs, no items, no dodging during a series.
+
+**Series:** press **Probe key+F9**, play the inputs, then wait 5 s so the dummy's stagger and
+health reset.
+
+| Series | Inputs | Measures |
+| :--- | :--- | :--- |
+| A Light chain | L1 > L2 > L3 … at a steady rhythm until the chain ends by itself | each light position |
+| B Chain finisher | L1 > L2 > L3 > H | H(L3) |
+| C Heavy alone | H1, tapped (not held) | H1 |
+| D Weapon Art | WP, gauge full | WP |
+
+Play A, B, C, D, then again, until each has been played ***3 times*** (12 series per weapon). A
+series that goes wrong (missed input, a hit from the side, the dummy breaks, a crit) is ***redone***:
+press Probe key+F9 again. The bad one stays in the log and is left out.
+
+**Reading it:**
+
+- Each hit is a log line `hit <damage> · player montage <montage>`, so the move names itself.
+  ***Damage Lab*** on screen is a cross-check, never the source.
+- Per move: the ***median*** of its 3 tries. A spread over ***5 %*** between tries flags the move
+  **To confirm**.
+- The weapon is compared to the **reference weapon** measured ***in the same round***, as a
+  ***ratio*** per move. Absolute numbers are never compared across rounds.
+- The results file carries the damage sheet: move, weapon, tries 1 to 3, median, ratio, spread.
 
 ## Where results live
 
