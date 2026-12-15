@@ -2,7 +2,7 @@
 -- A read-only probe: it reads the game and logs what it finds. It changes nothing in the game or the save.
 
 local VERSION = "1.0.0"
-local BUILD_TAG = "stage-2.1.2.r2" -- empty in releases
+local BUILD_TAG = "stage-2.1.2.r3" -- empty in releases
 
 local log = require("log")
 log.level = "debug" -- test build

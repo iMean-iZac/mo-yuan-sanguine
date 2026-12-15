@@ -103,17 +103,11 @@ local function montageLine(actor, montage, via, ability)
         .. (ability and (" · ability " .. className(ability)) or "") .. " · via " .. via)
 end
 
---- Gameplay tags of an ability, as text.
----@param ability any
+--- Gameplay tags of an ability. Not read: walking struct arrays crashed the game in run 2
+--- (config arrays), so this probe keeps to object reads; the ability class names are enough.
 ---@return string
-local function tags(ability)
-    local list = {}
-    pcall(function()
-        ability.AbilityTags.GameplayTags:ForEach(function(_, t)
-            list[#list + 1] = str(t:get().TagName)
-        end)
-    end)
-    return #list > 0 and table.concat(list, " ") or "none"
+local function tags() -- luacheck: ignore
+    return "not read"
 end
 
 --- Mo Yuan's ability system component, or nil.
@@ -133,20 +127,21 @@ local function eachSpec(comp, fn)
     comp.ActivatableAbilities.Items:ForEach(function(_, s) fn(s:get()) end)
 end
 
---- Q1 Mo Yuan's data: what his character carries that looks like weapon or moveset data.
+--- Q1 Mo Yuan's data: the object properties of his character that look like weapon or moveset
+--- data. Only object properties are read (a UObject's full name is a safe read; structs are not).
 ---@param actor any
 local function weaponData(actor)
     local found = {}
     for _, p in ipairs(properties(actor)) do
-        local lower = p.name:lower()
-        if p.type == "Object" or lower:find("weapon", 1, true) or lower:find("combo", 1, true)
-            or lower:find("config", 1, true) then
+        if p.type == "Object" then
             local ok, v = pcall(function() return actor[p.name] end)
-            local text = ok and str(v) or "?"
-            local cls = ok and className(v) or "?"
-            if lower:find("weapon", 1, true) or lower:find("combo", 1, true) or lower:find("config", 1, true)
-                or cls:find("Config", 1, true) then
-                found[#found + 1] = p.name .. "=" .. text:gsub("^%S+ ", "")
+            if ok and valid(v) then
+                local cls = className(v)
+                local lower = (p.name .. " " .. cls):lower()
+                if lower:find("weapon", 1, true) or lower:find("combo", 1, true) or lower:find("config", 1, true)
+                    or lower:find("ability", 1, true) then
+                    found[#found + 1] = p.name .. "=" .. str(v):gsub("^%S+ ", "")
+                end
             end
         end
     end
@@ -156,6 +151,7 @@ end
 --- Logs Mo Yuan once found: class, path, weapon data and his abilities.
 ---@param actor any
 local function foundMoYuan(actor)
+    log.debug("moyuan reading class and weapon data")
     moYuan = actor
     moYuanAsc = asc(actor)
     activeCounts = {}
@@ -167,11 +163,12 @@ local function foundMoYuan(actor)
         log.warn("moyuan ability system not found")
         return
     end
+    log.debug("moyuan reading abilities")
     local list = {}
     try("moyuan abilities", function()
         eachSpec(moYuanAsc, function(spec)
             local ab = spec.Ability
-            list[#list + 1] = className(ab) .. " [" .. tags(ab) .. "]"
+            list[#list + 1] = className(ab)
             activeCounts[className(ab)] = spec.ActiveCount
         end)
     end)
@@ -222,7 +219,7 @@ function M.watch()
                 local cls = className(spec.Ability)
                 local count = spec.ActiveCount
                 if count > (activeCounts[cls] or 0) then
-                    event("moyuan ability " .. cls .. " · tags " .. tags(spec.Ability) .. " · via watch")
+                    event("moyuan ability " .. cls .. " · via watch")
                 end
                 activeCounts[cls] = count
             end)
@@ -277,7 +274,7 @@ function M.hooks()
                 local ab = ctx:get()
                 local okA, actor = pcall(function() return ab:GetAvatarActorFromActorInfo() end)
                 if okA and who(actor) == "moyuan" then
-                    event("moyuan ability " .. className(ab) .. " · tags " .. tags(ab) .. " · via commit")
+                    event("moyuan ability " .. className(ab) .. " · via commit")
                 end
             end,
         },

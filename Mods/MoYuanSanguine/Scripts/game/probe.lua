@@ -30,8 +30,9 @@ local WEAPONS = {
         WEAPON_DIR .. "HeiMoShang_Prologue/Weapon_Hun_HeiMoShang_Prologue.Weapon_Hun_HeiMoShang_Prologue",
         WEAPON_DIR .. "Tang/Weapon_Hun_HeiMoShang_Prologue.Weapon_Hun_HeiMoShang_Prologue",
     } },
-    -- 2.1.2 round 1: Mo Yuan's own config, listed with its abilities (Q2 His abilities).
-    { label = "MoYuan", list = true, paths = {
+    -- 2.1.2 round 1: Mo Yuan's own config. Run 2 found it holds 1 equip ability only, and listing
+    -- its arrays' items crashed the game, so only the array sizes are logged.
+    { label = "MoYuan", paths = {
         "/PBZCombatAsset/ActorData/Mobs/067_MoTian/Weapon/Weapon_MoTian_Tang.Weapon_MoTian_Tang",
     } },
 }
@@ -197,20 +198,6 @@ local function configs()
             end
             log.info("config " .. w.label .. " · " .. how .. " · " .. path)
             log.chunks("config " .. w.label .. " arrays", table.concat(arrays, ", "))
-            if w.list then
-                for _, p in ipairs(properties(obj)) do
-                    if p.type == "Array" then
-                        local items = {}
-                        pcall(function()
-                            obj[p.name]:ForEach(function(_, e) items[#items + 1] = str(e):gsub("^%S+ ", "") end)
-                        end)
-                        if #items > 0 then
-                            log.chunks("config " .. w.label .. " " .. p.name .. " · " .. #items,
-                                table.concat(items, ", "))
-                        end
-                    end
-                end
-            end
         end)
     end
 end
