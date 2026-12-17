@@ -114,6 +114,8 @@ A damage case follows the [damage bench](#damage-bench) and names the expected r
 Damage is measured the same way every time, so a number from one round means the same in the
 next. The mod writes every hit in the log; the tester only plays the series cleanly.
 
+![Damage bench: inputs for one weapon](images/damage-bench-inputs.png)
+
 **Setup, for each weapon** (the weapon under test first, then the **reference weapon**):
 
 1. **Reload** the test save, **equip** the weapon, and walk to the **dummy** without fighting.
