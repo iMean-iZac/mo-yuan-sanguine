@@ -25,6 +25,8 @@ local series, seriesItem = 0, "none"
 local seriesStart = 0
 local hitsInSeries = 0
 local reported = false -- "dummy not found" said once per save
+local seen, seenCount = {}, 0 -- character classes already listed
+local SEEN_CAP = 60
 
 ---@param text string
 ---@param words table
@@ -76,8 +78,17 @@ local function scan()
     if not reported then
         reported = true
         log.info("dummy not found · no character class holds " .. table.concat(DUMMY_WORDS, ", ")
-            .. " · the next lines list the classes near the player")
-        for _, ch in ipairs(all) do log.info("character seen " .. ue.className(ch)) end
+            .. " · each new character class seen is listed until it is found")
+    end
+    -- 2.1.3 run 1: the dummy was searched for away from it, so the list must keep growing as the
+    -- tester walks to it: each class is listed once per Lua state, up to SEEN_CAP classes.
+    for _, ch in ipairs(all) do
+        local cls = ue.className(ch)
+        if not seen[cls] and seenCount < SEEN_CAP then
+            seen[cls] = true
+            seenCount = seenCount + 1
+            log.info("character seen " .. cls)
+        end
     end
 end
 
