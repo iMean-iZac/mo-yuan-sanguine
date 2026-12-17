@@ -1,4 +1,4 @@
--- game/probe.lua: read-only reads from 2.1.1 Probe: UE4SS in this game, kept for 2.1.2.
+-- game/probe.lua: read-only reads from 2.1.1 Probe: UE4SS in this game, kept for 2.1.2 and 2.1.3.
 -- Nothing here changes the game or the save. The only file it writes is the mod's own
 -- MoYuanSanguine.config.json, created from defaults when missing, so Mods Menu lists the mod.
 -- Every read is wrapped in pcall: a failure is logged as a finding and the probe carries on.
@@ -6,6 +6,7 @@
 local log = require("log")
 local ue = require("game.ue")
 local str, try, valid, properties = ue.str, ue.try, ue.valid, ue.properties
+local PLAIN_TYPES = ue.PLAIN
 
 local M = {}
 
@@ -16,7 +17,7 @@ local MOD_FOLDERS = {
     "../../../platform/steam/ue4ss/Mods/",
     "Mods/",
 }
-local CONFIG_DEFAULTS = '{ "ProbePing": false }\n'
+local CONFIG_DEFAULTS = '{ "ProbePing": false, "ProbeKeys": "Ctrl" }\n'
 
 -- Run 1 found the Wooden config at this path. The PrlgS paths are guesses: the first one that
 -- exists is the answer. A config not in memory is loaded from its path (LoadAsset), which reads
@@ -30,6 +31,15 @@ local WEAPONS = {
         WEAPON_DIR .. "HeiMoShang_Prologue/Weapon_Hun_HeiMoShang_Prologue.Weapon_Hun_HeiMoShang_Prologue",
         WEAPON_DIR .. "Tang/Weapon_Hun_HeiMoShang_Prologue.Weapon_Hun_HeiMoShang_Prologue",
     } },
+    -- 2.1.3 A2: DSang's config. The TS version read Weapon_Hun_Tang; the Tang folder is a guess.
+    { label = "DSang", paths = {
+        WEAPON_DIR .. "Tang/Weapon_Hun_Tang.Weapon_Hun_Tang",
+        WEAPON_DIR .. "HeiMoShang/Weapon_Hun_Tang.Weapon_Hun_Tang",
+    } },
+    -- 2.1.3 A1: Infernal Rouge's config, from the TS version's NG+ log (the tempered Tang item).
+    { label = "IR", paths = {
+        WEAPON_DIR .. "HeiMoShang/Weapon_Hun_HeiMoShang.Weapon_Hun_HeiMoShang",
+    } },
     -- 2.1.2 round 1: Mo Yuan's own config. Run 2 found it holds 1 equip ability only, and listing
     -- its arrays' items crashed the game, so only the array sizes are logged.
     { label = "MoYuan", paths = {
@@ -38,8 +48,7 @@ local WEAPONS = {
 }
 
 -- Plain value types worth printing: the NG+ marker, if any, is one of these.
-local PLAIN = { Bool = true, Int = true, Int64 = true, Byte = true, Float = true, Double = true,
-    Enum = true, Name = true, Str = true, UInt32 = true, Int8 = true, Int16 = true }
+local PLAIN = PLAIN_TYPES
 
 -- Subsystems that might hold the save's NG level; a class that isn't found is a finding too.
 local SAVE_CLASSES = { "PBZSaveSubsystem", "PBZSaveGameSubsystem", "PBZGameSaveSubsystem", "PBZSaveGame" }
@@ -168,23 +177,44 @@ function M.namesMoYuan(text)
     return false
 end
 
---- Q4: the Wooden and PrlgS configs, looked up by path, loaded from it when not in memory.
+--- A weapon config by its label's paths: found in memory first, else loaded from its path
+--- (LoadAsset reads the asset and changes nothing in the game or the save).
+---@param w table one entry of WEAPONS
+---@return any obj, string how, string path (obj nil when not found)
+function M.findConfig(w)
+    for _, p in ipairs(w.paths) do
+        local okF, found = pcall(StaticFindObject, p)
+        if okF and valid(found) then return found, "in memory", p end
+    end
+    for _, p in ipairs(w.paths) do
+        local okL, loaded = pcall(LoadAsset, p)
+        if okL and valid(loaded) then return loaded, "loaded", p end
+        log.debug("config " .. w.label .. " not at " .. p .. (okL and "" or (" · " .. tostring(loaded))))
+    end
+    return nil, "not found", ""
+end
+
+--- The WEAPONS entry for a label, or nil.
+---@param label string
+---@return table|nil
+function M.weapon(label)
+    for _, w in ipairs(WEAPONS) do
+        if w.label == label then return w end
+    end
+    return nil
+end
+
+--- Path of the mod's config.json, or nil while the mods folder isn't known.
+---@return string|nil
+function M.configPath()
+    return modsFolder and (modsFolder .. MOD .. "/" .. MOD .. ".config.json") or nil
+end
+
+--- Q4: each weapon config, looked up by path, loaded from it when not in memory.
 local function configs()
     for _, w in ipairs(WEAPONS) do
         try("config " .. w.label, function()
-            local obj, how, path
-            for _, p in ipairs(w.paths) do
-                local okF, found = pcall(StaticFindObject, p)
-                if okF and valid(found) then obj, how, path = found, "in memory", p break end
-            end
-            if not obj then
-                for _, p in ipairs(w.paths) do
-                    local okL, loaded = pcall(LoadAsset, p)
-                    if okL and valid(loaded) then obj, how, path = loaded, "loaded", p break end
-                    log.debug("config " .. w.label .. " not at " .. p
-                        .. (okL and "" or (" · " .. tostring(loaded))))
-                end
-            end
+            local obj, how, path = M.findConfig(w)
             if not obj then
                 log.warn("config " .. w.label .. " not found · tried " .. #w.paths .. " paths")
                 return

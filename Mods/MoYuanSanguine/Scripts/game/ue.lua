@@ -5,6 +5,10 @@ local log = require("log")
 
 local M = {}
 
+--- Property types whose values are plain (no objects, structs, arrays, maps or delegates).
+M.PLAIN = { Bool = true, Int = true, Int64 = true, Byte = true, Float = true, Double = true,
+    Enum = true, Name = true, Str = true, UInt32 = true, Int8 = true, Int16 = true }
+
 --- Text for any value UE4SS hands back: strings, numbers, booleans, FName, FString, UObject,
 --- and the wrappers a TMap or TArray gives (unwrapped with get first).
 ---@param v any
@@ -53,6 +57,212 @@ function M.properties(obj)
         end)
         local ok, super = pcall(function() return class:GetSuperStruct() end)
         class = ok and super or nil
+    end
+    return list
+end
+
+--- Name and short type of every field of a struct, given the property that holds it.
+--- Works for a struct property, and for the value of a map property (its value property).
+---@param prop any the FProperty (StructProperty or MapProperty)
+---@return table list of { name = string, type = string }
+function M.structFields(prop)
+    local list = {}
+    local inner = prop
+    local okV, valueProp = pcall(function() return prop:GetValueProp() end)
+    if okV and valueProp then inner = valueProp end
+    local struct = inner:GetStruct()
+    while M.valid(struct) do
+        struct:ForEachProperty(function(p)
+            local kind = M.str(p:GetClass():GetFName()):gsub("Property$", "")
+            list[#list + 1] = { name = M.str(p:GetFName()), type = kind }
+        end)
+        local ok, super = pcall(function() return struct:GetSuperStruct() end)
+        struct = ok and super or nil
+    end
+    return list
+end
+
+--- The FProperty named `name` on obj's class or its parents, or nil.
+---@param obj any
+---@param name string
+function M.property(obj, name)
+    local class = obj:GetClass()
+    while M.valid(class) do
+        local found
+        class:ForEachProperty(function(p)
+            if not found and M.str(p:GetFName()) == name then found = p end
+        end)
+        if found then return found end
+        local ok, super = pcall(function() return class:GetSuperStruct() end)
+        class = ok and super or nil
+    end
+    return nil
+end
+
+--- Short name of an object (its FName), or "none".
+---@param obj any
+---@return string
+function M.name(obj)
+    if not M.valid(obj) then return "none" end
+    local ok, n = pcall(function() return M.str(obj:GetFName()) end)
+    return ok and n or M.str(obj)
+end
+
+--- Class name of an object, or "none".
+---@param obj any
+---@return string
+function M.className(obj)
+    if not M.valid(obj) then return "none" end
+    local ok, n = pcall(function() return M.name(obj:GetClass()) end)
+    return ok and n or "?"
+end
+
+--- The player's pawn, or nil.
+function M.player()
+    local okH, helpers = pcall(require, "UEHelpers")
+    if not okH or not helpers then return nil end
+    local ok, pawn = pcall(helpers.GetPlayer)
+    return ok and M.valid(pawn) and pawn or nil
+end
+
+--- The montage an actor plays now (its name), or nil.
+---@param actor any
+---@return string|nil
+function M.montage(actor)
+    local ok, m = pcall(function() return actor.Mesh:GetAnimInstance():GetCurrentActiveMontage() end)
+    if ok and M.valid(m) then return M.name(m) end
+    return nil
+end
+
+--- Every attribute set object whose outer is `actor` (its gameplay attribute sets).
+---@param actor any
+---@return table list of attribute set objects
+function M.attributeSets(actor)
+    local out = {}
+    local okAll, all = pcall(FindAllOf, "AttributeSet")
+    if not okAll or not all then return out end
+    local addr = actor:GetAddress()
+    for _, set in ipairs(all) do
+        local ok, outer = pcall(function() return set:GetOuter() end)
+        if ok and M.valid(outer) and outer:GetAddress() == addr then out[#out + 1] = set end
+    end
+    return out
+end
+
+--- Struct-typed properties of an attribute set: each FGameplayAttributeData.
+--- Its CurrentValue is a plain float on a struct property (not an array item).
+---@param set any
+---@return table list of { name = string, value = number|nil }
+function M.attributes(set)
+    local list = {}
+    for _, p in ipairs(M.properties(set)) do
+        if p.type == "Struct" then
+            local ok, v = pcall(function() return set[p.name].CurrentValue end)
+            list[#list + 1] = { name = p.name, value = ok and tonumber(v) or nil }
+        end
+    end
+    return list
+end
+
+--- Name and short type of every field of a struct, given the property that holds it.
+--- Works for a struct property, and for the value of a map property (its value property).
+---@param prop any the FProperty (StructProperty or MapProperty)
+---@return table list of { name = string, type = string }
+function M.structFields(prop)
+    local list = {}
+    local inner = prop
+    local okV, valueProp = pcall(function() return prop:GetValueProp() end)
+    if okV and valueProp then inner = valueProp end
+    local struct = inner:GetStruct()
+    while M.valid(struct) do
+        struct:ForEachProperty(function(p)
+            local kind = M.str(p:GetClass():GetFName()):gsub("Property$", "")
+            list[#list + 1] = { name = M.str(p:GetFName()), type = kind }
+        end)
+        local ok, super = pcall(function() return struct:GetSuperStruct() end)
+        struct = ok and super or nil
+    end
+    return list
+end
+
+--- The FProperty named `name` on obj's class or its parents, or nil.
+---@param obj any
+---@param name string
+function M.property(obj, name)
+    local class = obj:GetClass()
+    while M.valid(class) do
+        local found
+        class:ForEachProperty(function(p)
+            if not found and M.str(p:GetFName()) == name then found = p end
+        end)
+        if found then return found end
+        local ok, super = pcall(function() return class:GetSuperStruct() end)
+        class = ok and super or nil
+    end
+    return nil
+end
+
+--- Short name of an object (its FName), or "none".
+---@param obj any
+---@return string
+function M.name(obj)
+    if not M.valid(obj) then return "none" end
+    local ok, n = pcall(function() return M.str(obj:GetFName()) end)
+    return ok and n or M.str(obj)
+end
+
+--- Class name of an object, or "none".
+---@param obj any
+---@return string
+function M.className(obj)
+    if not M.valid(obj) then return "none" end
+    local ok, n = pcall(function() return M.name(obj:GetClass()) end)
+    return ok and n or "?"
+end
+
+--- The player's pawn, or nil.
+function M.player()
+    local okH, helpers = pcall(require, "UEHelpers")
+    if not okH or not helpers then return nil end
+    local ok, pawn = pcall(helpers.GetPlayer)
+    return ok and M.valid(pawn) and pawn or nil
+end
+
+--- The montage an actor plays now (its name), or nil.
+---@param actor any
+---@return string|nil
+function M.montage(actor)
+    local ok, m = pcall(function() return actor.Mesh:GetAnimInstance():GetCurrentActiveMontage() end)
+    if ok and M.valid(m) then return M.name(m) end
+    return nil
+end
+
+--- Every attribute set object whose outer is `actor` (its gameplay attribute sets).
+---@param actor any
+---@return table list of attribute set objects
+function M.attributeSets(actor)
+    local out = {}
+    local okAll, all = pcall(FindAllOf, "AttributeSet")
+    if not okAll or not all then return out end
+    local addr = actor:GetAddress()
+    for _, set in ipairs(all) do
+        local ok, outer = pcall(function() return set:GetOuter() end)
+        if ok and M.valid(outer) and outer:GetAddress() == addr then out[#out + 1] = set end
+    end
+    return out
+end
+
+--- Struct-typed properties of an attribute set: each FGameplayAttributeData.
+--- Its CurrentValue is a plain float on a struct property (not an array item).
+---@param set any
+---@return table list of { name = string, value = number|nil }
+function M.attributes(set)
+    local list = {}
+    for _, p in ipairs(M.properties(set)) do
+        if p.type == "Struct" then
+            local ok, v = pcall(function() return set[p.name].CurrentValue end)
+            list[#list + 1] = { name = p.name, value = ok and tonumber(v) or nil }
+        end
     end
     return list
 end
