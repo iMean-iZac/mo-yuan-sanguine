@@ -27,7 +27,7 @@ before using it in a case.
 | **NG+** | A save in New Game Plus. |
 | **DSang** | The Default Sanguine: the base-game weapon (Infernal Rouge once tempered). The mod never changes it; its tempering is the switch. |
 | **PrlgS** | The Prologue Sanguine: the weapon the prologue hands you, whose moves and look the mod gives the Wooden Sanguine. |
-| **Reference weapon** | DSang, used as the damage baseline. |
+| **Reference weapon** | The damage baseline: DSang untempered for the untempered weapon, Infernal Rouge (DSang tempered) for the tempered weapon. See [Damage bench](#damage-bench). |
 
 **Milestones**
 
@@ -115,6 +115,16 @@ Damage is measured the same way every time, so a number from one round means the
 next. The mod writes every hit in the log; the tester only plays the series cleanly.
 
 ![Damage bench: inputs for one weapon](images/damage-bench-inputs.png)
+
+**Reference weapon, by tempering state:**
+
+| Weapon under test | Reference weapon on the bench | Save |
+| :--- | :--- | :--- |
+| Untempered weapon (v1.0.0) | ***DSang untempered*** | untempered |
+| Tempered weapon (v2.0.0) | ***Infernal Rouge*** (DSang tempered) | tempered |
+
+Each round's plan says which rows it plays. A round on an untempered save ***never measures
+Infernal Rouge*** on the bench, even if it reads Infernal Rouge's numbers.
 
 **Setup, for each weapon** (the weapon under test first, then the **reference weapon**):
 
