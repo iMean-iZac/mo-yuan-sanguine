@@ -123,6 +123,7 @@ end
 local GUESSED_FIELDS = { "ItemId", "Level", "WeaponLevel", "UpgradeLevel", "Lv", "StrengthenLevel",
     "EnhanceLevel", "RefineLevel", "Star", "Quality", "Exp", "Count", "bAlreadySnapSoul" }
 local fieldsRoute -- how the fields were found, logged once per Lua state
+local lastUnreadable -- guessed fields that gave no plain value, logged when the list changes
 
 --- Plain fields of the backpack entries of ITEMS, as { item = { field = text } }.
 ---@return table
@@ -153,21 +154,33 @@ local function readInfos()
         fieldsRoute = route
         log.info("weapon info fields · from " .. route .. " · " .. #fields)
     end
+    local unreadable = {}
     for key, info in pairs(entries) do
         local values = {}
         for _, f in ipairs(fields) do
             if ue.PLAIN[f.type] or guessed then
                 local ok, val = pcall(function() return info[f.name] end)
                 local t = type(val)
-                if ok and val ~= nil and (not guessed or t == "number" or t == "boolean" or t == "string"
-                        or t == "userdata") then
+                -- 2.1.3 run 2: a guessed name read on this build gives a new "TrivialObject" each read
+                -- (not a value), which looked like an endless change. Only plain Lua values are kept.
+                if ok and val ~= nil and (t == "number" or t == "boolean" or t == "string") then
                     values[f.name] = str(val)
                 elseif not guessed then
                     values[f.name] = "?"
+                elseif ok and val ~= nil then
+                    unreadable[f.name] = t
                 end
             end
         end
         out[key] = values
+    end
+    local names = {}
+    for n, t in pairs(unreadable) do names[#names + 1] = n .. " (" .. t .. ")" end
+    table.sort(names)
+    local text = table.concat(names, ", ")
+    if #names > 0 and text ~= lastUnreadable then
+        lastUnreadable = text
+        log.info("weapon info not plain values · " .. text)
     end
     return out
 end

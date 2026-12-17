@@ -17,6 +17,7 @@ local DUMMY_WORDS = { "dummy", "muzhuang", "training", "target" }
 local HEALTH_WORDS = { "health", "hp" }
 local SCAN_EVERY = 2.0 -- seconds between two dummy searches while none is found
 local EPSILON = 0.0001
+local RESET_ABOVE = 1e9 -- a health above this is the dummy's spawn value, not a fight value
 
 local dummy, healthSet, healthAttr -- the dummy, and where its health is read
 local lastHealth
@@ -130,7 +131,10 @@ function M.tick()
     if not healthSet or not valid(healthSet) then return end
     local ok, value = pcall(function() return tonumber(healthSet[healthAttr].CurrentValue) end)
     if not ok or not value then return end
-    if lastHealth and value < lastHealth - EPSILON then
+    if lastHealth and lastHealth > RESET_ABOVE and value < lastHealth then
+        -- 2.1.3 run 2: on reaching the dummy its health reads 1e14, then 1e4: a reset, not a hit.
+        log.info(string.format("dummy reset %.4g -> %.4g", lastHealth, value))
+    elseif lastHealth and value < lastHealth - EPSILON then
         hitsInSeries = hitsInSeries + 1
         local where = series > 0
             and string.format("series #%d hit %d +%.2fs", series, hitsInSeries, os.clock() - seriesStart)
