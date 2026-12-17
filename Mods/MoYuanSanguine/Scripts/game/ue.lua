@@ -63,23 +63,37 @@ end
 
 --- Name and short type of every field of a struct, given the property that holds it.
 --- Works for a struct property, and for the value of a map property (its value property).
+--- 2.1.3 run 1: on this UE4SS build a map's value property has no GetStruct, so a struct value
+--- (`sample`, a value read from the map) is tried too. Returns an empty list when neither works.
 ---@param prop any the FProperty (StructProperty or MapProperty)
----@return table list of { name = string, type = string }
-function M.structFields(prop)
+---@param sample? any a struct value of that property
+---@return table list of { name = string, type = string }, string route that worked or "none"
+function M.structFields(prop, sample)
     local list = {}
-    local inner = prop
+    local candidates = {}
     local okV, valueProp = pcall(function() return prop:GetValueProp() end)
-    if okV and valueProp then inner = valueProp end
-    local struct = inner:GetStruct()
-    while M.valid(struct) do
-        struct:ForEachProperty(function(p)
-            local kind = M.str(p:GetClass():GetFName()):gsub("Property$", "")
-            list[#list + 1] = { name = M.str(p:GetFName()), type = kind }
-        end)
-        local ok, super = pcall(function() return struct:GetSuperStruct() end)
-        struct = ok and super or nil
+    if okV and valueProp then
+        candidates[#candidates + 1] = { "value property", function() return valueProp:GetStruct() end }
     end
-    return list
+    candidates[#candidates + 1] = { "property", function() return prop:GetStruct() end }
+    if sample ~= nil then
+        candidates[#candidates + 1] = { "value", function() return sample:GetStruct() end }
+    end
+    for _, c in ipairs(candidates) do
+        local ok, struct = pcall(c[2])
+        if ok and M.valid(struct) then
+            while M.valid(struct) do
+                struct:ForEachProperty(function(p)
+                    local kind = M.str(p:GetClass():GetFName()):gsub("Property$", "")
+                    list[#list + 1] = { name = M.str(p:GetFName()), type = kind }
+                end)
+                local okS, super = pcall(function() return struct:GetSuperStruct() end)
+                struct = okS and super or nil
+            end
+            if #list > 0 then return list, c[1] end
+        end
+    end
+    return list, "none"
 end
 
 --- The FProperty named `name` on obj's class or its parents, or nil.
@@ -166,23 +180,37 @@ end
 
 --- Name and short type of every field of a struct, given the property that holds it.
 --- Works for a struct property, and for the value of a map property (its value property).
+--- 2.1.3 run 1: on this UE4SS build a map's value property has no GetStruct, so a struct value
+--- (`sample`, a value read from the map) is tried too. Returns an empty list when neither works.
 ---@param prop any the FProperty (StructProperty or MapProperty)
----@return table list of { name = string, type = string }
-function M.structFields(prop)
+---@param sample? any a struct value of that property
+---@return table list of { name = string, type = string }, string route that worked or "none"
+function M.structFields(prop, sample)
     local list = {}
-    local inner = prop
+    local candidates = {}
     local okV, valueProp = pcall(function() return prop:GetValueProp() end)
-    if okV and valueProp then inner = valueProp end
-    local struct = inner:GetStruct()
-    while M.valid(struct) do
-        struct:ForEachProperty(function(p)
-            local kind = M.str(p:GetClass():GetFName()):gsub("Property$", "")
-            list[#list + 1] = { name = M.str(p:GetFName()), type = kind }
-        end)
-        local ok, super = pcall(function() return struct:GetSuperStruct() end)
-        struct = ok and super or nil
+    if okV and valueProp then
+        candidates[#candidates + 1] = { "value property", function() return valueProp:GetStruct() end }
     end
-    return list
+    candidates[#candidates + 1] = { "property", function() return prop:GetStruct() end }
+    if sample ~= nil then
+        candidates[#candidates + 1] = { "value", function() return sample:GetStruct() end }
+    end
+    for _, c in ipairs(candidates) do
+        local ok, struct = pcall(c[2])
+        if ok and M.valid(struct) then
+            while M.valid(struct) do
+                struct:ForEachProperty(function(p)
+                    local kind = M.str(p:GetClass():GetFName()):gsub("Property$", "")
+                    list[#list + 1] = { name = M.str(p:GetFName()), type = kind }
+                end)
+                local okS, super = pcall(function() return struct:GetSuperStruct() end)
+                struct = okS and super or nil
+            end
+            if #list > 0 then return list, c[1] end
+        end
+    end
+    return list, "none"
 end
 
 --- The FProperty named `name` on obj's class or its parents, or nil.

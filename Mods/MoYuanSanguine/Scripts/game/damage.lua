@@ -118,30 +118,57 @@ function M.multipliers()
     end
 end
 
+-- Field names tried when the entry's struct can't be listed (2.1.3 run 1: GetStruct missing).
+-- Guesses: a name that reads nil is left out, so only fields that exist are logged.
+local GUESSED_FIELDS = { "ItemId", "Level", "WeaponLevel", "UpgradeLevel", "Lv", "StrengthenLevel",
+    "EnhanceLevel", "RefineLevel", "Star", "Quality", "Exp", "Count", "bAlreadySnapSoul" }
+local fieldsRoute -- how the fields were found, logged once per Lua state
+
 --- Plain fields of the backpack entries of ITEMS, as { item = { field = text } }.
 ---@return table
 local function readInfos()
     local out = {}
     local bp = FindFirstOf("PBZBackPackSubsystem")
     if not valid(bp) then return out end
-    local prop = ue.property(bp, "MainWeaponInfos")
-    local fields = prop and ue.structFields(prop) or {}
     local wanted = {}
     for _, id in ipairs(ITEMS) do wanted[id] = true end
+    local entries = {}
     bp.MainWeaponInfos:ForEach(function(k, v)
         local key = str(k)
-        if wanted[key] then
-            local info = v:get()
-            local values = {}
-            for _, f in ipairs(fields) do
-                if ue.PLAIN[f.type] then
-                    local ok, val = pcall(function() return info[f.name] end)
-                    values[f.name] = ok and str(val) or "?"
+        if wanted[key] then entries[key] = v:get() end
+    end)
+    local fields, route = {}, "none"
+    local sample = next(entries) and entries[next(entries)]
+    local prop = ue.property(bp, "MainWeaponInfos")
+    if prop then
+        local okF, list, how = pcall(ue.structFields, prop, sample)
+        if okF then fields, route = list, how end
+    end
+    local guessed = #fields == 0
+    if guessed then
+        for _, n in ipairs(GUESSED_FIELDS) do fields[#fields + 1] = { name = n, type = "Guess" } end
+        route = "guessed names"
+    end
+    if fieldsRoute ~= route then
+        fieldsRoute = route
+        log.info("weapon info fields · from " .. route .. " · " .. #fields)
+    end
+    for key, info in pairs(entries) do
+        local values = {}
+        for _, f in ipairs(fields) do
+            if ue.PLAIN[f.type] or guessed then
+                local ok, val = pcall(function() return info[f.name] end)
+                local t = type(val)
+                if ok and val ~= nil and (not guessed or t == "number" or t == "boolean" or t == "string"
+                        or t == "userdata") then
+                    values[f.name] = str(val)
+                elseif not guessed then
+                    values[f.name] = "?"
                 end
             end
-            out[key] = values
         end
-    end)
+        out[key] = values
+    end
     return out
 end
 

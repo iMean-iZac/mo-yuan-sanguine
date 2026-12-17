@@ -3,7 +3,7 @@
 -- game/moyuan.lua (2.1.2) stays in the repo but is not started in this build.
 
 local VERSION = "1.0.0"
-local BUILD_TAG = "stage-2.1.3.r1" -- empty in releases
+local BUILD_TAG = "stage-2.1.3.r2" -- empty in releases
 
 local log = require("log")
 log.level = "debug" -- test build
