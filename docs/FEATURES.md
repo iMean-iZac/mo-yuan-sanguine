@@ -15,7 +15,7 @@ Priorities: **Must** holds back the release; **Should** is planned for the relea
 | ID | Feature | Done when (what a player sees) | Depends on |
 | :--- | :--- | :--- | :--- |
 | F1 | ***Prologue moves*** **while the Sanguine is** ***untempered***. The Wooden Sanguine plays with the Prologue Sanguine's moves and look. | With the default Sanguine untempered, every attack of the Wooden Sanguine is the Prologue Sanguine's, with its look and trail. | [2.1.1 Probe: UE4SS in this game](ROADMAP.md#s2-1-1) |
-| F4 | ***Damage***. The Wooden keeps its own damage multipliers and passives, scaled by a Damage scale setting, default ***x0.75*** (the TS version measured 300 damage at x0.75 against 280 for the default Sanguine). Each moveset is tuned once it is final: ***untempered in v1.0.0***, ***tempered in v2.0.0***. | At the default scale, the Wooden's damage over time on the dummy is close to the reference weapon's, measured in the same round. | [2.1.3 Probe: Damage rules](ROADMAP.md#s2-1-3) |
+| F4 | ***Damage***. The Wooden ***starts from DSang's values*** (iMean-iZac, 2026-12-15) and keeps its own passives; a Damage scale setting multiplies the result. Which DSang values are copied, and the default scale, are ***not decided yet***: [2.1.6 Untempered damage](ROADMAP.md#s2-1-6) decides them from [2.1.3 Probe: Damage rules](ROADMAP.md#s2-1-3). (The TS version used the Wooden's own multipliers at ***x0.75***, measured at 300 damage against 280 for DSang; that is a past measurement, not a target.) Each moveset is tuned once it is final: ***untempered in v1.0.0***, ***tempered in v2.0.0***. | The Wooden's damage over time on the dummy is close to the reference weapon's (DSang untempered for v1.0.0, Infernal Rouge for v2.0.0), measured in the same round on the [damage bench](TESTING.md#damage-bench). How close is decided in 2.1.6. | [2.1.3 Probe: Damage rules](ROADMAP.md#s2-1-3) |
 | F6 | ***Safe to remove***. The mod never changes the save and never moves weapons between slots. | After removing the mod, the save loads with the Wooden Sanguine as in the base game. | none |
 | F7 | **A** ***start-up line*** in `UE4SS.log` with the mod's version (and build tag in test builds). | `UE4SS.log` shows `[MoYuanSanguine]` and the version at every game start. | [2.1.1 Probe: UE4SS in this game](ROADMAP.md#s2-1-1) |
 
@@ -23,7 +23,7 @@ Priorities: **Must** holds back the release; **Should** is planned for the relea
 
 | ID | Feature | Done when (what a player sees) | Depends on |
 | :--- | :--- | :--- | :--- |
-| F5 | ***Mods Menu settings***: Enabled, Look and Damage scale, as in the TS version. | Each setting shows in Mods Menu, is saved, and takes effect as its row says. | [2.1.1 Probe: UE4SS in this game](ROADMAP.md#s2-1-1) |
+| F5 | ***Mods Menu settings***: ***Enabled*** (the mod changes the Wooden or leaves it as in the base game), ***Look*** (the Wooden also takes the PrlgS look and trail, or keeps its own) and ***Damage scale*** (a multiplier on the Wooden's damage). The same three rows the TS version had. | Each setting shows in Mods Menu, is saved, and takes effect as its row says. | [2.1.1 Probe: UE4SS in this game](ROADMAP.md#s2-1-1) |
 
 ### Could
 

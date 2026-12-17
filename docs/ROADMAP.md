@@ -27,7 +27,8 @@ What each release does for a player is in [the features](FEATURES.md).
 - **One responsibility per stage.** A probe only finds facts; a feature stage builds what one
   probe made clear.
 - **Each weapon: creation, then Mods Menu settings, then damage.** Damage is tuned once the
-  moveset is final (the Prologue Sanguine hits much faster than the default Sanguine), and the
+  moveset is final (iMean-iZac observed in the TS version that the Prologue Sanguine hits much
+  faster than the default Sanguine), and the
   Damage scale slider is already in the menu to help tuning.
 - **The test tools serve both weapon creations.** They are ready before the untempered weapon
   is created, and adapted for tempered rounds before the tempered one.

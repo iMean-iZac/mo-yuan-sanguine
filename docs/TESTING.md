@@ -65,7 +65,7 @@ You need:
 
 - Phantom Blade Zero, with the game build noted in each results file.
 - UE4SS, Mods Menu and its UE4SS Bridge, at the versions listed in the README.
-- ***Damage Lab*** (a PBZModLoader mod) on the dummy, as a cross-check of the mod's hit log (see [Damage bench](#damage-bench)).
+- ***Damage Lab***, the dummy-damage mod used in the TS rounds (how it is loaded is not written down yet), on the dummy, as a cross-check of the mod's hit log (see [Damage bench](#damage-bench)).
 - Test saves: at least one **untempered** and one **tempered**, and an **NG+** save for stages
   that touch tempering. Keep a backup of each.
 
@@ -112,7 +112,8 @@ A damage case follows the [damage bench](#damage-bench) and names the expected r
 ## <a id="damage-bench"></a>Damage bench
 
 Damage is measured the same way every time, so a number from one round means the same in the
-next. The mod writes every hit in the log; the tester only plays the series cleanly.
+next. The mod writes every hit in the log, ***if*** [2.1.3 Probe: Damage rules](stages/2.1.3-damage-rules-probe.md) confirms
+it can (Q7 Hit log); until then this is planned, not proven. The tester only plays the series cleanly.
 
 ![Damage bench: inputs for one weapon](images/damage-bench-inputs.png)
 
@@ -131,8 +132,8 @@ Infernal Rouge*** on the bench, even if it reads Infernal Rouge's numbers.
 1. **Reload** the test save, **equip** the weapon, and walk to the **dummy** without fighting.
 2. Stand **in front** of the dummy, close. No buffs, no items, no dodging during a series.
 
-**Series:** press **Probe key+F9**, play the inputs, then wait 5 s so the dummy's stagger and
-health reset.
+**Series:** press **Probe key+F9**, play the inputs, then wait 5 s. ***Assumed***, not yet checked: 5 s is enough for the
+dummy's stagger and health to reset (2.1.3 checks it).
 
 | Series | Inputs | Measures |
 | :--- | :--- | :--- |

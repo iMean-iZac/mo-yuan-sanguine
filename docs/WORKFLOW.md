@@ -148,6 +148,16 @@ today. "Might need it later" isn't enough.
 How to test the mod, the words test cases use, and where results are kept are all in
 [TESTING.md](TESTING.md).
 
+## Nothing implied
+
+Every document, plan, test page and message says things ***explicitly***:
+
+- Every ***assumption*** is written in the plan's **Assumptions** table, with where it comes from
+  and what checks it. An assumption is never written as a fact.
+- Every ***scope limit*** or ***exclusion*** is written out, for example "Infernal Rouge is read for
+  its numbers only and is not measured on the damage bench in this round".
+- A reference to another version, mod or round ("as in the TS version") spells out what it means.
+
 ## Branches, commits and versions
 
 - One branch and one squash-merged commit per stage. `master` only changes through pull requests.
