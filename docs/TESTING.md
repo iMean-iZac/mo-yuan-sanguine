@@ -27,7 +27,7 @@ before using it in a case.
 | **NG+** | A save in New Game Plus. |
 | **DSang** | The Default Sanguine: the base-game weapon (Infernal Rouge once tempered). The mod never changes it; its tempering is the switch. |
 | **PrlgS** | The Prologue Sanguine: the weapon the prologue hands you, whose moves and look the mod gives the Wooden Sanguine. |
-| **Reference weapon** | DSang, used as the damage baseline. |
+| **Reference weapon** | The damage baseline: DSang untempered for the untempered weapon, Infernal Rouge (DSang tempered) for the tempered weapon. See [Damage bench](#damage-bench). |
 
 **Milestones**
 
@@ -45,6 +45,9 @@ case uses it.
 | --- | --- |
 | **Dummy** | The training dummy used for damage tests. |
 | **Hit / damage instance** | A hit is one attack landing; one hit can deal several damage instances. |
+| **Probe key** | The modifier chosen in the Mods Menu ***Probe keys*** row (Ctrl, Alt or AltGr) plus an F key, in test builds only. **Probe key+F9** starts a series. |
+| **Series** | One run of inputs on the dummy for the [damage bench](#damage-bench), started with Probe key+F9. |
+| **L1, L2 … / H / WP** | Light attack 1, 2 … in a chain; heavy attack; Weapon Art. **H(L3)** is the heavy that ends a chain after L3; **H1** is a heavy that opens one. |
 | **Live log** | `UE4SS.log` in `PBZ\platform\steam\ue4ss\`, watched while playing with the test tools' `watch-log.ps1` (UE4SS starts a new log at each launch). |
 | **Build tag** | The suffix in the mod's start-up log line, like `1.0.0+stage-2.1`, that names the dev build. |
 
@@ -62,7 +65,7 @@ You need:
 
 - Phantom Blade Zero, with the game build noted in each results file.
 - UE4SS, Mods Menu and its UE4SS Bridge, at the versions listed in the README.
-- A damage-test tool for the dummy (chosen in the Tooling stage, see [the roadmap](ROADMAP.md)).
+- ***Damage Lab***, the dummy-damage mod used in the TS rounds (how it is loaded is not written down yet), on the dummy, as a cross-check of the mod's hit log (see [Damage bench](#damage-bench)).
 - Test saves: at least one **untempered** and one **tempered**, and an **NG+** save for stages
   that touch tempering. Keep a backup of each.
 
@@ -103,8 +106,55 @@ Each case is one row in the stage plan's *In-game test cases* table:
 | **Pass when** | What is seen in game and the exact log lines expected. |
 | **Must not see** | Log lines or behaviour that fail the case. |
 
-A damage case also gives the expected line, written as
-`<X> damage instances (<Y> hits) = <Z> damage`, and the same line for the **reference weapon**.
+A damage case follows the [damage bench](#damage-bench) and names the expected ratio to the
+**reference weapon**.
+
+## <a id="damage-bench"></a>Damage bench
+
+Damage is measured the same way every time, so a number from one round means the same in the
+next. The mod writes every hit in the log, ***if*** [2.1.3 Probe: Damage rules](stages/2.1.3-damage-rules-probe.md) confirms
+it can (Q7 Hit log); until then this is planned, not proven. The tester only plays the series cleanly.
+
+![Damage bench: inputs for one weapon](images/damage-bench-inputs.png)
+
+**Reference weapon, by tempering state:**
+
+| Weapon under test | Reference weapon on the bench | Save |
+| :--- | :--- | :--- |
+| Untempered weapon (v1.0.0) | ***DSang untempered*** | untempered |
+| Tempered weapon (v2.0.0) | ***Infernal Rouge*** (DSang tempered) | tempered |
+
+Each round's plan says which rows it plays. A round on an untempered save ***never measures
+Infernal Rouge*** on the bench, even if it reads Infernal Rouge's numbers.
+
+**Setup, for each weapon** (the weapon under test first, then the **reference weapon**):
+
+1. **Reload** the test save, **equip** the weapon, and walk to the **dummy** without fighting.
+2. Stand **in front** of the dummy, close. No buffs, no items, no dodging during a series.
+
+**Series:** press **Probe key+F9**, play the inputs, then wait 5 s. ***Assumed***, not yet checked: 5 s is enough for the
+dummy's stagger and health to reset (2.1.3 checks it).
+
+| Series | Inputs | Measures |
+| :--- | :--- | :--- |
+| A Light chain | L1 > L2 > L3 … at a steady rhythm until the chain ends by itself | each light position |
+| B Chain finisher | L1 > L2 > L3 > H | H(L3) |
+| C Heavy alone | H1, tapped (not held) | H1 |
+| D Weapon Art | WP, gauge full | WP |
+
+Play A, B, C, D, then again, until each has been played ***3 times*** (12 series per weapon). A
+series that goes wrong (missed input, a hit from the side, the dummy breaks, a crit) is ***redone***:
+press Probe key+F9 again. The bad one stays in the log and is left out.
+
+**Reading it:**
+
+- Each hit is a log line `hit <damage> · player montage <montage>`, so the move names itself.
+  ***Damage Lab*** on screen is a cross-check, never the source.
+- Per move: the ***median*** of its 3 tries. A spread over ***5 %*** between tries flags the move
+  **To confirm**.
+- The weapon is compared to the **reference weapon** measured ***in the same round***, as a
+  ***ratio*** per move. Absolute numbers are never compared across rounds.
+- The results file carries the damage sheet: move, weapon, tries 1 to 3, median, ratio, spread.
 
 ## Where results live
 

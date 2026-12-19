@@ -20,6 +20,15 @@
 
 - <what it deliberately leaves for later>
 
+## Assumptions
+
+<!-- Nothing is implied. List everything this plan takes for granted, where it comes from, and
+     what checks it. Write "None" if there are none. -->
+
+| ID | Assumption | Where it comes from | Checked by |
+| :--- | :--- | :--- | :--- |
+| A1 | <what is taken for granted> | <source, or "not seen yet"> | <question, case or log line> |
+
 ## Changes
 
 | File or module | Change |
