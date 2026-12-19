@@ -1,10 +1,11 @@
 -- MoYuanSanguine: 2.1.4 Probe: New weapon item (built on 2.1.1 Probe: UE4SS in this game).
 -- A read-only probe: it reads the game and logs what it finds. It changes nothing in the game or the save.
--- The 2.1.3 helpers (hit log, probe keys, F8 damage read) stay for the H7 crash check.
+-- r2: the 16 ms hit log loop is NOT started. Run 1 crashed 15 s after a save load (2.1.3 r3 build, no dummy yet)
+-- at the same game address as the 2.1.3 run 3 crash: the loop is the main suspect (H8). Probe keys and F8 stay.
 -- game/moyuan.lua (2.1.2) stays in the repo but is not started in this build.
 
 local VERSION = "1.0.0"
-local BUILD_TAG = "stage-2.1.4" -- empty in releases
+local BUILD_TAG = "stage-2.1.4.r2" -- empty in releases
 
 local log = require("log")
 local loadLog, probeLog, saveLog = log.tagged("load"), log.tagged("probe"), log.tagged("save")
@@ -61,8 +62,6 @@ keys.bind("F7", function()
 end)
 -- F8: Q1 to Q4 in full, with the multiplier map entries and the player's stats.
 keys.bind("F8", damage.deep)
--- F9: start the next series of the damage bench.
-keys.bind("F9", hits.seriesStart)
 
 -- Game-thread checks. Each logs only when something changed.
 if type(LoopInGameThreadWithDelay) == "function" then
@@ -79,7 +78,7 @@ if type(LoopInGameThreadWithDelay) == "function" then
         keys.refresh()
         damage.infoWatch()
     end)
-    loop(16, "hit log", hits.tick)
+    loadLog.info("hit log off in this build (crash suspect H8)")
 else
     loadLog.warn("watches off · LoopInGameThreadWithDelay missing")
 end
