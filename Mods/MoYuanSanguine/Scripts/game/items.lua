@@ -17,12 +17,12 @@ local CHOSEN = { "WoodenSwordHun", "Tang" }
 local PRLGS = "Weapon_Hun_HeiMoShang_Prologue"
 --- Words that mark a DataTable as a weapon table candidate when no row is a known item ID.
 local TABLE_WORDS = { "weapon", "item" }
---- Classes that may hold a DataTable add-row function (Q5). Guessed: the TS SDK types name a
---- "DataTableFL" with AddDataTableRow, module unknown. A class not found is a finding too.
-local ROW_FUNCTION_CLASSES = {
-    "/Script/PBZ.DataTableFL", "/Script/PBZ.PBZDataTableFL", "/Script/PBZ.PBZDataTableFunctionLibrary",
-    "/Script/Engine.DataTableFunctionLibrary",
-}
+--- Class names that may hold a DataTable add-row function (Q5), looked for in the game's module.
+--- Guessed: the TS SDK types name a "DataTableFL" with AddDataTableRow. 2.1.4 run 2: the game's
+--- module is ProjectPBZ (from the backpack class path), not PBZ. A class not found is a finding too.
+local ROW_FUNCTION_CLASSES = { "DataTableFL", "PBZDataTableFL", "PBZDataTableFunctionLibrary" }
+--- Words of the struct a saved weapon entry uses (Q6), looked for among the loaded struct types.
+local SAVED_STRUCT_WORDS = { "weaponinfo" }
 --- Function names worth listing (Q5): an add-weapon or add-item function, an add-row function.
 local FUNCTION_WORDS = { "addweapon", "additem", "addrow", "adddatatablerow" }
 
@@ -41,6 +41,36 @@ end
 local function kindOf(prop)
     local ok, k = pcall(function() return str(prop:GetClass():GetFName()):gsub("Property$", "") end)
     return ok and k or "?"
+end
+
+--- A struct whose fields can be walked (ForEachProperty), from any handle of it, and how it was got.
+--- 2.1.4 run 2: GetRowStruct gave an object with a name but no ForEachProperty ("TrivialObject"),
+--- so its path is looked up again with StaticFindObject, which gives the typed struct.
+---@return any|nil struct, string route
+local function walkable(s)
+    if s == nil then return nil, "none" end
+    if pcall(function() s:ForEachProperty(function() end) end) then return s, "as given" end
+    local okN, full = pcall(function() return str(s:GetFullName()) end)
+    if okN and full then
+        local path = full:gsub("^%S+ ", "")
+        local okF, found = pcall(StaticFindObject, path)
+        if okF and found and pcall(function() found:ForEachProperty(function() end) end) then
+            return found, "StaticFindObject " .. path
+        end
+    end
+    return nil, "not walkable"
+end
+
+--- Names of every field of a walkable struct and its parents.
+local function fieldNames(struct)
+    local names = {}
+    local s = struct
+    while s do
+        pcall(function() s:ForEachProperty(function(p) names[#names + 1] = str(p:GetFName()) end) end)
+        local okS, super = pcall(function() return s:GetSuperStruct() end)
+        s = (okS and valid(super)) and walkable(super) or nil
+    end
+    return names
 end
 
 --- Row names of a DataTable, or nil and the reason.
@@ -71,7 +101,7 @@ end
 local function rowFields(row, struct)
     local parts = {}
     local s = struct
-    while valid(s) do
+    while s do
         s:ForEachProperty(function(p)
             local name, kind = str(p:GetFName()), kindOf(p)
             local okV, v = pcall(function() return row[name] end)
@@ -82,8 +112,8 @@ local function rowFields(row, struct)
             local inner = {}
             if kind == "Struct" then
                 pcall(function()
-                    local sub = p:GetStruct()
-                    while valid(sub) do
+                    local sub = walkable(p:GetStruct())
+                    while sub do
                         sub:ForEachProperty(function(q)
                             local qn = str(q:GetFName())
                             local okQ, qv = pcall(function() return v[qn] end)
@@ -91,7 +121,7 @@ local function rowFields(row, struct)
                                 .. (okQ and str(qv) or "?")
                         end)
                         local okS, super = pcall(function() return sub:GetSuperStruct() end)
-                        sub = okS and super or nil
+                        sub = (okS and valid(super)) and walkable(super) or nil
                     end
                 end)
             end
@@ -102,38 +132,43 @@ local function rowFields(row, struct)
             end
         end)
         local okS, super = pcall(function() return s:GetSuperStruct() end)
-        s = okS and super or nil
+        s = (okS and valid(super)) and walkable(super) or nil
     end
     return parts
 end
 
---- Q1: the loaded DataTable whose row names hold CHOSEN, or nil. Logs the weapon-like tables it saw.
+--- Q1: the loaded DataTable that has a row named WoodenSwordHun (the Wooden's item ID), or nil.
+--- 2.1.4 run 2: a row named Tang alone is not enough: DT_Accessory has rows Tang, Double and Long.
+--- Also logs the weapon-like tables and the tables with a Tang row, as clues for Q1.
 ---@return any|nil table, table|nil names
 local function findTable()
     local all = FindAllOf("DataTable") or {}
-    local seen = {}
+    local seen, withTang, found, foundNames = {}, {}, nil, nil
+    local route = "none (no DataTable loaded)"
     for _, dt in ipairs(all) do
         if valid(dt) then
-            local names = rowNames(dt)
-            local hit = false
-            if names then
-                for _, n in ipairs(names) do
-                    if n == CHOSEN[1] or n == CHOSEN[2] then hit = true break end
-                end
+            local names, how = rowNames(dt)
+            route = how
+            local hasWooden, hasTang = false, false
+            for _, n in ipairs(names or {}) do
+                if n == CHOSEN[1] then hasWooden = true end
+                if n == CHOSEN[2] then hasTang = true end
             end
-            if hit then return dt, names end
             local label = str(dt:GetFName())
             local s = rowStruct(dt)
-            local sName = s and str(s:GetFName()) or "?"
-            if hasWord(label .. " " .. sName, TABLE_WORDS) then
-                seen[#seen + 1] = label .. " (" .. sName .. ", " .. (names and #names or "?") .. " rows)"
-            end
+            local text = label .. " (" .. (s and str(s:GetFName()) or "?") .. ", "
+                .. (names and #names or "?") .. " rows)"
+            if hasWooden and not found then found, foundNames = dt, names end
+            if hasTang then withTang[#withTang + 1] = text end
+            if hasWord(text, TABLE_WORDS) then seen[#seen + 1] = text end
         end
     end
-    local _, route = rowNames(all[1] or {})
-    itemsLog.warn("item table not found · " .. #all .. " DataTables loaded · rows read by " .. route)
+    itemsLog.info("item tables · " .. #all .. " DataTables loaded · rows read by " .. route)
     itemsLog.chunks("item tables weapon-like · " .. #seen, #seen > 0 and table.concat(seen, ", ") or "none")
-    return nil, nil
+    itemsLog.chunks("item tables with a Tang row · " .. #withTang,
+        #withTang > 0 and table.concat(withTang, ", ") or "none")
+    if not found then itemsLog.warn("item table not found · no loaded DataTable has a row named " .. CHOSEN[1]) end
+    return found, foundNames
 end
 
 --- Q1 to Q4: the table, its row names, the chosen rows and the rows that name the PrlgS config.
@@ -141,9 +176,13 @@ function M.table()
     try("item table", function()
         local dt, names = findTable()
         if not dt then return end
-        local s = rowStruct(dt)
+        local s, how = walkable(rowStruct(dt))
         itemsLog.info("item table " .. str(dt:GetFullName()):gsub("^%S+ ", "") .. " · rows " .. #names
-            .. " · struct " .. (s and str(s:GetFName()) or "?"))
+            .. " · struct " .. (s and str(s:GetFName()) or "?") .. " · fields read " .. how)
+        if not s then
+            itemsLog.warn("item row fields · the row struct can't be walked on this build")
+            return
+        end
         itemsLog.chunks("item rows", table.concat(names, ", "))
         local using = {}
         for _, id in ipairs(names) do
@@ -204,14 +243,19 @@ end
 function M.functions()
     try("item functions", function()
         local bp = FindFirstOf("PBZBackPackSubsystem")
+        local module = "/Script/ProjectPBZ."
         if valid(bp) then
             local class = bp:GetClass()
-            itemsLog.info("function class " .. str(class:GetFullName()))
+            local full = str(class:GetFullName())
+            module = full:match("(/Script/[^%.]+%.)") or module
+            itemsLog.info("function class " .. full)
             listFunctions(class, "PBZBackPackSubsystem")
         else
             itemsLog.warn("function PBZBackPackSubsystem · backpack not found")
         end
-        for _, path in ipairs(ROW_FUNCTION_CLASSES) do
+        local paths = { "/Script/Engine.DataTableFunctionLibrary" }
+        for _, name in ipairs(ROW_FUNCTION_CLASSES) do paths[#paths + 1] = module .. name end
+        for _, path in ipairs(paths) do
             local okC, class = pcall(StaticFindObject, path)
             if okC and valid(class) then
                 listFunctions(class, path)
@@ -220,6 +264,37 @@ function M.functions()
             end
         end
     end, "items")
+end
+
+--- 2.1.4 run 2: the map's value struct can't be reached from the property on this build, so the
+--- loaded struct types are searched by name (SAVED_STRUCT_WORDS) for one holding bAlreadySnapSoul.
+---@return table fields list of { name, type }, string route
+local function savedStructFields()
+    local okAll, all = pcall(FindAllOf, "ScriptStruct")
+    if not okAll or not all then
+        itemsLog.info("saved weapon struct · FindAllOf(ScriptStruct) gave nothing")
+        return {}, "none"
+    end
+    local names = {}
+    for _, st in ipairs(all) do
+        local name = str(st:GetFName())
+        if hasWord(name, SAVED_STRUCT_WORDS) then
+            names[#names + 1] = name
+            local s = walkable(st)
+            if s then
+                local list = fieldNames(s)
+                if table.concat(list, ","):find("bAlreadySnapSoul", 1, true) then
+                    itemsLog.info("saved weapon struct " .. str(st) .. " · " .. #list .. " fields")
+                    local fields = {}
+                    for _, n in ipairs(list) do fields[#fields + 1] = { name = n, type = "?" } end
+                    return fields, "struct " .. name
+                end
+            end
+        end
+    end
+    itemsLog.chunks("saved weapon struct not found · " .. #all .. " structs · named like it · " .. #names,
+        #names > 0 and table.concat(names, ", ") or "none")
+    return {}, "none"
 end
 
 --- Q6: what the save holds per weapon: every MainWeaponInfos entry with all its fields.
@@ -234,7 +309,10 @@ function M.saved()
         local fields, route
         bp.MainWeaponInfos:ForEach(function(k, v)
             local info = v:get()
-            if not fields then fields, route = ue.structFields(prop, info) end
+            if not fields then
+                fields, route = ue.structFields(prop, info)
+                if #fields == 0 then fields, route = savedStructFields() end
+            end
             local parts = {}
             for _, f in ipairs(fields) do
                 local ok, val = pcall(function() return info[f.name] end)
