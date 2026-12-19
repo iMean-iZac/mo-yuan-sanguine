@@ -6,6 +6,7 @@ local VERSION = "1.0.0"
 local BUILD_TAG = "stage-2.1.3.r3" -- empty in releases
 
 local log = require("log")
+local loadLog, probeLog, saveLog = log.tagged("load"), log.tagged("probe"), log.tagged("save")
 log.level = "debug" -- test build
 
 local probe = require("game.probe")
@@ -22,7 +23,7 @@ pcall(function()
     local major, minor, hotfix = UE4SS.GetVersion()
     ue4ss = major .. "." .. minor .. "." .. hotfix
 end)
-log.info("start " .. VERSION .. (BUILD_TAG ~= "" and ("+" .. BUILD_TAG) or "") .. " · UE4SS " .. ue4ss
+loadLog.info("start " .. VERSION .. (BUILD_TAG ~= "" and ("+" .. BUILD_TAG) or "") .. " · UE4SS " .. ue4ss
     .. " · " .. _VERSION .. " · state " .. STATE_ID)
 
 probe.paths()
@@ -39,17 +40,17 @@ local function probeSoon()
 end
 
 local okHook, hookErr = pcall(RegisterHook, "/Script/Engine.PlayerController:ClientRestart", function()
-    log.debug("hook ClientRestart · state " .. STATE_ID)
+    saveLog.debug("hook ClientRestart · state " .. STATE_ID)
     probe.pauseWatch()
     hits.reset()
     probeSoon()
 end)
-log.info("hook ClientRestart " .. (okHook and "registered" or ("failed: " .. tostring(hookErr))))
+loadLog.info("hook ClientRestart " .. (okHook and "registered" or ("failed: " .. tostring(hookErr))))
 
 -- Probe keys (modifier chosen in Mods Menu, Ctrl by default).
 -- F7: every save-load read again, and the hit log's status.
 keys.bind("F7", function()
-    log.info("probe now · state " .. STATE_ID)
+    probeLog.info("probe now · state " .. STATE_ID)
     probe.onSaveLoaded(STATE_ID)
     damage.onSaveLoaded()
     hits.status()
@@ -66,7 +67,7 @@ if type(LoopInGameThreadWithDelay) == "function" then
             pcall(fn)
             return false
         end)
-        log.info(what .. " " .. (ok and ("on · every " .. ms .. " ms") or ("failed: " .. tostring(err))))
+        loadLog.info(what .. " " .. (ok and ("on · every " .. ms .. " ms") or ("failed: " .. tostring(err))))
     end
     loop(1000, "events, tempering, probe keys and weapon info watch", function()
         probe.events()
@@ -76,5 +77,5 @@ if type(LoopInGameThreadWithDelay) == "function" then
     end)
     loop(16, "hit log", hits.tick)
 else
-    log.warn("watches off · LoopInGameThreadWithDelay missing")
+    loadLog.warn("watches off · LoopInGameThreadWithDelay missing")
 end

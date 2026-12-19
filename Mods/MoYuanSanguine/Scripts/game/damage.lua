@@ -5,6 +5,7 @@
 -- Infernal Rouge is read as numbers only (config and power): it is not played on the dummy here.
 
 local log = require("log")
+local damageLog, probeLog = log.tagged("damage"), log.tagged("probe")
 local ue = require("game.ue")
 local probe = require("game.probe")
 local str, try, valid, properties = ue.str, ue.try, ue.valid, ue.properties
@@ -54,13 +55,13 @@ end
 local function power(label, obj)
     local pawn = ue.player()
     if not pawn then
-        log.info("damage power " .. label .. " · failed: no player pawn")
+        damageLog.info("damage power " .. label .. " · failed: no player pawn")
         return
     end
     local outPower, outShachi = {}, {}
     local ok, res = pcall(function() return obj:GetWeaponPower(obj, pawn, outPower, outShachi) end)
     if not ok then
-        log.info("damage power " .. label .. " · failed: " .. tostring(res))
+        damageLog.info("damage power " .. label .. " · failed: " .. tostring(res))
         return
     end
     local function text(t)
@@ -68,7 +69,7 @@ local function power(label, obj)
         for k, v in pairs(t) do parts[#parts + 1] = tostring(k) .. "=" .. str(v) end
         return #parts > 0 and table.concat(parts, " ") or "empty"
     end
-    log.info("damage power " .. label .. " · " .. text(outPower) .. " (shachi " .. text(outShachi) .. ")"
+    damageLog.info("damage power " .. label .. " · " .. text(outPower) .. " (shachi " .. text(outShachi) .. ")"
         .. " · returned " .. str(res))
 end
 
@@ -79,18 +80,18 @@ function M.configs()
             local w = probe.weapon(label)
             local obj, how, path = probe.findConfig(w)
             if not obj then
-                log.info("damage config " .. label .. " · not found · tried " .. #w.paths .. " paths")
+                damageLog.info("damage config " .. label .. " · not found · tried " .. #w.paths .. " paths")
                 return
             end
             local quality = plainNamed(obj, "quality")
             local sizes = {}
             for _, m in ipairs(maps(obj)) do sizes[#sizes + 1] = m.name .. "=" .. m.size end
-            log.info("damage config " .. label .. " · " .. how .. " · " .. path:gsub("%..*$", ""))
-            log.info("damage config " .. label .. " · "
+            damageLog.info("damage config " .. label .. " · " .. how .. " · " .. path:gsub("%..*$", ""))
+            damageLog.info("damage config " .. label .. " · "
                 .. (#quality > 0 and table.concat(quality, ", ") or "no quality values")
                 .. " · maps " .. (#sizes > 0 and table.concat(sizes, ", ") or "none"))
             power(label, obj)
-        end)
+        end, "damage")
     end
 end
 
@@ -110,11 +111,11 @@ function M.multipliers()
                         if not okT or tag == "nil" then tag = str(key) end
                         pairsText[#pairsText + 1] = tag .. "=" .. str(v)
                     end)
-                    log.info("damage multipliers " .. label .. " · " .. m.name .. " · "
+                    damageLog.info("damage multipliers " .. label .. " · " .. m.name .. " · "
                         .. (#pairsText > 0 and table.concat(pairsText, ", ") or "empty"))
                 end
             end
-        end)
+        end, "damage")
     end
 end
 
@@ -152,7 +153,7 @@ local function readInfos()
     end
     if fieldsRoute ~= route then
         fieldsRoute = route
-        log.info("weapon info fields · from " .. route .. " · " .. #fields)
+        damageLog.info("weapon info fields · from " .. route .. " · " .. #fields)
     end
     local unreadable = {}
     for key, info in pairs(entries) do
@@ -180,7 +181,7 @@ local function readInfos()
     local text = table.concat(names, ", ")
     if #names > 0 and text ~= lastUnreadable then
         lastUnreadable = text
-        log.info("weapon info not plain values · " .. text)
+        damageLog.info("weapon info not plain values · " .. text)
     end
     return out
 end
@@ -203,13 +204,13 @@ function M.infos()
         local now = readInfos()
         for _, id in ipairs(ITEMS) do
             if now[id] then
-                log.info("weapon info " .. id .. " · " .. infoText(now[id]))
+                damageLog.info("weapon info " .. id .. " · " .. infoText(now[id]))
             else
-                log.info("weapon info " .. id .. " · not in MainWeaponInfos")
+                damageLog.info("weapon info " .. id .. " · not in MainWeaponInfos")
             end
         end
         lastInfo = now
-    end)
+    end, "damage")
 end
 
 --- Q3 Upgrades, every second: logs each backpack value that changed, with old and new values.
@@ -221,7 +222,7 @@ function M.infoWatch()
         if old and new then
             for field, value in pairs(new) do
                 if old[field] ~= nil and old[field] ~= value then
-                    log.info("weapon info changed " .. id .. " " .. field .. " " .. old[field] .. " -> " .. value)
+                    damageLog.info("weapon info changed " .. id .. " " .. field .. " " .. old[field] .. " -> " .. value)
                 end
             end
         end
@@ -235,12 +236,12 @@ function M.playerStats()
     try("player stats", function()
         local pawn = ue.player()
         if not pawn then
-            log.info("player stats · failed: no player pawn")
+            damageLog.info("player stats · failed: no player pawn")
             return
         end
         local sets = ue.attributeSets(pawn)
         if #sets == 0 then
-            log.info("player stats · failed: no attribute set found")
+            damageLog.info("player stats · failed: no attribute set found")
             return
         end
         for _, set in ipairs(sets) do
@@ -248,10 +249,10 @@ function M.playerStats()
             for _, a in ipairs(ue.attributes(set)) do
                 parts[#parts + 1] = a.name .. "=" .. (a.value and string.format("%.4g", a.value) or "?")
             end
-            log.chunks("player stats " .. ue.className(set) .. " · " .. #parts,
+            damageLog.chunks("player stats " .. ue.className(set) .. " · " .. #parts,
                 #parts > 0 and table.concat(parts, ", ") or "none")
         end
-    end)
+    end, "damage")
 end
 
 --- On each save load: Q1, Q2 and Q3.
@@ -262,7 +263,7 @@ end
 
 --- Probe key+F8: everything again, with the map entries and the player's stats.
 function M.deep()
-    log.info("damage read · Probe key+F8")
+    probeLog.info("damage read · Probe key+F8")
     M.configs()
     M.multipliers()
     M.infos()

@@ -6,6 +6,7 @@
 -- within 5 s): see docs/stages/2.1.3-damage-rules-probe.md.
 
 local log = require("log")
+local damageLog, moyuanLog, probeLog = log.tagged("damage"), log.tagged("moyuan"), log.tagged("probe")
 local ue = require("game.ue")
 local valid = ue.valid
 
@@ -68,17 +69,17 @@ local function scan()
             local set, attr, value = findHealth(ch)
             dummy, healthSet, healthAttr, lastHealth = ch, set, attr, value
             if set then
-                log.info("dummy " .. cls .. " · health " .. string.format("%.4g", value)
+                damageLog.info("dummy " .. cls .. " · health " .. string.format("%.4g", value)
                     .. " · read from " .. ue.className(set) .. "." .. attr)
             else
-                log.info("dummy " .. cls .. " · health not readable · no attribute named health or hp")
+                damageLog.info("dummy " .. cls .. " · health not readable · no attribute named health or hp")
             end
             return
         end
     end
     if not reported then
         reported = true
-        log.info("dummy not found · no character class holds " .. table.concat(DUMMY_WORDS, ", ")
+        damageLog.info("dummy not found · no character class holds " .. table.concat(DUMMY_WORDS, ", ")
             .. " · each new character class seen is listed until it is found")
     end
     -- 2.1.3 run 1: the dummy was searched for away from it, so the list must keep growing as the
@@ -88,7 +89,7 @@ local function scan()
         if not seen[cls] and seenCount < SEEN_CAP then
             seen[cls] = true
             seenCount = seenCount + 1
-            log.info("character seen " .. cls)
+            moyuanLog.info("character seen " .. cls)
         end
     end
 end
@@ -107,7 +108,7 @@ function M.seriesStart()
     seriesItem = equipped()
     seriesStart = os.clock()
     hitsInSeries = 0
-    log.info("series start #" .. series .. " · " .. seriesItem
+    damageLog.info("series start #" .. series .. " · " .. seriesItem
         .. " · dummy health " .. (lastHealth and string.format("%.4g", lastHealth) or "unknown"))
 end
 
@@ -122,7 +123,7 @@ end
 function M.tick()
     if not dummy or not valid(dummy) then
         if dummy then
-            log.info("dummy gone")
+            damageLog.info("dummy gone")
             M.reset()
         end
         scan()
@@ -133,23 +134,23 @@ function M.tick()
     if not ok or not value then return end
     if lastHealth and lastHealth > RESET_ABOVE and value < lastHealth then
         -- 2.1.3 run 2: on reaching the dummy its health reads 1e14, then 1e4: a reset, not a hit.
-        log.info(string.format("dummy reset %.4g -> %.4g", lastHealth, value))
+        damageLog.info(string.format("dummy reset %.4g -> %.4g", lastHealth, value))
     elseif lastHealth and value < lastHealth - EPSILON then
         hitsInSeries = hitsInSeries + 1
         local where = series > 0
             and string.format("series #%d hit %d +%.2fs", series, hitsInSeries, os.clock() - seriesStart)
             or "no series"
-        log.info(string.format("hit %.4g · health %.4g · player montage %s · %s",
+        damageLog.info(string.format("hit %.4g · health %.4g · player montage %s · %s",
             lastHealth - value, value, ue.montage(ue.player()) or "none", where))
     elseif lastHealth and value > lastHealth + EPSILON then
-        log.debug(string.format("dummy health back %.4g -> %.4g", lastHealth, value))
+        damageLog.debug(string.format("dummy health back %.4g -> %.4g", lastHealth, value))
     end
     lastHealth = value
 end
 
 --- One line on the status key: what this module knows now.
 function M.status()
-    log.info("hits status · dummy " .. (dummy and valid(dummy) and ue.className(dummy) or "not found")
+    probeLog.info("hits status · dummy " .. (dummy and valid(dummy) and ue.className(dummy) or "not found")
         .. " · series " .. series .. " · health " .. (lastHealth and string.format("%.4g", lastHealth) or "unknown"))
 end
 

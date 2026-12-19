@@ -4,6 +4,12 @@
 -- Every read is wrapped in pcall: a failure is logged as a finding and the probe carries on.
 
 local log = require("log")
+local loadLog = log.tagged("load")
+local menuLog = log.tagged("menu")
+local probeLog = log.tagged("probe")
+local saveLog = log.tagged("save")
+local temperingLog = log.tagged("tempering")
+local weaponsLog = log.tagged("weapons")
 local ue = require("game.ue")
 local str, try, valid, properties = ue.str, ue.try, ue.valid, ue.properties
 local PLAIN_TYPES = ue.PLAIN
@@ -68,15 +74,15 @@ local function plainValues(label, obj)
             values[#values + 1] = p.name .. "=" .. (ok and str(v) or "?")
         end
     end
-    log.chunks("values " .. label .. " · " .. #values, #values > 0 and table.concat(values, ", ") or "none")
+    saveLog.chunks("values " .. label .. " · " .. #values, #values > 0 and table.concat(values, ", ") or "none")
 end
 
 --- Q2: how UE4SS.log takes a long line and a line break.
 function M.logTests()
     local parts = {}
     for i = 1, 12 do parts[#parts + 1] = string.format("%04d", i * 100) .. string.rep(".", 96) end
-    log.info("long-line " .. table.concat(parts) .. " end")
-    log.info("line-break first\nsecond")
+    loadLog.info("long-line " .. table.concat(parts) .. " end")
+    loadLog.info("line-break first\nsecond")
 end
 
 --- Q7: working folder, and whether the mod's own files and the Bridge folder open.
@@ -95,31 +101,31 @@ function M.paths()
                 found[#found + 1] = folder .. " missing"
             end
         end
-        log.info("paths mods folder " .. table.concat(found, ", "))
+        loadLog.info("paths mods folder " .. table.concat(found, ", "))
         if not modsFolder then
-            log.warn("mods folder not found · looked in " .. table.concat(MOD_FOLDERS, ", "))
+            loadLog.warn("mods folder not found · looked in " .. table.concat(MOD_FOLDERS, ", "))
             return
         end
         local configPath = modsFolder .. MOD .. "/" .. MOD .. ".config.json"
         local f = io.open(configPath, "r")
         if f then
-            log.info("config.json found · " .. (f:read("a") or ""):gsub("%s+", " "))
+            loadLog.info("config.json found · " .. (f:read("a") or ""):gsub("%s+", " "))
             f:close()
         else
             local out, err = io.open(configPath, "w")
             if out then
                 out:write(CONFIG_DEFAULTS)
                 out:close()
-                log.info("config.json created with defaults · " .. configPath)
+                loadLog.info("config.json created with defaults · " .. configPath)
             else
-                log.warn("config.json could not be written · " .. tostring(err))
+                loadLog.warn("config.json could not be written · " .. tostring(err))
             end
         end
         local bridge = io.open(modsFolder .. "PBZModsMenuBridge/main.lua", "r")
             or io.open(modsFolder .. "PBZModsMenuBridge/Scripts/main.lua", "r")
         if bridge then bridge:close() end
-        log.info("bridge folder " .. (bridge and "found" or "missing"))
-    end)
+        loadLog.info("bridge folder " .. (bridge and "found" or "missing"))
+    end, "load")
 end
 
 --- Q7: the Bridge's event file. Logs its raw text only when it changed since the last call.
@@ -128,17 +134,17 @@ function M.events(force)
     if not modsFolder then return end
     local f = io.open(modsFolder .. "PBZModsMenuBridge/events-" .. MOD .. ".txt", "r")
     if not f then
-        if force then log.info("events file missing") end
+        if force then menuLog.info("events file missing") end
         return
     end
     local text = f:read("a") or ""
     f:close()
     if text ~= lastEvents or force then
         lastEvents = text
-        log.info("events " .. text:gsub("%s+", " "):sub(1, 200))
+        menuLog.info("events " .. text:gsub("%s+", " "):sub(1, 200))
         local cf = io.open(modsFolder .. MOD .. "/" .. MOD .. ".config.json", "r")
         if cf then
-            log.info("config.json now · " .. (cf:read("a") or ""):gsub("%s+", " "))
+            menuLog.info("config.json now · " .. (cf:read("a") or ""):gsub("%s+", " "))
             cf:close()
         end
     end
@@ -155,10 +161,10 @@ local function loadedConfigs()
             paths[#paths + 1] = path
             if M.namesMoYuan(path) then flagged[#flagged + 1] = path end
         end
-        log.chunks("loaded configs · " .. #paths, #paths > 0 and table.concat(paths, ", ") or "none")
-        log.info("loaded configs moyuan · " .. #flagged .. " · "
+        weaponsLog.chunks("loaded configs · " .. #paths, #paths > 0 and table.concat(paths, ", ") or "none")
+        weaponsLog.info("loaded configs moyuan · " .. #flagged .. " · "
             .. (#flagged > 0 and table.concat(flagged, ", ") or "none"))
-    end)
+    end, "weapons")
 end
 M.loadedConfigs = loadedConfigs
 
@@ -189,7 +195,7 @@ function M.findConfig(w)
     for _, p in ipairs(w.paths) do
         local okL, loaded = pcall(LoadAsset, p)
         if okL and valid(loaded) then return loaded, "loaded", p end
-        log.debug("config " .. w.label .. " not at " .. p .. (okL and "" or (" · " .. tostring(loaded))))
+        weaponsLog.debug("config " .. w.label .. " not at " .. p .. (okL and "" or (" · " .. tostring(loaded))))
     end
     return nil, "not found", ""
 end
@@ -216,7 +222,7 @@ local function configs()
         try("config " .. w.label, function()
             local obj, how, path = M.findConfig(w)
             if not obj then
-                log.warn("config " .. w.label .. " not found · tried " .. #w.paths .. " paths")
+                weaponsLog.warn("config " .. w.label .. " not found · tried " .. #w.paths .. " paths")
                 return
             end
             local arrays = {}
@@ -226,9 +232,9 @@ local function configs()
                     arrays[#arrays + 1] = p.name .. "=" .. (ok and tostring(n) or "?")
                 end
             end
-            log.info("config " .. w.label .. " · " .. how .. " · " .. path)
-            log.chunks("config " .. w.label .. " arrays", table.concat(arrays, ", "))
-        end)
+            weaponsLog.info("config " .. w.label .. " · " .. how .. " · " .. path)
+            weaponsLog.chunks("config " .. w.label .. " arrays", table.concat(arrays, ", "))
+        end, "weapons")
     end
 end
 
@@ -259,7 +265,8 @@ function M.temperingWatch()
     local flag = M.tangTempered()
     if flag == nil then return end
     if watchedFlag ~= nil and flag ~= watchedFlag then
-        log.info("tempering changed Tang bAlreadySnapSoul " .. tostring(watchedFlag) .. " -> " .. tostring(flag))
+        temperingLog.info("tempering changed Tang bAlreadySnapSoul "
+            .. tostring(watchedFlag) .. " -> " .. tostring(flag))
         loadedConfigs()
     end
     watchedFlag = flag
@@ -272,7 +279,7 @@ local function backpack()
     try("backpack", function()
         local bp = FindFirstOf("PBZBackPackSubsystem")
         if not valid(bp) then
-            log.warn("backpack not found · FindFirstOf(PBZBackPackSubsystem)")
+            saveLog.warn("backpack not found · FindFirstOf(PBZBackPackSubsystem)")
             return
         end
         plainValues("backpack", bp)
@@ -281,7 +288,7 @@ local function backpack()
         pcall(function()
             bp.MainWeapons:ForEach(function(_, e) list[#list + 1] = str(e) end)
         end)
-        log.info("main weapons · " .. #list .. " · " .. table.concat(list, ", "))
+        saveLog.info("main weapons · " .. #list .. " · " .. table.concat(list, ", "))
         local found = false
         bp.MainWeaponInfos:ForEach(function(k, v)
             local key = str(k)
@@ -289,16 +296,16 @@ local function backpack()
             local okId, id = pcall(function() return str(info.ItemId) end)
             local okFlag, flag = pcall(function() return info.bAlreadySnapSoul end)
             local flagText = okFlag and tostring(flag) or "?"
-            log.debug("main weapon key=" .. key .. " ItemId=" .. (okId and id or "?")
+            temperingLog.debug("main weapon key=" .. key .. " ItemId=" .. (okId and id or "?")
                 .. " bAlreadySnapSoul=" .. flagText)
             if key == "Tang" or (okId and id == "Tang") then
                 found = true
-                log.info("tempering Tang bAlreadySnapSoul=" .. flagText)
+                temperingLog.info("tempering Tang bAlreadySnapSoul=" .. flagText)
                 if okFlag then tempered = flag and "yes" or "no" end
             end
         end)
-        if not found then log.warn("tempering Tang not found in MainWeaponInfos") end
-    end)
+        if not found then temperingLog.warn("tempering Tang not found in MainWeaponInfos") end
+    end, "save")
     return equipped, tempered
 end
 
@@ -307,18 +314,18 @@ local function ngCandidates()
     try("game instance", function()
         local okH, helpers = pcall(require, "UEHelpers")
         local gi = okH and helpers and helpers.GetGameInstance()
-        if valid(gi) then plainValues("game instance", gi) else log.warn("game instance not found") end
-    end)
+        if valid(gi) then plainValues("game instance", gi) else saveLog.warn("game instance not found") end
+    end, "save")
     for _, class in ipairs(SAVE_CLASSES) do
         try("save class " .. class, function()
             local obj = FindFirstOf(class)
             if valid(obj) then
-                log.info("save class " .. class .. " found · " .. str(obj))
+                probeLog.info("save class " .. class .. " found · " .. str(obj))
                 plainValues(class, obj)
             else
-                log.debug("save class " .. class .. " not found")
+                probeLog.debug("save class " .. class .. " not found")
             end
-        end)
+        end, "probe")
     end
 end
 
@@ -330,12 +337,12 @@ function M.onSaveLoaded(stateId)
     try("map", function()
         local okH, helpers = pcall(require, "UEHelpers")
         if okH and helpers then map = str(helpers.GetWorld():GetFName()) end
-    end)
+    end, "save")
     ngCandidates()
     loadedConfigs()
     configs()
     local equipped, tempered = backpack()
-    log.info("save-context #" .. saveCount .. " · state " .. stateId .. " · map " .. map
+    saveLog.info("save-context #" .. saveCount .. " · state " .. stateId .. " · map " .. map
         .. " · equipped " .. equipped .. " · DSang tempered " .. tempered .. " · NG+ unknown (see values)")
     M.events(true)
     watchedFlag = M.tangTempered()

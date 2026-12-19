@@ -6,6 +6,7 @@
 --   watch: a 200 ms game-thread read of the current montage and of the active abilities.
 
 local log = require("log")
+local loadLog, moyuanLog = log.tagged("load"), log.tagged("moyuan")
 local ue = require("game.ue")
 local probe = require("game.probe")
 local str, try, valid, properties = ue.str, ue.try, ue.valid, ue.properties
@@ -34,9 +35,9 @@ local function event(text)
         lastAt = now
         return
     end
-    if repeats > 0 then log.debug("(last line again x" .. repeats .. ")") end
+    if repeats > 0 then moyuanLog.debug("(last line again x" .. repeats .. ")") end
     lastLine, lastAt, repeats = text, now, 0
-    log.debug(text)
+    moyuanLog.debug(text)
 end
 
 --- Short name of an object: its FName, or its full name when that fails.
@@ -151,19 +152,19 @@ end
 --- Logs Mo Yuan once found: class, path, weapon data and his abilities.
 ---@param actor any
 local function foundMoYuan(actor)
-    log.debug("moyuan reading class and weapon data")
+    moyuanLog.debug("moyuan reading class and weapon data")
     moYuan = actor
     moYuanAsc = asc(actor)
     activeCounts = {}
     local data = weaponData(actor)
-    log.info("moyuan · " .. className(actor) .. " · " .. str(actor):gsub("^%S+ ", "")
+    moyuanLog.info("moyuan · " .. className(actor) .. " · " .. str(actor):gsub("^%S+ ", "")
         .. " · weapon config " .. (#data > 0 and "see weapon data" or "unknown"))
-    log.chunks("moyuan weapon data · " .. #data, #data > 0 and table.concat(data, ", ") or "none")
+    moyuanLog.chunks("moyuan weapon data · " .. #data, #data > 0 and table.concat(data, ", ") or "none")
     if not moYuanAsc then
-        log.warn("moyuan ability system not found")
+        moyuanLog.warn("moyuan ability system not found")
         return
     end
-    log.debug("moyuan reading abilities")
+    moyuanLog.debug("moyuan reading abilities")
     local list = {}
     try("moyuan abilities", function()
         eachSpec(moYuanAsc, function(spec)
@@ -171,8 +172,8 @@ local function foundMoYuan(actor)
             list[#list + 1] = className(ab)
             activeCounts[className(ab)] = spec.ActiveCount
         end)
-    end)
-    log.chunks("moyuan abilities · " .. #list, #list > 0 and table.concat(list, ", ") or "none",
+    end, "moyuan")
+    moyuanLog.chunks("moyuan abilities · " .. #list, #list > 0 and table.concat(list, ", ") or "none",
         ABILITY_LIST_CHUNK)
 end
 
@@ -181,7 +182,7 @@ end
 function M.scan()
     if moYuan and valid(moYuan) then return end
     if moYuan then
-        log.info("moyuan gone")
+        moyuanLog.info("moyuan gone")
         moYuan, moYuanAsc = nil, nil
     end
     local okAll, all = pcall(FindAllOf, "Character")
@@ -192,11 +193,11 @@ function M.scan()
             seenClasses[cls] = true
             if seenCount < SEEN_CAP then
                 seenCount = seenCount + 1
-                log.info("character seen " .. cls)
+                moyuanLog.info("character seen " .. cls)
             end
         end
         if not moYuan and (probe.namesMoYuan(cls) or probe.namesMoYuan(name(ch))) then
-            try("moyuan found", function() foundMoYuan(ch) end)
+            try("moyuan found", function() foundMoYuan(ch) end, "moyuan")
         end
     end
 end
@@ -232,12 +233,12 @@ end
 ---@param kind string "black", "red" or "grip"
 function M.marker(kind)
     markers[kind] = markers[kind] + 1
-    log.info("marker " .. kind .. " #" .. markers[kind])
+    moyuanLog.info("marker " .. kind .. " #" .. markers[kind])
 end
 
 --- One line on Ctrl+F7: what this module knows now.
 function M.status()
-    log.info("moyuan status · " .. (moYuan and valid(moYuan) and className(moYuan) or "not found")
+    moyuanLog.info("moyuan status · " .. (moYuan and valid(moYuan) and className(moYuan) or "not found")
         .. " · markers red " .. markers.red .. " grip " .. markers.grip .. " black " .. markers.black
         .. " · other montages " .. others .. " · classes seen " .. seenCount)
 end
@@ -285,7 +286,7 @@ function M.hooks()
             local args = { ... }
             pcall(function() h.fn(table.unpack(args)) end)
         end)
-        log.info("hook " .. short .. " " .. (ok and "registered" or ("failed: " .. tostring(err))))
+        loadLog.info("hook " .. short .. " " .. (ok and "registered" or ("failed: " .. tostring(err))))
     end
 end
 

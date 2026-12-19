@@ -26,13 +26,14 @@ function M.str(v)
     return tostring(v)
 end
 
---- Calls fn in pcall and logs "[error] <what>: <message>" when it fails.
+--- Calls fn in pcall and logs "[error] [<domain>] <what>: <message>" when it fails.
 ---@param what string
 ---@param fn function
+---@param domain string domain tag of the error line (see log.DOMAINS)
 ---@return boolean ok
-function M.try(what, fn)
+function M.try(what, fn, domain)
     local ok, err = pcall(fn)
-    if not ok then log.error(what .. ": " .. tostring(err)) end
+    if not ok then log.tagged(domain).error(what .. ": " .. tostring(err)) end
     return ok
 end
 
