@@ -137,28 +137,34 @@ local function rowFields(row, struct)
     return parts
 end
 
---- Q1: the loaded DataTable that has a row named WoodenSwordHun (the Wooden's item ID), or nil.
---- 2.1.4 run 2: a row named Tang alone is not enough: DT_Accessory has rows Tang, Double and Long.
---- Also logs the weapon-like tables and the tables with a Tang row, as clues for Q1.
----@return any|nil table, table|nil names
-local function findTable()
+--- Tables read in full (Q1 to Q4). 2.1.4 run 3: no loaded table has a row named WoodenSwordHun;
+--- the weapon-like tables were DT_WeaponData (WeaponData, 33 rows) and DT_InventoryData
+--- (PBZItemDataStruct, 640 rows), so the weapon rows use other IDs. Both are read here.
+local READ_TABLES = { "DT_WeaponData", "DT_InventoryData" }
+--- A row is printed in full when its name or one of its values holds one of these (lower case).
+local ROW_WORDS = { "wood", "tang", "heimoshang", "prologue", "sanguine" }
+--- Most rows printed in full per table, so a table of 640 rows can't flood the log.
+local ROW_CAP = 12
+
+--- Q1: every loaded DataTable, with clues: the weapon-like ones and those with a Tang row.
+---@return table byName DataTable objects by short name
+local function scanTables()
     local all = FindAllOf("DataTable") or {}
-    local seen, withTang, found, foundNames = {}, {}, nil, nil
+    local seen, withTang, byName = {}, {}, {}
     local route = "none (no DataTable loaded)"
     for _, dt in ipairs(all) do
         if valid(dt) then
             local names, how = rowNames(dt)
             route = how
-            local hasWooden, hasTang = false, false
+            local hasTang = false
             for _, n in ipairs(names or {}) do
-                if n == CHOSEN[1] then hasWooden = true end
                 if n == CHOSEN[2] then hasTang = true end
             end
             local label = str(dt:GetFName())
+            byName[label] = dt
             local s = rowStruct(dt)
             local text = label .. " (" .. (s and str(s:GetFName()) or "?") .. ", "
                 .. (names and #names or "?") .. " rows)"
-            if hasWooden and not found then found, foundNames = dt, names end
             if hasTang then withTang[#withTang + 1] = text end
             if hasWord(text, TABLE_WORDS) then seen[#seen + 1] = text end
         end
@@ -167,43 +173,57 @@ local function findTable()
     itemsLog.chunks("item tables weapon-like · " .. #seen, #seen > 0 and table.concat(seen, ", ") or "none")
     itemsLog.chunks("item tables with a Tang row · " .. #withTang,
         #withTang > 0 and table.concat(withTang, ", ") or "none")
-    if not found then itemsLog.warn("item table not found · no loaded DataTable has a row named " .. CHOSEN[1]) end
-    return found, foundNames
+    return byName
 end
 
---- Q1 to Q4: the table, its row names, the chosen rows and the rows that name the PrlgS config.
+--- Q1 to Q4 for one table: its row names, the rows that look like the Sanguines (printed in full,
+--- up to ROW_CAP), and the rows that name the PrlgS config.
+---@param label string the table's short name
+---@param dt any the DataTable
+local function readTable(label, dt)
+    local names = rowNames(dt) or {}
+    local s, how = walkable(rowStruct(dt))
+    itemsLog.info("item table " .. str(dt:GetFullName()):gsub("^%S+ ", "") .. " · rows " .. #names
+        .. " · struct " .. (s and str(s:GetFName()) or "?") .. " · fields read " .. how)
+    itemsLog.chunks("item rows " .. label, #names > 0 and table.concat(names, ", ") or "none")
+    if not s then
+        itemsLog.warn("item row fields " .. label .. " · the row struct can't be walked on this build")
+        return
+    end
+    local using, printed, matched = {}, 0, 0
+    for _, id in ipairs(names) do
+        local okR, row = pcall(function() return dt:FindRow(id) end)
+        if okR and row ~= nil then
+            local parts = rowFields(row, s)
+            local text = table.concat(parts, ", ")
+            if text:find(PRLGS, 1, true) then using[#using + 1] = id end
+            if hasWord(id .. " " .. text, ROW_WORDS) then
+                matched = matched + 1
+                if printed < ROW_CAP then
+                    printed = printed + 1
+                    itemsLog.chunks("item row " .. label .. " " .. id .. " · " .. #parts .. " fields", text)
+                end
+            end
+        elseif not okR then
+            itemsLog.warn("item row " .. label .. " " .. id .. " · FindRow failed: " .. tostring(row))
+        end
+    end
+    itemsLog.info("item rows " .. label .. " like the Sanguines · " .. matched .. " · printed " .. printed)
+    itemsLog.info("item rows " .. label .. " using " .. PRLGS .. " · "
+        .. (#using > 0 and table.concat(using, ", ") or "none"))
+end
+
+--- Q1 to Q4: the tables, then READ_TABLES read in full.
 function M.table()
     try("item table", function()
-        local dt, names = findTable()
-        if not dt then return end
-        local s, how = walkable(rowStruct(dt))
-        itemsLog.info("item table " .. str(dt:GetFullName()):gsub("^%S+ ", "") .. " · rows " .. #names
-            .. " · struct " .. (s and str(s:GetFName()) or "?") .. " · fields read " .. how)
-        if not s then
-            itemsLog.warn("item row fields · the row struct can't be walked on this build")
-            return
-        end
-        itemsLog.chunks("item rows", table.concat(names, ", "))
-        local using = {}
-        for _, id in ipairs(names) do
-            local okR, row = pcall(function() return dt:FindRow(id) end)
-            if okR and row ~= nil then
-                local parts = rowFields(row, s)
-                local text = table.concat(parts, ", ")
-                if text:find(PRLGS, 1, true) then using[#using + 1] = id end
-                for _, c in ipairs(CHOSEN) do
-                    if id == c then itemsLog.chunks("item row " .. id .. " · " .. #parts .. " fields", text) end
-                end
-            elseif not okR then
-                itemsLog.warn("item row " .. id .. " · FindRow failed: " .. tostring(row))
+        local byName = scanTables()
+        for _, label in ipairs(READ_TABLES) do
+            if byName[label] then
+                readTable(label, byName[label])
+            else
+                itemsLog.warn("item table " .. label .. " · not loaded")
             end
         end
-        for _, c in ipairs(CHOSEN) do
-            local found = false
-            for _, id in ipairs(names) do if id == c then found = true end end
-            if not found then itemsLog.info("item row " .. c .. " · not in the table") end
-        end
-        itemsLog.info("item rows using " .. PRLGS .. " · " .. (#using > 0 and table.concat(using, ", ") or "none"))
     end, "items")
 end
 
@@ -266,35 +286,47 @@ function M.functions()
     end, "items")
 end
 
---- 2.1.4 run 2: the map's value struct can't be reached from the property on this build, so the
---- loaded struct types are searched by name (SAVED_STRUCT_WORDS) for one holding bAlreadySnapSoul.
+--- 2.1.4 runs 2 and 3: the map's value struct can't be reached from the property, and
+--- FindAllOf("ScriptStruct") gives nothing. The backpack's own functions are walked instead: a
+--- function parameter is a typed property, so a struct parameter gives its struct. The first struct
+--- holding bAlreadySnapSoul is used. Nothing is called.
 ---@return table fields list of { name, type }, string route
 local function savedStructFields()
-    local okAll, all = pcall(FindAllOf, "ScriptStruct")
-    if not okAll or not all then
-        itemsLog.info("saved weapon struct · FindAllOf(ScriptStruct) gave nothing")
+    local bp = FindFirstOf("PBZBackPackSubsystem")
+    if not valid(bp) then return {}, "none" end
+    local tried, found = {}, nil
+    pcall(function()
+        bp:GetClass():ForEachFunction(function(fn)
+            if found then return end
+            local fname = str(fn:GetFName())
+            pcall(function()
+                fn:ForEachProperty(function(p)
+                    if found or kindOf(p) ~= "Struct" then return end
+                    local okS, st = pcall(function() return p:GetStruct() end)
+                    local w = okS and walkable(st) or nil
+                    if not w then return end
+                    local sname = str(w:GetFName())
+                    if hasWord(sname, SAVED_STRUCT_WORDS) or hasWord(fname, SAVED_STRUCT_WORDS) then
+                        tried[#tried + 1] = fname .. ":" .. sname
+                    end
+                    local list = fieldNames(w)
+                    if table.concat(list, ","):find("bAlreadySnapSoul", 1, true) then
+                        found = { struct = sname, from = fname, list = list }
+                    end
+                end)
+            end)
+        end)
+    end)
+    if not found then
+        itemsLog.chunks("saved weapon struct not found · backpack function structs named like it · " .. #tried,
+            #tried > 0 and table.concat(tried, ", ") or "none")
         return {}, "none"
     end
-    local names = {}
-    for _, st in ipairs(all) do
-        local name = str(st:GetFName())
-        if hasWord(name, SAVED_STRUCT_WORDS) then
-            names[#names + 1] = name
-            local s = walkable(st)
-            if s then
-                local list = fieldNames(s)
-                if table.concat(list, ","):find("bAlreadySnapSoul", 1, true) then
-                    itemsLog.info("saved weapon struct " .. str(st) .. " · " .. #list .. " fields")
-                    local fields = {}
-                    for _, n in ipairs(list) do fields[#fields + 1] = { name = n, type = "?" } end
-                    return fields, "struct " .. name
-                end
-            end
-        end
-    end
-    itemsLog.chunks("saved weapon struct not found · " .. #all .. " structs · named like it · " .. #names,
-        #names > 0 and table.concat(names, ", ") or "none")
-    return {}, "none"
+    itemsLog.info("saved weapon struct " .. found.struct .. " · from function " .. found.from
+        .. " · " .. #found.list .. " fields")
+    local fields = {}
+    for _, n in ipairs(found.list) do fields[#fields + 1] = { name = n, type = "?" } end
+    return fields, "struct " .. found.struct
 end
 
 --- Q6: what the save holds per weapon: every MainWeaponInfos entry with all its fields.
