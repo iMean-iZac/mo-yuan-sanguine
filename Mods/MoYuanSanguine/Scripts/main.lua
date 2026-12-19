@@ -1,9 +1,10 @@
--- MoYuanSanguine: 2.1.3 Probe: Damage rules (built on 2.1.1 Probe: UE4SS in this game).
+-- MoYuanSanguine: 2.1.4 Probe: New weapon item (built on 2.1.1 Probe: UE4SS in this game).
 -- A read-only probe: it reads the game and logs what it finds. It changes nothing in the game or the save.
+-- The 2.1.3 helpers (hit log, probe keys, F8 damage read) stay for the H7 crash check.
 -- game/moyuan.lua (2.1.2) stays in the repo but is not started in this build.
 
 local VERSION = "1.0.0"
-local BUILD_TAG = "stage-2.1.3.r3" -- empty in releases
+local BUILD_TAG = "stage-2.1.4" -- empty in releases
 
 local log = require("log")
 local loadLog, probeLog, saveLog = log.tagged("load"), log.tagged("probe"), log.tagged("save")
@@ -13,6 +14,7 @@ local probe = require("game.probe")
 local damage = require("game.damage")
 local hits = require("game.hits")
 local keys = require("game.keys")
+local items = require("game.items")
 
 -- One id per Lua state: after a hot reload, a doubled hook shows two different ids for one load.
 math.randomseed(os.time())
@@ -35,6 +37,7 @@ local function probeSoon()
         ExecuteInGameThread(function()
             probe.onSaveLoaded(STATE_ID)
             damage.onSaveLoaded()
+            items.read()
         end)
     end)
 end
@@ -48,11 +51,12 @@ end)
 loadLog.info("hook ClientRestart " .. (okHook and "registered" or ("failed: " .. tostring(hookErr))))
 
 -- Probe keys (modifier chosen in Mods Menu, Ctrl by default).
--- F7: every save-load read again, and the hit log's status.
+-- F7: every save-load read again (items included), and the hit log's status.
 keys.bind("F7", function()
     probeLog.info("probe now · state " .. STATE_ID)
     probe.onSaveLoaded(STATE_ID)
     damage.onSaveLoaded()
+    items.read()
     hits.status()
 end)
 -- F8: Q1 to Q4 in full, with the multiplier map entries and the player's stats.
