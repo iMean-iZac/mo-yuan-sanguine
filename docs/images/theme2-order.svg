@@ -94,7 +94,7 @@
 <path d="M756,408 L756,426" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#ah)"/>
 <text x="16" y="526" class="n">New weapon item probe (2.1.4): the weapon table, the prologue item and the add function (read only). Done.</text>
 <text x="16" y="543" class="n">Rescue probe (2.1.5, read only): a game function that removes a weapon, and where the saves live. Then 2.1.6 (test builds):</text>
-<text x="16" y="560" class="n">give with a save backup, remove before any save, then save once on a throwaway copy. 2.1.7: opt-in Mods Menu actions.</text>
+<text x="16" y="560" class="n">give after a manual save backup, remove before any save, then save once on a throwaway copy. 2.1.7: opt-in Mods Menu actions.</text>
 <text x="16" y="577" class="n">Untempered damage (2.1.9), Tempered damage (2.3.6): tune each moveset's damage over time against the reference weapon.</text>
 <text x="16" y="594" class="n">Move catalog (2.3.1), Moves on player (2.3.2, test builds), Design (2.3.3): build the tempered moveset.</text>
 <text x="16" y="614" class="n">Grey arrow = must be done first. Blue arrow = test tools needed. One step at a time, one in-game round at a time.</text>
