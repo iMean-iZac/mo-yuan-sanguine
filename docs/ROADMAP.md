@@ -10,7 +10,7 @@ What each release does for a player is in [the features](FEATURES.md).
 - **The prologue Sanguine item carries the mod** (iMean-iZac, 2026-12-20, from
   [2.1.4 Probe: New weapon item](findings/2.1.4-new-weapon-item.md)). The game already has an
   item, ***`HeiMoShangPrologue`*** (shown as "SANGUINE"), whose weapon config is the PrlgS one.
-  The mod gives the player this item with the game's `AddWeaponItem`; it adds no table row and
+  The mod gives this item, only when the player asks for it in Mods Menu, with the game's `AddWeaponItem`; it adds no table row and
   changes no weapon config for the untempered weapon. The ***Wooden Sanguine*** and the
   ***default Sanguine*** stay untouched, so every damage test keeps a fixed reference weapon.
   (Until 2026-12-20 the Wooden Sanguine was the carrier; that plan is dropped.)
@@ -50,7 +50,7 @@ Release). In **Depends on**, each link is a stage that must be closed first (a h
 "after" marks a soft one, see [the workflow](WORKFLOW.md#dependencies).
 Every Feature stage also passes F6 Safe to remove: with the mod removed, the test save loads
 with the Wooden Sanguine and the default Sanguine as in the base game,
-and the given prologue item stays in the inventory as a normal game item (see F6 Safe to remove in [the features](FEATURES.md)).
+and a prologue item the player asked for stays in the inventory as a normal game item (see F6 Safe to remove in [the features](FEATURES.md)).
 
 ### 2.1 Untempered weapon (v1.0.0)
 
@@ -61,7 +61,7 @@ and the given prologue item stays in the inventory as a normal game item (see F6
 | <a id="s2-1-3"></a>2.1.3 | Probe | Damage rules | Find how the game computes damage and what a weapon upgrade changes (base attack, multipliers or weapon power), on the default Sanguine and the Wooden, at two upgrade levels, on the dummy. | Every question is answered with a log line or a dummy measurement, and the game behaves exactly as without the mod. | [2.1.1 Probe: UE4SS in this game](#s2-1-1) |
 | <a id="s2-1-4"></a>2.1.4 | Probe | New weapon item | Find the weapon table, whether a row already carries the PrlgS config, how a tempered weapon links to its tempered config, which functions add a weapon, and what the save keeps per weapon. Done: [findings](findings/2.1.4-new-weapon-item.md). | Every question is answered with a log line, and the game behaves exactly as without the mod. | [2.1.1 Probe: UE4SS in this game](#s2-1-1) |
 | <a id="s2-1-5"></a>2.1.5 | Feature | Give the prologue item | Test builds only: a key gives the player `HeiMoShangPrologue` with `AddWeaponItem`. Learn whether it shows in the inventory, can be equipped, plays the PrlgS moves, its name, icon, level and power, its `MainWeaponInfos` entry, what tempering the default Sanguine does to it, whether it survives a save and a Reload, and what the save shows once the mod is removed. Exception to "Never save the game" for this stage only (iMean-iZac, 2026-12-20): one in-game save, on a throwaway copy of a backed-up save. | Every question is answered with a log line or an in-game check; release builds don't carry the key. | [2.1.4 Probe: New weapon item](#s2-1-4)<br>[2.2.1 Tooling: test tools](#s2-2-1) |
-| <a id="s2-1-6"></a>2.1.6 | Feature | Untempered weapon creation | F1 Prologue moves (the mod gives the prologue item once per save, at the first load with the mod, if the player doesn't own it yet), F7 Start-up line | Unit tests pass and every in-game case passes on an untempered save. | [2.1.5 Feature: Give the prologue item](#s2-1-5) |
+| <a id="s2-1-6"></a>2.1.6 | Feature | Untempered weapon creation | F1 Prologue moves: the player asks for the prologue item with an ***opt-in Mods Menu action*** that shows a warning (the item can't be removed once saved); the mod gives it only if the player doesn't own it yet (iMean-iZac, 2026-12-20). This action is the mod's first Mods Menu row, so 2.1.6 also brings the Mods Menu descriptor and the events-file reading; the other rows stay in 2.1.7. F7 Start-up line | Unit tests pass and every in-game case passes on an untempered save. | [2.1.5 Feature: Give the prologue item](#s2-1-5) |
 | <a id="s2-1-7"></a>2.1.7 | Feature | Mods Menu settings (untempered) | F5 Mods Menu settings (rows rethought for the prologue item) | Unit tests pass, every row shows, is saved and takes effect in game. | [2.1.6 Feature: Untempered weapon creation](#s2-1-6) |
 | <a id="s2-1-8"></a>2.1.8 | Feature | Untempered damage | F4 Damage, for the prologue item. The hit log is reworked first (it stays off until then, see the [2.1.4 findings](findings/2.1.4-new-weapon-item.md)). | Unit tests pass and the dummy damage over time matches the reference weapon in the same round. | [2.1.3 Probe: Damage rules](#s2-1-3)<br>[2.1.7 Feature: Mods Menu settings (untempered)](#s2-1-7) |
 | <a id="s2-1-9"></a>2.1.9 | Release | v1.0.0 | Package, document and publish the untempered weapon. | A clean install from the release zip passes the smoke cases. | [2.1.6 Feature: Untempered weapon creation](#s2-1-6)<br>[2.1.7 Feature: Mods Menu settings (untempered)](#s2-1-7)<br>[2.1.8 Feature: Untempered damage](#s2-1-8) |
