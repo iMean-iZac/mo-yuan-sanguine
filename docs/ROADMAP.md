@@ -24,7 +24,7 @@ What each release does for a player is in [the features](FEATURES.md).
 - **The tempered moveset is designed, not copied.** It mixes ***Prologue Sanguine***,
   ***Mo Yuan*** and ***Chaos Blade*** moves into one fluent weapon.
 - **Probes stay read-only.** Anything that changes the game, even in test builds only, is a
-  Feature stage, such as [2.1.5 Give the prologue item](#s2-1-5) and
+  Feature stage, such as [2.1.6 Give and remove the prologue item](#s2-1-6) and
   [2.3.2 Moves on player](#s2-3-2).
 - **The tempered moveset is decided in a Design stage**, [2.3.3 Design: Tempered moveset](#s2-3-3),
   validated before any code: which moves of each weapon it keeps, Mo Yuan's black, grip and
@@ -60,11 +60,12 @@ and a prologue item the player asked for stays in the inventory as a normal game
 | <a id="s2-1-2"></a>2.1.2 | Probe | Mo Yuan in the base game | Find where Mo Yuan's moves live in the game's data, which ones are the red attacks and the grip, and whether his animations use the player's skeleton. | Every question is answered with a log line, and the game behaves exactly as without the mod. | [2.1.1 Probe: UE4SS in this game](#s2-1-1) |
 | <a id="s2-1-3"></a>2.1.3 | Probe | Damage rules | Find how the game computes damage and what a weapon upgrade changes (base attack, multipliers or weapon power), on the default Sanguine and the Wooden, at two upgrade levels, on the dummy. | Every question is answered with a log line or a dummy measurement, and the game behaves exactly as without the mod. | [2.1.1 Probe: UE4SS in this game](#s2-1-1) |
 | <a id="s2-1-4"></a>2.1.4 | Probe | New weapon item | Find the weapon table, whether a row already carries the PrlgS config, how a tempered weapon links to its tempered config, which functions add a weapon, and what the save keeps per weapon. Done: [findings](findings/2.1.4-new-weapon-item.md). | Every question is answered with a log line, and the game behaves exactly as without the mod. | [2.1.1 Probe: UE4SS in this game](#s2-1-1) |
-| <a id="s2-1-5"></a>2.1.5 | Feature | Give the prologue item | Test builds only: a key gives the player `HeiMoShangPrologue` with `AddWeaponItem`. Learn whether it shows in the inventory, can be equipped, plays the PrlgS moves, its name, icon, level and power, its `MainWeaponInfos` entry, what tempering the default Sanguine does to it, whether it survives a save and a Reload, and what the save shows once the mod is removed. Exception to "Never save the game" for this stage only (iMean-iZac, 2026-12-20): one in-game save, on a throwaway copy of a backed-up save. | Every question is answered with a log line or an in-game check; release builds don't carry the key. | [2.1.4 Probe: New weapon item](#s2-1-4)<br>[2.2.1 Tooling: test tools](#s2-2-1) |
-| <a id="s2-1-6"></a>2.1.6 | Feature | Untempered weapon creation | F1 Prologue moves: the player asks for the prologue item with an ***opt-in Mods Menu action*** that shows a warning (the item can't be removed once saved); the mod gives it only if the player doesn't own it yet (iMean-iZac, 2026-12-20). This action is the mod's first Mods Menu row, so 2.1.6 also brings the Mods Menu descriptor and the events-file reading; the other rows stay in 2.1.7. F7 Start-up line | Unit tests pass and every in-game case passes on an untempered save. | [2.1.5 Feature: Give the prologue item](#s2-1-5) |
-| <a id="s2-1-7"></a>2.1.7 | Feature | Mods Menu settings (untempered) | F5 Mods Menu settings (rows rethought for the prologue item) | Unit tests pass, every row shows, is saved and takes effect in game. | [2.1.6 Feature: Untempered weapon creation](#s2-1-6) |
-| <a id="s2-1-8"></a>2.1.8 | Feature | Untempered damage | F4 Damage, for the prologue item. The hit log is reworked first (it stays off until then, see the [2.1.4 findings](findings/2.1.4-new-weapon-item.md)). | Unit tests pass and the dummy damage over time matches the reference weapon in the same round. | [2.1.3 Probe: Damage rules](#s2-1-3)<br>[2.1.7 Feature: Mods Menu settings (untempered)](#s2-1-7) |
-| <a id="s2-1-9"></a>2.1.9 | Release | v1.0.0 | Package, document and publish the untempered weapon. | A clean install from the release zip passes the smoke cases. | [2.1.6 Feature: Untempered weapon creation](#s2-1-6)<br>[2.1.7 Feature: Mods Menu settings (untempered)](#s2-1-7)<br>[2.1.8 Feature: Untempered damage](#s2-1-8) |
+| <a id="s2-1-5"></a>2.1.5 | Probe | Rescue and save folder | Read only, before anything that can't be undone (iMean-iZac, 2026-12-20): does the game have a function that removes or deletes a weapon (name and parameters, never called), and where are the saves (can Lua list them, for a backup before the give)? If no remove function exists, the stage stops and the carrier choice goes back to iMean-iZac (option B, the Wooden, leaves nothing in a save). | Every question is answered with a log line, and the game behaves exactly as without the mod. | [2.1.4 Probe: New weapon item](#s2-1-4) |
+| <a id="s2-1-6"></a>2.1.6 | Feature | Give and remove the prologue item | Test builds only: a key gives the player `HeiMoShangPrologue` with `AddWeaponItem`, another key removes it with the function found in 2.1.5, and the give first backs up the save behind a confirmation. Give, check and remove first ***without saving*** (a Reload undoes all); the one save comes only once the remove works. Learn whether it shows in the inventory, can be equipped, plays the PrlgS moves, its name, icon, level and power, its `MainWeaponInfos` entry, what tempering the default Sanguine does to it, whether it survives a save and a Reload, whether the remove works before and after a save, and what the save shows once the mod is removed. Exception to "Never save the game" for this stage only (iMean-iZac, 2026-12-20): one in-game save, on a throwaway copy of a backed-up save. | Every question is answered with a log line or an in-game check; release builds don't carry the keys. | [2.1.5 Probe: Rescue and save folder](#s2-1-5)<br>[2.2.1 Tooling: test tools](#s2-2-1) |
+| <a id="s2-1-7"></a>2.1.7 | Feature | Untempered weapon creation | F1 Prologue moves: the player asks for the prologue item with an ***opt-in Mods Menu action*** that shows a warning (the item can't be removed once saved); the mod gives it only if the player doesn't own it yet (iMean-iZac, 2026-12-20). Before the give, the action asks the player to confirm a ***save backup***, copied into the mod's folder (iMean-iZac, 2026-12-20). A second action, ***Remove the prologue item***, is the rescue proven in 2.1.6. These actions are the mod's first Mods Menu rows, so 2.1.6 also brings the Mods Menu descriptor and the events-file reading; the other rows stay in 2.1.8. F7 Start-up line | Unit tests pass and every in-game case passes on an untempered save. | [2.1.6 Feature: Give and remove the prologue item](#s2-1-6) |
+| <a id="s2-1-8"></a>2.1.8 | Feature | Mods Menu settings (untempered) | F5 Mods Menu settings (rows rethought for the prologue item) | Unit tests pass, every row shows, is saved and takes effect in game. | [2.1.7 Feature: Untempered weapon creation](#s2-1-7) |
+| <a id="s2-1-9"></a>2.1.9 | Feature | Untempered damage | F4 Damage, for the prologue item. The hit log is reworked first (it stays off until then, see the [2.1.4 findings](findings/2.1.4-new-weapon-item.md)). | Unit tests pass and the dummy damage over time matches the reference weapon in the same round. | [2.1.3 Probe: Damage rules](#s2-1-3)<br>[2.1.8 Feature: Mods Menu settings (untempered)](#s2-1-8) |
+| <a id="s2-1-10"></a>2.1.10 | Release | v1.0.0 | Package, document and publish the untempered weapon. | A clean install from the release zip passes the smoke cases. | [2.1.7 Feature: Untempered weapon creation](#s2-1-7)<br>[2.1.8 Feature: Mods Menu settings (untempered)](#s2-1-8)<br>[2.1.9 Feature: Untempered damage](#s2-1-9) |
 
 ### 2.2 Test tools
 
@@ -79,14 +80,14 @@ Used by every in-game round from [2.1.4 Probe: New weapon item](#s2-1-4) on, and
 
 ### 2.3 Tempered weapon (v2.0.0)
 
-Starts once [2.1.9 Release: v1.0.0](#s2-1-9) is out.
+Starts once [2.1.10 Release: v1.0.0](#s2-1-10) is out.
 
 | ID | Type | Stage | Goal | Done when | Depends on |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| <a id="s2-3-1"></a>2.3.1 | Probe | Move catalog | List every move the tempered design can use: input, ability and montage for the Prologue Sanguine (and Infernal Rouge) and the Chaos Blade, Mo Yuan's ***black attacks*** (his second fight, moved from 2.1.2), and the Wooden's Weapon Art montage. | Every move has a row in the findings, backed by a log line. | [2.1.2 Probe: Mo Yuan](#s2-1-2)<br>after [2.1.9 Release: v1.0.0](#s2-1-9) |
+| <a id="s2-3-1"></a>2.3.1 | Probe | Move catalog | List every move the tempered design can use: input, ability and montage for the Prologue Sanguine (and Infernal Rouge) and the Chaos Blade, Mo Yuan's ***black attacks*** (his second fight, moved from 2.1.2), and the Wooden's Weapon Art montage. | Every move has a row in the findings, backed by a log line. | [2.1.2 Probe: Mo Yuan](#s2-1-2)<br>after [2.1.10 Release: v1.0.0](#s2-1-10) |
 | <a id="s2-3-2"></a>2.3.2 | Feature | Moves on player | Test builds only: a few of Mo Yuan's moves play on the prologue item, to learn whether his montages work on the player's skeleton. Each move tried is marked plays well, plays badly or doesn't play, for [2.3.3 Design: Tempered moveset](#s2-3-3). | Unit tests pass and every in-game case passes; release builds don't carry it. | [2.3.1 Probe: Move catalog](#s2-3-1) |
 | <a id="s2-3-3"></a>2.3.3 | Design | Tempered moveset | `docs/design/tempered-moveset.md`: which Prologue Sanguine, Mo Yuan and Chaos Blade moves the tempered weapon keeps, on which input, and why the chain stays fluent. | The maintainer validates the doc. | [2.3.1 Probe: Move catalog](#s2-3-1)<br>[2.3.2 Feature: Moves on player](#s2-3-2) |
-| <a id="s2-3-4"></a>2.3.4 | Feature | Tempered weapon creation | F2 Tempered moveset, F3 The switch (with the Live switch question moved from 2.1.2) | Unit tests pass and every in-game case passes on untempered, tempered and NG+ saves. | [2.3.2 Feature: Moves on player](#s2-3-2)<br>[2.3.3 Design: Tempered moveset](#s2-3-3)<br>[2.2.1 Tooling: test tools](#s2-2-1)<br>[2.1.9 Release: v1.0.0](#s2-1-9) |
+| <a id="s2-3-4"></a>2.3.4 | Feature | Tempered weapon creation | F2 Tempered moveset, F3 The switch (with the Live switch question moved from 2.1.2) | Unit tests pass and every in-game case passes on untempered, tempered and NG+ saves. | [2.3.2 Feature: Moves on player](#s2-3-2)<br>[2.3.3 Design: Tempered moveset](#s2-3-3)<br>[2.2.1 Tooling: test tools](#s2-2-1)<br>[2.1.10 Release: v1.0.0](#s2-1-10) |
 | <a id="s2-3-5"></a>2.3.5 | Feature | Mods Menu settings (tempered) | Test helper rows only: H1 Moveset choice (test helper), hidden in release builds | Unit tests pass, every row shows in test builds, is saved and takes effect in game; no row shows in release builds. | [2.3.4 Feature: Tempered weapon creation](#s2-3-4) |
 | <a id="s2-3-6"></a>2.3.6 | Feature | Tempered damage | F4 Damage, for the tempered moveset | Unit tests pass and the dummy damage over time matches the reference weapon in the same round. | [2.1.3 Probe: Damage rules](#s2-1-3)<br>[2.3.5 Feature: Mods Menu settings (tempered)](#s2-3-5) |
 | <a id="s2-3-7"></a>2.3.7 | Release | v2.0.0 | Package, document and publish the tempered weapon. | A clean install from the release zip passes the smoke cases, on untempered and tempered saves. | [2.3.4 Feature: Tempered weapon creation](#s2-3-4)<br>[2.3.5 Feature: Mods Menu settings (tempered)](#s2-3-5)<br>[2.3.6 Feature: Tempered damage](#s2-3-6) |
@@ -114,13 +115,14 @@ flowchart LR
   P1 --> T1[2.2.1 Test tools]
   P1 --> P6[2.1.4 Probe: New weapon item]
   T1 --> P6
-  P6 --> F0[2.1.5 Give the prologue item]
+  P6 --> P7[2.1.5 Probe: Rescue and save folder]
+  P7 --> F0[2.1.6 Give and remove the prologue item]
   T1 --> F0
-  F0 --> F1[2.1.6 Untempered weapon creation]
-  F1 --> F2[2.1.7 Mods Menu settings]
-  F2 --> F3[2.1.8 Untempered damage]
+  F0 --> F1[2.1.7 Untempered weapon creation]
+  F1 --> F2[2.1.8 Mods Menu settings]
+  F2 --> F3[2.1.9 Untempered damage]
   P3 --> F3
-  F1 --> R1[2.1.9 Release v1.0.0]
+  F1 --> R1[2.1.10 Release v1.0.0]
   F2 --> R1
   F3 --> R1
   P2 --> P4[2.3.1 Probe: Move catalog]
@@ -143,7 +145,7 @@ flowchart LR
   classDef design fill:#eef0f3,stroke:#57606a,color:#1f2328
   classDef feature fill:#dcfce7,stroke:#16a34a,color:#14532d
   classDef release fill:#fef3c7,stroke:#d97706,color:#78350f
-  class P1,P2,P3,P4,P6 probe
+  class P1,P2,P3,P4,P6,P7 probe
   class T1 tooling
   class D1 design
   class F0,P5,F1,F2,F3,F4,F5,F6 feature
