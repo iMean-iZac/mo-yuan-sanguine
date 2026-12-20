@@ -25,6 +25,10 @@ local armedAt = nil
 local SAVE_WORDS = { "save", "slot", "user", "steam", "path" }
 --- Backpack functions whose parameters 2.1.5 did not log (A11: the slot 2 check).
 local CHECK_FUNCTIONS = { "HasWeapon", "IsEquipWeaponsByID", "GetEquipmentNormalWeapons", "GetAllNormalWeapons" }
+--- 2.1.6a r4 (read-only): words of backpack functions that might take an item away, listed with their
+--- parameters on F7 (run 4: RemoveWeaponByID does nothing for HeiMoShangPrologue). Nothing is called.
+local REMOVE_WORDS = { "remove", "dispose", "clear", "delete", "discard", "drop", "sell", "lose", "forced",
+    "loadout", "replace", "consume", "reduce" }
 
 local function backpack()
     local bp = FindFirstOf("PBZBackPackSubsystem")
@@ -199,7 +203,8 @@ local function checkAfterRemove(normal)
                             itemsLog.warn("remove " .. M.ITEM .. " · still owned 5 s after RemoveWeaponByID(..., true)"
                                 .. " · press the remove key again to try bIsNormalWeapon=false")
                         elseif still then
-                            itemsLog.warn("remove " .. M.ITEM .. " · still owned 5 s after RemoveWeaponByID(..., false)")
+                            itemsLog.warn("remove " .. M.ITEM
+                                .. " · still owned 5 s after RemoveWeaponByID(..., false)")
                         else
                             itemsLog.info("remove " .. M.ITEM .. " · gone 5 s after RemoveWeaponByID(..., "
                                 .. tostring(normal) .. ")")
@@ -252,6 +257,9 @@ function M.status()
         for _, n in ipairs(CHECK_FUNCTIONS) do want[n] = true end
         eachFunction(bp:GetClass(), function(owner, name, f)
             if want[name] then itemsLog.info("check function " .. owner .. ":" .. name .. " · params " .. params(f)) end
+            if owner == "PBZBackPackSubsystem" and hasWord(name, REMOVE_WORDS) then
+                itemsLog.info("remove candidate " .. owner .. ":" .. name .. " · params " .. params(f))
+            end
         end)
     end, "items")
     M.savePath()
