@@ -161,6 +161,56 @@ function M.giveKey()
     end, "items")
 end
 
+--- 2.1.6a r3 (remove diagnosis, run 3 showed the item still owned right after the call):
+--- the first remove uses bIsNormalWeapon=true; if the item is still owned 5 s later, the next press uses false.
+local removeNormal = true
+
+--- "HasWeapon(true)=<b>, HasWeapon(false)=<b>" (read-only game calls; "?" when a call fails).
+local function hasWeapon(bp)
+    local parts = {}
+    for _, normal in ipairs({ true, false }) do
+        local ok, r = pcall(function() return bp:HasWeapon(FName(M.ITEM), normal) end)
+        parts[#parts + 1] = "HasWeapon(" .. tostring(normal) .. ")=" .. (ok and str(r) or "?")
+    end
+    return table.concat(parts, ", ")
+end
+
+--- The backpack line plus HasWeapon, now and again 1 s and 5 s later (the game may update it later).
+local function checkAfterRemove(normal)
+    local function check(label)
+        M.backpackLine(label)
+        try(label .. " has", function()
+            local bp = backpack()
+            if bp then itemsLog.info(label .. " · " .. hasWeapon(bp)) end
+        end, "items")
+    end
+    check("backpack after")
+    for _, ms in ipairs({ 1000, 5000 }) do
+        ExecuteWithDelay(ms, function()
+            ExecuteInGameThread(function()
+                check("backpack after " .. (ms // 1000) .. " s")
+                if ms == 5000 then
+                    try("remove verdict", function()
+                        local bp = backpack()
+                        local list = bp and owned(bp)
+                        local still = list and decide.decide(list, M.ITEM) == "skip"
+                        if still and normal then
+                            removeNormal = false
+                            itemsLog.warn("remove " .. M.ITEM .. " · still owned 5 s after RemoveWeaponByID(..., true)"
+                                .. " · press the remove key again to try bIsNormalWeapon=false")
+                        elseif still then
+                            itemsLog.warn("remove " .. M.ITEM .. " · still owned 5 s after RemoveWeaponByID(..., false)")
+                        else
+                            itemsLog.info("remove " .. M.ITEM .. " · gone 5 s after RemoveWeaponByID(..., "
+                                .. tostring(normal) .. ")")
+                        end
+                    end, "items")
+                end
+            end)
+        end)
+    end
+end
+
 --- Probe key+F10: removes the item unless it is not owned or is in a weapon slot.
 function M.removeKey()
     try("remove", function()
@@ -179,13 +229,16 @@ function M.removeKey()
             itemsLog.info("remove " .. M.ITEM .. " · refused, " .. answer)
             return
         end
-        local okC, err = pcall(function() bp:RemoveWeaponByID(FName(M.ITEM), true) end)
+        local normal = removeNormal
+        itemsLog.info("remove " .. M.ITEM .. " · before · " .. hasWeapon(bp))
+        local okC, r = pcall(function() return bp:RemoveWeaponByID(FName(M.ITEM), normal) end)
         if okC then
-            itemsLog.info("remove " .. M.ITEM .. " · RemoveWeaponByID(" .. M.ITEM .. ", true)")
+            itemsLog.info("remove " .. M.ITEM .. " · RemoveWeaponByID(" .. M.ITEM .. ", " .. tostring(normal)
+                .. ") · returned " .. str(r))
         else
-            itemsLog.error("remove " .. M.ITEM .. " · RemoveWeaponByID failed: " .. tostring(err))
+            itemsLog.error("remove " .. M.ITEM .. " · RemoveWeaponByID failed: " .. tostring(r))
         end
-        M.backpackLine("backpack after")
+        checkAfterRemove(normal)
     end, "items")
 end
 
