@@ -1,17 +1,21 @@
--- MoYuanSanguine: 2.1.3 Probe: Damage rules (built on 2.1.1 Probe: UE4SS in this game).
+-- MoYuanSanguine: 2.1.4 Probe: New weapon item (built on 2.1.1 Probe: UE4SS in this game).
 -- A read-only probe: it reads the game and logs what it finds. It changes nothing in the game or the save.
+-- r2: the 16 ms hit log loop is NOT started. Run 1 crashed 15 s after a save load (2.1.3 r3 build, no dummy yet)
+-- at the same game address as the 2.1.3 run 3 crash: the loop is the main suspect (H8). Probe keys and F8 stay.
 -- game/moyuan.lua (2.1.2) stays in the repo but is not started in this build.
 
 local VERSION = "1.0.0"
-local BUILD_TAG = "stage-2.1.3.r3" -- empty in releases
+local BUILD_TAG = "stage-2.1.4.r5" -- empty in releases
 
 local log = require("log")
+local loadLog, probeLog, saveLog = log.tagged("load"), log.tagged("probe"), log.tagged("save")
 log.level = "debug" -- test build
 
 local probe = require("game.probe")
 local damage = require("game.damage")
 local hits = require("game.hits")
 local keys = require("game.keys")
+local items = require("game.items")
 
 -- One id per Lua state: after a hot reload, a doubled hook shows two different ids for one load.
 math.randomseed(os.time())
@@ -22,7 +26,7 @@ pcall(function()
     local major, minor, hotfix = UE4SS.GetVersion()
     ue4ss = major .. "." .. minor .. "." .. hotfix
 end)
-log.info("start " .. VERSION .. (BUILD_TAG ~= "" and ("+" .. BUILD_TAG) or "") .. " · UE4SS " .. ue4ss
+loadLog.info("start " .. VERSION .. (BUILD_TAG ~= "" and ("+" .. BUILD_TAG) or "") .. " · UE4SS " .. ue4ss
     .. " · " .. _VERSION .. " · state " .. STATE_ID)
 
 probe.paths()
@@ -34,30 +38,30 @@ local function probeSoon()
         ExecuteInGameThread(function()
             probe.onSaveLoaded(STATE_ID)
             damage.onSaveLoaded()
+            items.read()
         end)
     end)
 end
 
 local okHook, hookErr = pcall(RegisterHook, "/Script/Engine.PlayerController:ClientRestart", function()
-    log.debug("hook ClientRestart · state " .. STATE_ID)
+    saveLog.debug("hook ClientRestart · state " .. STATE_ID)
     probe.pauseWatch()
     hits.reset()
     probeSoon()
 end)
-log.info("hook ClientRestart " .. (okHook and "registered" or ("failed: " .. tostring(hookErr))))
+loadLog.info("hook ClientRestart " .. (okHook and "registered" or ("failed: " .. tostring(hookErr))))
 
 -- Probe keys (modifier chosen in Mods Menu, Ctrl by default).
--- F7: every save-load read again, and the hit log's status.
+-- F7: every save-load read again (items included), and the hit log's status.
 keys.bind("F7", function()
-    log.info("probe now · state " .. STATE_ID)
+    probeLog.info("probe now · state " .. STATE_ID)
     probe.onSaveLoaded(STATE_ID)
     damage.onSaveLoaded()
+    items.read()
     hits.status()
 end)
 -- F8: Q1 to Q4 in full, with the multiplier map entries and the player's stats.
 keys.bind("F8", damage.deep)
--- F9: start the next series of the damage bench.
-keys.bind("F9", hits.seriesStart)
 
 -- Game-thread checks. Each logs only when something changed.
 if type(LoopInGameThreadWithDelay) == "function" then
@@ -66,7 +70,7 @@ if type(LoopInGameThreadWithDelay) == "function" then
             pcall(fn)
             return false
         end)
-        log.info(what .. " " .. (ok and ("on · every " .. ms .. " ms") or ("failed: " .. tostring(err))))
+        loadLog.info(what .. " " .. (ok and ("on · every " .. ms .. " ms") or ("failed: " .. tostring(err))))
     end
     loop(1000, "events, tempering, probe keys and weapon info watch", function()
         probe.events()
@@ -74,7 +78,7 @@ if type(LoopInGameThreadWithDelay) == "function" then
         keys.refresh()
         damage.infoWatch()
     end)
-    loop(16, "hit log", hits.tick)
+    loadLog.info("hit log off in this build (crash suspect H8)")
 else
-    log.warn("watches off · LoopInGameThreadWithDelay missing")
+    loadLog.warn("watches off · LoopInGameThreadWithDelay missing")
 end

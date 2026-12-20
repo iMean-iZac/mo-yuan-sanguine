@@ -26,7 +26,7 @@ before using it in a case.
 | **Tempered / untempered** | The tempering state of a weapon. When another weapon's tempering is the switch, its name follows in brackets: **tempered (Sanguine)** means the default Sanguine is tempered. Alone, it means the mod weapon's own tempering. |
 | **NG+** | A save in New Game Plus. |
 | **DSang** | The Default Sanguine: the base-game weapon (Infernal Rouge once tempered). The mod never changes it; its tempering is the switch. |
-| **PrlgS** | The Prologue Sanguine: the weapon the prologue hands you, whose moves and look the mod gives the Wooden Sanguine. |
+| **PrlgS** | The Prologue Sanguine: the weapon the prologue hands you, whose moves and look the mod's weapon carries: since 2026-12-20 the game's own prologue item `HeiMoShangPrologue`, which the mod gives the player. |
 | **Reference weapon** | The damage baseline: DSang untempered for the untempered weapon, Infernal Rouge (DSang tempered) for the tempered weapon. See [Damage bench](#damage-bench). |
 
 **Milestones**

@@ -5,6 +5,7 @@
 -- The choice is the "ProbeKeys" value of the mod's config.json: Ctrl (default), Alt or AltGr.
 
 local log = require("log")
+local menuLog, probeLog = log.tagged("menu"), log.tagged("probe")
 local probe = require("game.probe")
 
 local M = {}
@@ -31,9 +32,9 @@ function M.refresh(first)
     value = CHOICES[value] and value or "Ctrl"
     if first then
         chosen = value
-        log.info("probe keys " .. chosen .. " · F7 status, F8 damage, F9 series")
+        menuLog.info("probe keys " .. chosen .. " · F7 status, F8 damage, F9 series")
     elseif value ~= chosen then
-        log.info("probe keys changed " .. chosen .. " -> " .. value)
+        menuLog.info("probe keys changed " .. chosen .. " -> " .. value)
         chosen = value
     end
 end
@@ -50,10 +51,10 @@ function M.bind(keyName, action)
             local seen = pending[keyName]
             pending[keyName] = nil
             if seen == chosen then
-                log.info("probe key " .. keyName .. " · modifier seen " .. seen)
+                probeLog.info("probe key " .. keyName .. " · modifier seen " .. seen)
                 ExecuteInGameThread(action)
             else
-                log.info("probe key " .. keyName .. " · modifier seen " .. seen .. " · ignored, chosen " .. chosen)
+                probeLog.info("probe key " .. keyName .. " · modifier seen " .. seen .. " · ignored, chosen " .. chosen)
             end
         end)
     end
@@ -64,7 +65,7 @@ function M.bind(keyName, action)
     }
     for _, s in ipairs(sets) do
         local ok, err = pcall(RegisterKeyBind, Key[keyName], s[2], function() pressed(s[1]) end)
-        if not ok then log.warn("probe key " .. keyName .. " " .. s[1] .. " not registered: " .. tostring(err)) end
+        if not ok then probeLog.warn("probe key " .. keyName .. " " .. s[1] .. " not registered: " .. tostring(err)) end
     end
 end
 
