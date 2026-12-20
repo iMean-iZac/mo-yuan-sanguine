@@ -1,7 +1,9 @@
 -- game/give.lua: 2.1.6 Give and remove the prologue item (test builds only).
 -- Probe key+F9 gives the game's own item HeiMoShangPrologue with PBZBackPackSubsystem:AddWeaponItem,
 -- after a two-press confirmation and a backup of the save file (game/backup.lua).
--- Probe key+F10 removes it with PBZBackPackSubsystem:RemoveWeaponByID, unless it is the weapon in hand.
+-- Probe key+F10 removes it with PBZBackPackSubsystem:RemoveWeaponByID, unless it is in a weapon slot.
+-- 2.1.6a run 2: MainWeapons holds the two weapon SLOTS, not the owned weapons; the owned weapons are
+-- the keys of MainWeaponInfos. CurrentMainWeaponID is only logged (it showed a weapon in no slot).
 -- The decisions come from logic/give.lua. Every other read here is read-only (status, G12 save path).
 
 local log = require("log")
@@ -29,13 +31,14 @@ local function backpack()
     return valid(bp) and bp or nil
 end
 
---- Owned item IDs (MainWeapons) and the weapon in hand (CurrentMainWeaponID).
----@return string[]|nil owned, string equipped
+--- Owned item IDs (keys of MainWeaponInfos), slot item IDs (MainWeapons) and CurrentMainWeaponID.
+---@return string[]|nil owned, string[]|nil slots, string current
 local function owned(bp)
-    local list = {}
-    local ok = pcall(function() bp.MainWeapons:ForEach(function(_, e) list[#list + 1] = str(e) end) end)
+    local list, slots = {}, {}
+    local ok = pcall(function() bp.MainWeaponInfos:ForEach(function(k) list[#list + 1] = str(k) end) end)
+    local okS = pcall(function() bp.MainWeapons:ForEach(function(_, e) slots[#slots + 1] = str(e) end) end)
     local okE, eq = pcall(function() return str(bp.CurrentMainWeaponID) end)
-    return ok and list or nil, okE and eq or "?"
+    return ok and list or nil, okS and slots or nil, okE and eq or "?"
 end
 
 --- Plain fields of the item's MainWeaponInfos entry, as "field=value" text, or "none".
@@ -87,7 +90,8 @@ local function hasWord(text, words)
     return false
 end
 
---- "backpack · weapons <n> · HeiMoShangPrologue owned <yes/no> · in hand <id>" (each load and after each action).
+--- "backpack · owned <n> · slots <a>, <b> · HeiMoShangPrologue owned <yes/no> · in a slot <yes/no> · current <id>"
+--- (each load and after each action).
 ---@param label string "backpack" or "backpack after"
 function M.backpackLine(label)
     try(label, function()
@@ -96,10 +100,14 @@ function M.backpackLine(label)
             itemsLog.warn(label .. " · backpack not found")
             return
         end
-        local list, eq = owned(bp)
+        local list, slots, eq = owned(bp)
         local has = list and decide.decide(list, M.ITEM) == "skip"
-        itemsLog.info(label .. " · weapons " .. (list and #list or "?") .. " · " .. M.ITEM .. " owned "
-            .. (list and (has and "yes" or "no") or "?") .. " · in hand " .. eq .. " · entry " .. entry(bp))
+        local inSlot = slots and decide.decide(slots, M.ITEM) == "skip"
+        itemsLog.info(label .. " · owned " .. (list and #list or "?") .. " · slots "
+            .. (slots and table.concat(slots, ", ") or "?") .. " · " .. M.ITEM .. " owned "
+            .. (list and (has and "yes" or "no") or "?")
+            .. " · in a slot " .. (slots and (inSlot and "yes" or "no") or "?")
+            .. " · current " .. eq .. " · entry " .. entry(bp))
     end, "items")
 end
 
@@ -153,7 +161,7 @@ function M.giveKey()
     end, "items")
 end
 
---- Probe key+F10: removes the item unless it is not owned or is the weapon in hand.
+--- Probe key+F10: removes the item unless it is not owned or is in a weapon slot.
 function M.removeKey()
     try("remove", function()
         local bp = backpack()
@@ -161,10 +169,10 @@ function M.removeKey()
             itemsLog.warn("remove " .. M.ITEM .. " · backpack not found")
             return
         end
-        local list, eq = owned(bp)
-        local okD, answer = pcall(decide.decideRemove, list, eq, M.ITEM)
+        local list, slots = owned(bp)
+        local okD, answer = pcall(decide.decideRemove, list, slots, M.ITEM)
         if not okD then
-            itemsLog.warn("remove " .. M.ITEM .. " · owned list unreadable, nothing removed")
+            itemsLog.warn("remove " .. M.ITEM .. " · owned list or slots unreadable, nothing removed")
             return
         end
         if answer ~= "remove" then

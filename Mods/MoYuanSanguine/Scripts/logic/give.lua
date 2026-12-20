@@ -1,6 +1,6 @@
 -- logic/give.lua: 2.1.6 Give and remove the prologue item. Pure Lua: no UE4SS call, no game object.
 -- Decides whether the give key gives or skips, and whether the remove key removes or refuses,
--- from the item IDs the player owns and the ID of the weapon in hand.
+-- from the item IDs the player owns and the item IDs in the two weapon slots.
 -- The game side (game/give.lua) reads those from the backpack and acts on the answer.
 
 local M = {}
@@ -24,16 +24,17 @@ function M.decide(owned, id)
     return owns(owned, id) and "skip" or "give"
 end
 
---- Remove key: remove the item, or refuse when it is not owned or is the weapon in hand.
+--- Remove key: remove the item, or refuse when it is not owned or is in a weapon slot.
 --- The mod never empties a slot, so an equipped item is never removed.
 ---@param owned string[]|nil item IDs the player owns
----@param equipped string|nil item ID of the weapon in hand
+---@param slots string[]|nil item IDs in the weapon slots (nil when they could not be read)
 ---@param id string the item ID to remove
 ---@return string "remove", "not owned" or "equipped"
-function M.decideRemove(owned, equipped, id)
+function M.decideRemove(owned, slots, id)
     if type(owned) ~= "table" then error("owned list unreadable", 2) end
+    if type(slots) ~= "table" then error("slots unreadable", 2) end
     if not owns(owned, id) then return "not owned" end
-    if equipped == id then return "equipped" end
+    if owns(slots, id) then return "equipped" end
     return "remove"
 end
 
