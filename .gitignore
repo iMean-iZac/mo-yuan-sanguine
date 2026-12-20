@@ -15,3 +15,6 @@ Thumbs.db
 
 # Mods Menu settings: written by the mod and the menu, never shipped
 *.config.json
+
+# Save backups made by the 2.1.6 give key (test builds): never committed
+Mods/MoYuanSanguine/backups/*.bak

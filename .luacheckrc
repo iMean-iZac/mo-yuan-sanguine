@@ -14,3 +14,6 @@ read_globals = {
     "Key", "ModifierKey", "PropertyTypes", "EObjectFlags", "EInternalObjectFlags",
     "ModRef", "IterateGameDirectories", "print", "UE4SS",
 }
+
+-- busted test files (spec/): busted's globals (describe, it, assert ...).
+files["spec/"] = { std = "+busted" }

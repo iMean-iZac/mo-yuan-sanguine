@@ -32,7 +32,7 @@ function M.refresh(first)
     value = CHOICES[value] and value or "Ctrl"
     if first then
         chosen = value
-        menuLog.info("probe keys " .. chosen .. " · F7 status, F8 damage")
+        menuLog.info("probe keys " .. chosen .. " · F7 status, F8 damage, F9 give, F10 remove the prologue item")
     elseif value ~= chosen then
         menuLog.info("probe keys changed " .. chosen .. " -> " .. value)
         chosen = value
@@ -40,7 +40,7 @@ function M.refresh(first)
 end
 
 --- Registers one probe key with the three modifiers.
----@param keyName string "F7", "F8" or "F9"
+---@param keyName string "F7", "F8", "F9" or "F10"
 ---@param action function run on the game thread when the chosen modifier is seen
 function M.bind(keyName, action)
     local function pressed(mod)
