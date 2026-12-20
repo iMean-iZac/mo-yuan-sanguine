@@ -23,6 +23,9 @@ local TABLE_WORDS = { "weapon", "item" }
 local ROW_FUNCTION_CLASSES = { "DataTableFL", "PBZDataTableFL", "PBZDataTableFunctionLibrary" }
 --- Words of the struct a saved weapon entry uses (Q6), looked for among the loaded struct types.
 local SAVED_STRUCT_WORDS = { "weaponinfo" }
+--- Struct names tried in the game's module when no function gives the saved weapon struct (guesses).
+local SAVED_STRUCT_GUESSES = { "MainWeaponInfo", "PBZMainWeaponInfo", "WeaponInfo", "PBZWeaponInfo",
+    "MainWeaponData", "PBZMainWeaponData", "WeaponSaveData", "PBZWeaponSaveData", "MainWeaponSaveInfo" }
 --- Function names worth listing (Q5): an add-weapon or add-item function, an add-row function.
 local FUNCTION_WORDS = { "addweapon", "additem", "addrow", "adddatatablerow" }
 
@@ -94,6 +97,36 @@ local function rowStruct(dt)
     return nil
 end
 
+local softRoute -- how soft pointers were read, logged once per read
+--- Text of a value; a soft pointer (TSoftObjectPtr) is turned into its asset path when it can be.
+--- 2.1.4 run 4: soft pointers printed as "TSoftObjectPtrUserdata: <address>". Tried in order:
+--- ToString, get (the object when loaded), and the engine's pure conversion
+--- KismetSystemLibrary.Conv_SoftObjectReferenceToString (it only turns the pointer into text).
+local function valueText(v)
+    local text = str(v)
+    if not text:find("^TSoftObjectPtr") then return text end
+    local tries = {
+        { "ToString", function() return v:ToString() end },
+        { "get", function() local o = v:get() return o and o:GetFullName() end },
+        { "Conv_SoftObjectReferenceToString", function()
+            local lib = StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
+            return lib:Conv_SoftObjectReferenceToString(v)
+        end },
+    }
+    for _, t in ipairs(tries) do
+        local ok, out = pcall(t[2])
+        if ok and out ~= nil then
+            local o = str(out)
+            if o ~= "" and not o:find("^TSoftObjectPtr") then
+                softRoute = softRoute or t[1]
+                return o
+            end
+        end
+    end
+    softRoute = softRoute or "none"
+    return text
+end
+
 --- "<field>=<value>" for every field of a row, nested structs one level deep as "<field>.<inner>=<value>".
 ---@param row any the row (a UScriptStruct from FindRow)
 ---@param struct any the row struct
@@ -118,7 +151,7 @@ local function rowFields(row, struct)
                             local qn = str(q:GetFName())
                             local okQ, qv = pcall(function() return v[qn] end)
                             inner[#inner + 1] = name .. "." .. qn .. "(" .. kindOf(q) .. ")="
-                                .. (okQ and str(qv) or "?")
+                                .. (okQ and valueText(qv) or "?")
                         end)
                         local okS, super = pcall(function() return sub:GetSuperStruct() end)
                         sub = (okS and valid(super)) and walkable(super) or nil
@@ -128,7 +161,7 @@ local function rowFields(row, struct)
             if #inner > 0 then
                 for _, x in ipairs(inner) do parts[#parts + 1] = x end
             else
-                parts[#parts + 1] = name .. "(" .. kind .. ")=" .. str(v)
+                parts[#parts + 1] = name .. "(" .. kind .. ")=" .. valueText(v)
             end
         end)
         local okS, super = pcall(function() return s:GetSuperStruct() end)
@@ -139,12 +172,15 @@ end
 
 --- Tables read in full (Q1 to Q4). 2.1.4 run 3: no loaded table has a row named WoodenSwordHun;
 --- the weapon-like tables were DT_WeaponData (WeaponData, 33 rows) and DT_InventoryData
---- (PBZItemDataStruct, 640 rows), so the weapon rows use other IDs. Both are read here.
-local READ_TABLES = { "DT_WeaponData", "DT_InventoryData" }
---- A row is printed in full when its name or one of its values holds one of these (lower case).
-local ROW_WORDS = { "wood", "tang", "heimoshang", "prologue", "sanguine" }
---- Most rows printed in full per table, so a table of 640 rows can't flood the log.
-local ROW_CAP = 12
+--- (PBZItemDataStruct, 640 rows), so the weapon rows use other IDs.
+--- 2.1.4 run 4: DT_WeaponData is the weapon table (row names in Chinese, item ID in the field
+--- ItemId); DT_InventoryData had no Sanguine-like row, so it is no longer read.
+local READ_TABLES = { "DT_WeaponData" }
+--- Rows printed in full, by their ItemId field (run 4 found these rows).
+local FULL_ITEMS = { WoodenSwordHun = true, WoodenSword = true, Tang = true, TangPrologue = true,
+    HeiMoShang = true, HeiMoShangPrologue = true }
+--- Fields of every row printed in the short list (row name = these values).
+local KEY_FIELDS = { "ItemId", "WeaponConfig", "WeaponSnapSoulData", "WeaponType" }
 
 --- Q1: every loaded DataTable, with clues: the weapon-like ones and those with a Tang row.
 ---@return table byName DataTable objects by short name
@@ -176,8 +212,8 @@ local function scanTables()
     return byName
 end
 
---- Q1 to Q4 for one table: its row names, the rows that look like the Sanguines (printed in full,
---- up to ROW_CAP), and the rows that name the PrlgS config.
+--- Q1 to Q4 for one table: every row in short (row name, ItemId, configs), the FULL_ITEMS rows in
+--- full, and the rows that name the PrlgS config.
 ---@param label string the table's short name
 ---@param dt any the DataTable
 local function readTable(label, dt)
@@ -185,30 +221,40 @@ local function readTable(label, dt)
     local s, how = walkable(rowStruct(dt))
     itemsLog.info("item table " .. str(dt:GetFullName()):gsub("^%S+ ", "") .. " · rows " .. #names
         .. " · struct " .. (s and str(s:GetFName()) or "?") .. " · fields read " .. how)
-    itemsLog.chunks("item rows " .. label, #names > 0 and table.concat(names, ", ") or "none")
     if not s then
         itemsLog.warn("item row fields " .. label .. " · the row struct can't be walked on this build")
         return
     end
-    local using, printed, matched = {}, 0, 0
+    softRoute = nil
+    local using = {}
     for _, id in ipairs(names) do
         local okR, row = pcall(function() return dt:FindRow(id) end)
         if okR and row ~= nil then
             local parts = rowFields(row, s)
             local text = table.concat(parts, ", ")
             if text:find(PRLGS, 1, true) then using[#using + 1] = id end
-            if hasWord(id .. " " .. text, ROW_WORDS) then
-                matched = matched + 1
-                if printed < ROW_CAP then
-                    printed = printed + 1
-                    itemsLog.chunks("item row " .. label .. " " .. id .. " · " .. #parts .. " fields", text)
+            local short, item = {}, nil
+            for _, p in ipairs(parts) do
+                local fname, value = p:match("^([%w_%.]+)%(%w+%)=(.*)$")
+                if fname then
+                    local top = fname:match("^[^%.]+")
+                    for _, k in ipairs(KEY_FIELDS) do
+                        if top == k and not fname:find("Name%.") and not fname:find("Tags") then
+                            short[#short + 1] = fname .. "=" .. value
+                        end
+                    end
+                    if fname == "ItemId" then item = value end
                 end
+            end
+            itemsLog.chunks("item row short " .. label .. " " .. id, table.concat(short, ", "))
+            if item and FULL_ITEMS[item] then
+                itemsLog.chunks("item row " .. label .. " " .. id .. " · " .. #parts .. " fields", text)
             end
         elseif not okR then
             itemsLog.warn("item row " .. label .. " " .. id .. " · FindRow failed: " .. tostring(row))
         end
     end
-    itemsLog.info("item rows " .. label .. " like the Sanguines · " .. matched .. " · printed " .. printed)
+    itemsLog.info("item soft pointers read by " .. tostring(softRoute or "none seen"))
     itemsLog.info("item rows " .. label .. " using " .. PRLGS .. " · "
         .. (#using > 0 and table.concat(using, ", ") or "none"))
 end
@@ -318,7 +364,26 @@ local function savedStructFields()
         end)
     end)
     if not found then
-        itemsLog.chunks("saved weapon struct not found · backpack function structs named like it · " .. #tried,
+        -- 2.1.4 run 4: no backpack function has it either; guessed names in the game's module.
+        for _, guess in ipairs(SAVED_STRUCT_GUESSES) do
+            local okF, st = pcall(StaticFindObject, "/Script/ProjectPBZ." .. guess)
+            local w = okF and walkable(st) or nil
+            if w then
+                local list = fieldNames(w)
+                tried[#tried + 1] = guess .. " (" .. #list .. " fields)"
+                if table.concat(list, ","):find("bAlreadySnapSoul", 1, true) then
+                    found = { struct = guess, from = "guessed name", list = list }
+                    break
+                end
+            end
+        end
+    end
+    if not found then
+        local prop = ue.property(bp, "MainWeaponInfos")
+        local okV, vp = pcall(function() return prop:GetValueProp() end)
+        itemsLog.info("saved weapon value property · " .. (okV and str(vp) or "?")
+            .. " · class " .. (okV and kindOf(vp) or "?"))
+        itemsLog.chunks("saved weapon struct not found · structs tried · " .. #tried,
             #tried > 0 and table.concat(tried, ", ") or "none")
         return {}, "none"
     end
