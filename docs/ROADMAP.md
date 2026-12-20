@@ -104,51 +104,55 @@ Not numbered yet: this becomes Theme 3 once v2.0.0 is out.
 
 ## Dependency graph
 
-Solid arrows are hard dependencies, dotted ones are soft. Colours give the stage type: blue
-probe, purple tooling, grey design, green feature, amber release. See
-[the workflow](WORKFLOW.md#dependencies) for what they mean.
+Solid arrows are hard dependencies, dotted ones are soft. The graph is split in two charts, one per release. Each box is a stage; its border colour gives the stage type, as each caption says: purple-grey = probe, gold = tooling, dark wine = design, copper = feature, green = release. The type is also in the stage name or in the tables above, so the chart reads without colour. The second chart starts with the stages of the first chart that it depends on. See
+[the workflow](WORKFLOW.md#dependencies) for what the arrows mean.
 
 ```mermaid
 flowchart LR
-  P1[2.1.1 Probe: UE4SS] --> P2[2.1.2 Probe: Mo Yuan]
-  P1 --> P3[2.1.3 Probe: Damage rules]
-  P1 --> T1[2.2.1 Test tools]
-  P1 --> P6[2.1.4 Probe: New weapon item]
+  %% caption: v1.0.0 stages. Border colours: probe purple-grey, tooling gold, feature copper, release green.
+  P1("2.1.1 Probe: UE4SS") --> P2("2.1.2 Probe: Mo Yuan")
+  P1 --> P3("2.1.3 Probe: Damage rules")
+  P1 --> T1("2.2.1 Test tools")
+  P1 --> P6("2.1.4 Probe: New weapon item")
   T1 --> P6
-  P6 --> P7[2.1.5 Probe: Rescue and save folder]
-  P7 --> F0[2.1.6 Give and remove the prologue item]
+  P6 --> P7("2.1.5 Probe: Rescue and save folder")
+  P7 --> F0("2.1.6 Give and remove the prologue item")
   T1 --> F0
-  F0 --> F1[2.1.7 Untempered weapon creation]
-  F1 --> F2[2.1.8 Mods Menu settings]
-  F2 --> F3[2.1.9 Untempered damage]
+  F0 --> F1("2.1.7 Untempered weapon creation")
+  F1 --> F2("2.1.8 Mods Menu settings")
+  F2 --> F3("2.1.9 Untempered damage")
   P3 --> F3
-  F1 --> R1[2.1.10 Release v1.0.0]
+  F1 --> R1("2.1.10 Release v1.0.0")
   F2 --> R1
   F3 --> R1
-  P2 --> P4[2.3.1 Probe: Move catalog]
-  R1 -.-> P4
-  P4 --> P5[2.3.2 Moves on player]
-  P4 --> D1[2.3.3 Design: tempered moveset]
+  class P1,P2,P3,P6,P7 probe
+  class T1 tooling
+  class F0,F1,F2,F3 feature
+  class R1 release
+```
+
+```mermaid
+flowchart LR
+  %% caption: v2.0.0 stages. The first four boxes repeat stages of the v1.0.0 chart. Border colours: probe purple-grey, tooling gold, design dark wine, feature copper, release green.
+  P2("2.1.2 Probe: Mo Yuan") --> P4("2.3.1 Probe: Move catalog")
+  R1("2.1.10 Release v1.0.0") -.-> P4
+  P4 --> P5("2.3.2 Moves on player")
+  P4 --> D1("2.3.3 Design: tempered moveset")
   P5 --> D1
-  P5 --> F4[2.3.4 Tempered weapon creation]
+  P5 --> F4("2.3.4 Tempered weapon creation")
   D1 --> F4
-  T1 --> F4
+  T1("2.2.1 Test tools") --> F4
   R1 --> F4
-  F4 --> F5[2.3.5 Mods Menu settings]
-  F5 --> F6[2.3.6 Tempered damage]
-  P3 --> F6
-  F4 --> R2[2.3.7 Release v2.0.0]
+  F4 --> F5("2.3.5 Mods Menu settings")
+  F5 --> F6("2.3.6 Tempered damage")
+  P3("2.1.3 Probe: Damage rules") --> F6
+  F4 --> R2("2.3.7 Release v2.0.0")
   F5 --> R2
   F6 --> R2
-  classDef probe fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
-  classDef tooling fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
-  classDef design fill:#eef0f3,stroke:#57606a,color:#1f2328
-  classDef feature fill:#dcfce7,stroke:#16a34a,color:#14532d
-  classDef release fill:#fef3c7,stroke:#d97706,color:#78350f
-  class P1,P2,P3,P4,P6,P7 probe
+  class P2,P3,P4 probe
   class T1 tooling
   class D1 design
-  class F0,P5,F1,F2,F3,F4,F5,F6 feature
+  class P5,F4,F5,F6 feature
   class R1,R2 release
 ```
 

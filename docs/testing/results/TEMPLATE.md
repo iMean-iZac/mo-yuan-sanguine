@@ -6,8 +6,10 @@
 
 **Looking for:** <one or two sentences: the result that makes the round pass>
 
+## Round setup
+
 | | |
-| --- | --- |
+| :--- | :--- |
 | **Stage** | <ID> · <name> |
 | **Build tag** | `<version>+stage-<ID>` |
 | **Date** | <YYYY-MM-DD> |
@@ -15,7 +17,7 @@
 | **UE4SS** | <version> |
 | **Mods Menu** | <version> |
 | **Mods Menu UE4SS Bridge** | <version> |
-| **Save type** | <untempered / tempered / NG+> (details in *Save context* below) |
+| **Save type** | <the round page's badges that are on, in this order: NG, NG+, Untempered, Tempered, Upgrades unlocked, Any save; "not given" when none> (details in *Save context* below) |
 
 ## Save context
 
