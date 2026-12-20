@@ -1,11 +1,15 @@
 -- game/items.lua: 2.1.4 Probe: New weapon item. Reads the weapon item table, a few rows,
 -- the add functions (existence only) and the saved weapon entries.
--- READ ONLY: no DataTable row is added, changed or removed, and no function found here is called.
+-- 2.1.5 Probe: Rescue and save folder adds M.rescue: the backpack's functions (remove candidates
+-- marked), the save folder, and one save file opened read-only for its size.
+-- READ ONLY: no DataTable row is added, changed or removed, no function found here is called, and no
+-- save file is written or copied.
 -- UDataTable's AddRow, RemoveRow and EmptyTable are never used.
 
 local log = require("log")
 local itemsLog = log.tagged("items")
 local ue = require("game.ue")
+local probe = require("game.probe")
 
 local str, try, valid = ue.str, ue.try, ue.valid
 
@@ -421,7 +425,118 @@ function M.saved()
     end, "items")
 end
 
---- Every items read: on a save load (3 s after) and on Probe key+F7.
+--- 2.1.5 R1: words that mark a function as a remove candidate.
+local RESCUE_WORDS = { "remove", "delete", "discard", "drop", "sell", "lose", "consume" }
+--- 2.1.5 R2: other classes that may hold weapons, looked for in the game's module (guessed names).
+local OTHER_CLASSES = { "PBZInventorySubsystem", "PBZItemSubsystem", "PBZBackPackComponent", "PBZInventoryComponent" }
+
+--- R1, R2: every function of a class and its parents, in chunks, and the remove candidates with
+--- their parameters. Nothing is called.
+---@param class any UClass
+---@param label string
+---@return integer candidates
+local function rescueFunctions(class, label)
+    local names, candidates = {}, 0
+    local c = class
+    while valid(c) do
+        local owner = str(c:GetFName())
+        pcall(function()
+            c:ForEachFunction(function(fn)
+                local name = str(fn:GetFName())
+                names[#names + 1] = owner .. ":" .. name
+                if hasWord(name, RESCUE_WORDS) then
+                    candidates = candidates + 1
+                    itemsLog.info("rescue function " .. owner .. ":" .. name .. " · params " .. params(fn))
+                end
+            end)
+        end)
+        local okS, super = pcall(function() return c:GetSuperStruct() end)
+        c = okS and super or nil
+    end
+    itemsLog.chunks(label .. " functions · " .. #names, #names > 0 and table.concat(names, ", ") or "none")
+    return candidates
+end
+
+--- R3: the save folder as the engine and Windows report it. Pure functions only.
+---@return string|nil saved the engine's Saved folder, if known
+local function saveFolder()
+    local saved, user = "?", "?"
+    pcall(function()
+        local ksl = StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
+        if valid(ksl) then
+            local okP, p = pcall(function() return str(ksl:GetProjectSavedDirectory()) end)
+            if okP and p then saved = p end
+            local okU, u = pcall(function() return str(ksl:GetPlatformUserDir()) end)
+            if okU and u then user = u end
+        end
+    end)
+    itemsLog.info("save folder saved=" .. saved .. " · user=" .. user
+        .. " · LOCALAPPDATA=" .. tostring(os.getenv("LOCALAPPDATA"))
+        .. " · USERPROFILE=" .. tostring(os.getenv("USERPROFILE")))
+    return saved ~= "?" and saved or nil
+end
+
+--- R4: opens the save file named by "RescueProbeFile" in the mod's config.json read-only ("rb"),
+--- reads its size and closes it. Nothing is read inside, copied or written.
+---@param saved string|nil the engine's Saved folder
+local function saveFile(saved)
+    local cfg = probe.configPath()
+    local name
+    if cfg then
+        local f = io.open(cfg, "r")
+        if f then
+            name = (f:read("a") or ""):match('"RescueProbeFile"%s*:%s*"([^"]*)"')
+            f:close()
+        end
+    end
+    if not name or name == "" then
+        itemsLog.info("save file · no RescueProbeFile set")
+        return
+    end
+    name = name:gsub("\\\\", "\\")
+    local path = name
+    if not (name:find(":", 1, true) or name:find("/", 1, true) or name:find("\\", 1, true)) then
+        path = (saved or "") .. "SaveGames/" .. name
+    end
+    local f, err = io.open(path, "rb")
+    if not f then
+        itemsLog.info("save file " .. path .. " · not opened: " .. tostring(err))
+        return
+    end
+    local size = f:seek("end")
+    f:close()
+    itemsLog.info("save file " .. path .. " · opened read-only · " .. tostring(size) .. " bytes")
+end
+
+--- 2.1.5 Probe: Rescue and save folder: R1 to R4. On a save load (3 s after) and on Probe key+F7.
+function M.rescue()
+    try("rescue", function()
+        local candidates = 0
+        local bp = FindFirstOf("PBZBackPackSubsystem")
+        local module = "/Script/ProjectPBZ."
+        if valid(bp) then
+            local class = bp:GetClass()
+            module = str(class:GetFullName()):match("(/Script/[^%.]+%.)") or module
+            candidates = candidates + rescueFunctions(class, "backpack")
+        else
+            itemsLog.warn("rescue · backpack not found")
+        end
+        for _, name in ipairs(OTHER_CLASSES) do
+            local okC, class = pcall(StaticFindObject, module .. name)
+            if okC and valid(class) then
+                candidates = candidates + rescueFunctions(class, name)
+            else
+                itemsLog.info("rescue class " .. module .. name .. " · not found")
+            end
+        end
+        if candidates == 0 then
+            itemsLog.info("rescue function none found (words " .. table.concat(RESCUE_WORDS, ", ") .. ")")
+        end
+        saveFile(saveFolder())
+    end, "items")
+end
+
+--- Every 2.1.4 items read (no longer run in 2.1.5: its questions are answered).
 function M.read()
     M.table()
     M.functions()

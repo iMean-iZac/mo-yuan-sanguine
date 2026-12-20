@@ -32,7 +32,7 @@ function M.refresh(first)
     value = CHOICES[value] and value or "Ctrl"
     if first then
         chosen = value
-        menuLog.info("probe keys " .. chosen .. " · F7 status, F8 damage, F9 series")
+        menuLog.info("probe keys " .. chosen .. " · F7 status, F8 damage")
     elseif value ~= chosen then
         menuLog.info("probe keys changed " .. chosen .. " -> " .. value)
         chosen = value

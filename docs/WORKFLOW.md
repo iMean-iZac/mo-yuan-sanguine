@@ -176,5 +176,5 @@ A stage is done when all of these are true:
 - [ ] Its in-game test round passed and the results are committed.
 - [ ] New and changed functions have their annotations ([LuaCATS](https://luals.github.io/wiki/annotations/) `---@param`, `---@return`).
 - [ ] README and CHANGELOG are updated when players would notice the change.
-- [ ] Anything the stage changes in the game is undone when the mod stops or restarts.
+- [ ] Anything the stage changes in the game is undone when the mod stops or restarts. The one exception is a weapon item the mod gives when the player asks for it: once the game is saved it stays as a normal game item, as F6 Safe to remove in [the features](FEATURES.md) allows (iMean-iZac, 2026-12-20).
 - [ ] The status card shows the stage as done.
