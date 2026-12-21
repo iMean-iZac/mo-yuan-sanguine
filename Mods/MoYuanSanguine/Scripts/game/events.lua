@@ -1,4 +1,5 @@
--- game/events.lua: 2.1.7a P2 Action seen. Reads the Mods Menu Bridge events file once a second (the loop in
+-- game/events.lua: 2.1.7a P2 Action seen. 2.1.7b: the done mark moves only past actions that worked.
+-- Reads the Mods Menu Bridge events file once a second (the loop in
 -- main.lua, game thread) and the console route, runs each action once, then writes the done mark so an
 -- "ack" row turns from Sent to Done. The way of reading follows the Mods Menu guide 1.5.0 example.
 -- Files touched: reads Mods/PBZModsMenuBridge/events-MoYuanSanguine.txt and done-MoYuanSanguine.txt,
@@ -45,14 +46,16 @@ local function markDone()
 end
 
 --- Runs one action once per number. `from` is "file" or "console".
+---@return boolean ok true only when the action ran and its handler said it worked
 local function run(key, n, from)
-    if n and (n <= doneMark or ran[n]) then return end
+    if n and (n <= doneMark or ran[n]) then return false end
     if n then ran[n] = true end
     local fn = handlers[key]
     local ok, result = true, nil
     if fn then ok, result = pcall(fn, n, from) end
     menuLog.info("action " .. key .. " #" .. tostring(n) .. " · from " .. from .. " · "
         .. (not fn and "no handler" or (ok and (result and "ran" or "refused") or ("error: " .. tostring(result)))))
+    return fn ~= nil and ok and result == true
 end
 
 ---@param key string action row key
@@ -76,7 +79,13 @@ function M.start()
     started = started or (mark ~= nil or none == true)
     menuLog.info("events start · done mark " .. doneMark .. " · file " .. (t and "found" or "missing"))
     local okC, errC = pcall(RegisterConsoleCommandGlobalHandler, "ModsMenuAction_" .. MOD, function(_, params)
-        ExecuteInGameThread(function() run(params[1], tonumber(params[2]), "console") end)
+        ExecuteInGameThread(function()
+            local n = tonumber(params[2])
+            if run(params[1], n, "console") and n then
+                doneMark = logic.nextMark(doneMark, { { n = n, ok = true } })
+                markDone()
+            end
+        end)
         return true
     end)
     menuLog.info("console route ModsMenuAction_" .. MOD .. " "
@@ -97,10 +106,13 @@ function M.check()
         if onChange then pcall(onChange, changed) end
     end
     if #list == 0 then return end
+    local results = {}
     for _, a in ipairs(list) do
-        run(a.key, a.n, "file")
-        doneMark = math.max(doneMark, a.n)
+        results[#results + 1] = { n = a.n, ok = run(a.key, a.n, "file") }
     end
+    local mark = logic.nextMark(doneMark, results)
+    if mark == doneMark then return end -- nothing worked: the rows stay at Sent
+    doneMark = mark
     markDone()
     menuLog.info("done mark " .. doneMark)
 end

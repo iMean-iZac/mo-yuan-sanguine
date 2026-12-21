@@ -1,4 +1,5 @@
--- game/give.lua: 2.1.6 Give and remove the prologue item (test builds only).
+-- game/give.lua: 2.1.6 Give and remove the prologue item; 2.1.7b: the Give and Remove rows call giveAction and
+-- removeAction (true only when it worked); F9/F10 (test builds only) call the same code.
 -- Probe key+F9 gives the game's own item HeiMoShangPrologue with PBZBackPackSubsystem:AddWeaponItem,
 -- after a two-press confirmation and a backup of the save file (game/backup.lua).
 -- Probe key+F10 removes it with DisposeWeapon(id, true) (proven in 2.1.6a run 6), unless it is in a weapon slot.
@@ -114,6 +115,7 @@ function M.backpackLine(label)
 end
 
 --- The give itself, after the backup.
+---@return boolean true when the item is owned right after the call
 local function give(bp)
     local okC, err = pcall(function() bp:AddWeaponItem(FName(M.ITEM), true, true, false, false) end)
     if okC then
@@ -123,44 +125,51 @@ local function give(bp)
         itemsLog.error("give " .. M.ITEM .. " · AddWeaponItem failed: " .. tostring(err))
     end
     M.backpackLine("backpack after")
+    local list = owned(bp)
+    return okC and list ~= nil and decide.decide(list, M.ITEM) == "skip"
 end
 
---- Probe key+F9. First press: shows the save file path and waits. Second press within CONFIRM_S:
---- backs the save up, then gives the item if the backup is good.
-function M.giveKey()
+--- 2.1.7b Give row (and F9 after its second press): backs the save up, then gives the item.
+---@return boolean true only when the item was given (the row then shows Done)
+function M.giveAction()
+    local given = false
     try("give", function()
         local bp = backpack()
         if not bp then
-            itemsLog.warn("give " .. M.ITEM .. " · backpack not found, nothing given")
+            itemsLog.warn("give " .. M.ITEM .. " · refused, backpack not found")
             return
         end
-        local list = owned(bp)
-        local okD, answer = pcall(decide.decide, list, M.ITEM)
+        local okD, answer = pcall(decide.decide, (owned(bp)), M.ITEM)
         if not okD then
-            itemsLog.warn("give " .. M.ITEM .. " · owned list unreadable, nothing given")
+            itemsLog.warn("give " .. M.ITEM .. " · refused, owned list unreadable")
             return
         end
         if answer == "skip" then
-            armedAt = nil
             itemsLog.info("give " .. M.ITEM .. " · skip, already owned")
             return
         end
-        local now = os.time()
-        if not armedAt or now - armedAt > CONFIRM_S then
-            armedAt = now
-            local file = backup.saveFile()
-            itemsLog.info("give " .. M.ITEM .. " · save file " .. (file or "not set (SaveFile in config.json)")
-                .. " · press again within " .. CONFIRM_S .. " s to back up and give")
+        local ok, why = backup.run()
+        if not ok then
+            itemsLog.warn("give " .. M.ITEM .. " · refused · " .. (why or "no good backup")
+                .. " · nothing given (back the save up by hand first, for example with UEMM's save backup)")
             return
         end
-        armedAt = nil
-        if backup.run() then
-            give(bp)
-        else
-            itemsLog.warn("give " .. M.ITEM .. " · nothing given: no good backup (back the save up by hand first,"
-                .. " for example with UEMM's save backup)")
-        end
+        given = give(bp)
     end, "items")
+    return given
+end
+
+--- Probe key+F9 (test builds). First press: shows the save path and waits. Second press within CONFIRM_S:
+--- the same code as the Give row.
+function M.giveKey()
+    local now = os.time()
+    if not armedAt or now - armedAt > CONFIRM_S then
+        armedAt = now
+        itemsLog.info("give " .. M.ITEM .. " · press again within " .. CONFIRM_S .. " s to back up and give")
+        return
+    end
+    armedAt = nil
+    M.giveAction()
 end
 
 --- "HasWeapon(true)=<b>, HasWeapon(false)=<b>" (read-only game calls; "?" when a call fails).
@@ -201,9 +210,11 @@ local function walletLine(label)
     end, "items")
 end
 
---- Probe key+F10: DisposeWeapon(id, true), unless the item is not owned or is in a weapon slot.
+--- Remove row and Probe key+F10: DisposeWeapon(id, true), unless the item is not owned or is in a weapon slot.
 --- Logs the backpack at once, then the wallet and the verdict 5 s later.
-function M.removeKey()
+---@return boolean true only when the item is gone right after the call (the row then shows Done)
+function M.removeAction()
+    local gone = false
     try("remove", function()
         local bp = backpack()
         if not bp then
@@ -229,6 +240,8 @@ function M.removeKey()
             itemsLog.error("remove " .. M.ITEM .. " · " .. label .. " failed: " .. tostring(r))
         end
         M.backpackLine("backpack after")
+        local list1 = owned(bp)
+        gone = okC and list1 ~= nil and decide.decide(list1, M.ITEM) == "give"
         ExecuteWithDelay(5000, function()
             ExecuteInGameThread(function()
                 walletLine("after")
@@ -247,7 +260,9 @@ function M.removeKey()
             end)
         end)
     end, "items")
+    return gone
 end
+M.removeKey = M.removeAction
 
 --- Probe key+F7 (read-only): the backpack line, the check functions' parameters (A11) and G12.
 function M.status()

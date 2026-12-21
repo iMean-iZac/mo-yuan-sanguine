@@ -6,12 +6,13 @@
 local log = require("log")
 local itemsLog = log.tagged("items")
 local probe = require("game.probe")
+local steamid = require("game.steamid")
 
 local M = {}
 
---- The save file's full path from config.json "SaveFile" (backslashes turned to forward slashes), or nil.
+--- The save file's path from config.json "SaveFile" (backslashes turned to forward slashes), or nil.
 ---@return string|nil
-function M.saveFile()
+local function configured()
     local cfg = probe.configPath()
     if not cfg then return nil end
     local f = io.open(cfg, "r")
@@ -20,6 +21,17 @@ function M.saveFile()
     f:close()
     if not name or name == "" then return nil end
     return (name:gsub("\\\\", "/"):gsub("\\", "/"))
+end
+
+--- 2.1.7b save path order: "SaveFile" in config.json, else the Steam file while Find my Steam save folder
+--- is on (game/steamid.lua logs its own line), else nil.
+---@return string|nil path, string from "SaveFile", "steam" or "none"
+function M.saveFile()
+    local file = configured()
+    if file then return file, "SaveFile" end
+    local steam = steamid.check("give")
+    if steam then return steam, "steam" end
+    return nil, "none"
 end
 
 --- Folder for backups: <mods folder>/MoYuanSanguine/backups/ (from the config path).
@@ -33,8 +45,8 @@ end
 function M.run()
     local src = M.saveFile()
     if not src then
-        itemsLog.warn("backup · no SaveFile in config.json")
-        return false
+        itemsLog.warn("backup · no save path (SaveFile in config.json, or Find my Steam save folder on)")
+        return false, "no save path"
     end
     local folder = backupFolder()
     if not folder then
