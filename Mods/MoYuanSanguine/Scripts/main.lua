@@ -30,6 +30,7 @@ local keys = require("game.keys")
 local give = require("game.give")
 local events = require("game.events")
 local steamid = require("game.steamid")
+local ownconfig = require("game.ownconfig")
 
 -- One id per Lua state: after a hot reload, a doubled hook shows two different ids for one load.
 math.randomseed(os.time())
@@ -45,6 +46,8 @@ loadLog.info("start " .. VERSION .. (BUILD_TAG ~= "" and ("+" .. BUILD_TAG) or "
 
 probe.paths(TEST)
 if TEST then keys.refresh(true) end
+-- 2.1.9a A1: the engine version (test builds).
+if TEST then ownconfig.version() end
 
 --- Runs the save-load reads on the game thread, a few seconds after the load so the save is in place.
 local function probeSoon()
@@ -77,13 +80,20 @@ if TEST then
         damage.onSaveLoaded()
         give.status()
         steamid.check("F7")
+        ownconfig.status()
     end)
     -- F8: Q1 to Q4 in full, with the multiplier map entries and the player's stats.
-    keys.bind("F8", damage.deep)
+    keys.bind("F8", function()
+        damage.deep()
+        ownconfig.multipliers()
+    end)
     -- F9 give and F10 remove the prologue item (the same code as the rows).
     keys.bind("F9", give.giveKey)
     keys.bind("F10", give.removeKey)
     loadLog.info("test keys F9 give, F10 remove " .. give.ITEM .. " (test build)")
+    -- 2.1.9a Probe: Own weapon config, Test rows (in-memory writes, undone by a Relaunch).
+    events.on("MakeConfigCopy", ownconfig.makeCopy)
+    events.on("LinkConfigCopy", ownconfig.link)
 end
 
 -- 2.1.7b: the player rows. A change re-checks the Steam consent (2.1.7a P3).

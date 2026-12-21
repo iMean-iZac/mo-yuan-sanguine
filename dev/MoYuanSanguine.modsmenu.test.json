@@ -75,6 +75,20 @@
         }
       ],
       "help": "Test row: the modifier held with F7 (status), F8 (damage read), F9 (give, press twice) and F10 (remove). Read once when the game starts. Test builds only."
+    },
+    {
+      "key": "MakeConfigCopy",
+      "type": "action",
+      "label": "Make config copy (2.1.9a)",
+      "ack": true,
+      "help": "Test row: copies the prologue Sanguine's weapon config in memory (B1). Nothing is saved; a Relaunch undoes it. Done = copy made. Still Sent = no copy; UE4SS.log says why."
+    },
+    {
+      "key": "LinkConfigCopy",
+      "type": "action",
+      "label": "Link prologue item to copy (2.1.9a)",
+      "ack": true,
+      "help": "Test row: points only the prologue Sanguine's item row at the copy, in memory (B2). Infernal Rouge's row is not touched. Nothing is saved; a Relaunch undoes it. Done = linked. Still Sent = not linked; UE4SS.log says why."
     }
   ]
 }

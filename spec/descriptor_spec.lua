@@ -27,7 +27,7 @@ describe("descriptors", function()
         for i, k in ipairs(rel) do assert.are.equal(k, test[i]) end
         local rest = {}
         for i = #rel + 1, #test do rest[#rest + 1] = test[i] end
-        assert.are.same({ "HeadTest", "ProbePing", "ProbeKeys" }, rest)
+        assert.are.same({ "HeadTest", "ProbePing", "ProbeKeys", "MakeConfigCopy", "LinkConfigCopy" }, rest)
     end)
     it("keeps every help text at 400 characters or fewer", function()
         for _, text in ipairs({ RELEASE, TEST }) do
