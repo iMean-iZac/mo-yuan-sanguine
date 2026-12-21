@@ -14,7 +14,8 @@ describe("logic.config", function()
         assert.are.equal('{ "FindSteamSave": true }', out)
     end)
     it("drops keys from a file the menu saved on several lines", function()
-        local text = '{\n  "ProbePing": false,\n  "FindSteamSave": true,\n  "ProbeKeys": "Ctrl",\n  "SaveFile": "C:/s.sav"\n}\n'
+        local text =
+            '{\n  "ProbePing": false,\n  "FindSteamSave": true,\n  "ProbeKeys": "Ctrl",\n  "SaveFile": "C:/s.sav"\n}\n'
         local out = config.dropKeys(text, { "ProbePing", "ProbeKeys" })
         assert.are.equal('{ "FindSteamSave": true,\n  "SaveFile": "C:/s.sav"\n}\n', out)
     end)
