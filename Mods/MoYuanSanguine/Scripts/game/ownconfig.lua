@@ -1,0 +1,221 @@
+-- game/ownconfig.lua: 2.1.9a Probe: Own weapon config (test builds only).
+-- Route B: B1 copies the PrlgS config in memory, B2 points the DT_WeaponData row of HeiMoShangPrologue at
+-- the copy, B3 logs which config the player holds, B4 reads the copy's multiplier maps.
+-- Route A: A1 logs the engine version.
+-- Writes (validated exception to read-only probes, iMean-iZac 2026-12-21): ONE new object (B1) and ONE
+-- data table field (B2), in memory only. Nothing is saved by the mod; a Relaunch undoes both.
+-- The tempered config (WeaponSnapSoulData) and the HeiMoShang (Infernal Rouge) row are never written.
+
+local log = require("log")
+local weaponsLog = log.tagged("weapons")
+local ue = require("game.ue")
+local probe = require("game.probe")
+local str, try, valid, properties = ue.str, ue.try, ue.valid, ue.properties
+
+local M = {}
+
+local ITEM, SHARED = "HeiMoShangPrologue", "HeiMoShang"
+local COPY_NAME = "Weapon_Hun_MoYuanSanguine"
+local RF_PUBLIC, RF_STANDALONE = 0x1, 0x2 -- standalone: the garbage collector keeps the copy
+
+local copy -- the B1 copy, kept for the whole Lua state
+
+--- "Name=count" for every array property of a config.
+local function arrays(obj)
+    local out = {}
+    for _, p in ipairs(properties(obj)) do
+        if p.type == "Array" then
+            local ok, n = pcall(function() return obj[p.name]:GetArrayNum() end)
+            out[#out + 1] = p.name .. "=" .. (ok and tostring(n) or "?")
+        end
+    end
+    return table.concat(out, ", ")
+end
+
+--- The PrlgS config object (in memory, or loaded from its path).
+local function original()
+    return (probe.findConfig(probe.weapon("PrlgS")))
+end
+
+--- A1: the engine version, once at start.
+function M.version()
+    try("engine version", function()
+        local lib = StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
+        local v = valid(lib) and lib:GetEngineVersion() or nil
+        weaponsLog.info("engine version · " .. (v and str(v) or "not read (KismetSystemLibrary missing)"))
+    end, "weapons")
+end
+
+--- B1: copies the PrlgS config. Returns true when a valid copy exists.
+---@return boolean
+function M.makeCopy()
+    if valid(copy) then
+        weaponsLog.info("config copy · already made · " .. str(copy:GetFullName()))
+        return true
+    end
+    local ok = false
+    try("config copy", function()
+        local src = original()
+        if not valid(src) then
+            weaponsLog.warn("config copy · PrlgS config not found · skipped")
+            return
+        end
+        if type(StaticConstructObject) ~= "function" then
+            weaponsLog.warn("config copy · StaticConstructObject missing on this UE4SS build · B2 to B4 skipped")
+            return
+        end
+        local okC, made = pcall(StaticConstructObject, src:GetClass(), src:GetOuter(), FName(COPY_NAME),
+            RF_PUBLIC | RF_STANDALONE, 0, false, false, src)
+        if not okC or not valid(made) then
+            weaponsLog.warn("config copy · not made: " .. tostring(made))
+            return
+        end
+        copy = made
+        weaponsLog.info("config copy made · " .. str(copy:GetFullName()) .. " · class "
+            .. str(copy:GetClass():GetFName()))
+        weaponsLog.chunks("config copy arrays", arrays(copy))
+        weaponsLog.chunks("config original arrays", arrays(src))
+        ok = true
+    end, "weapons")
+    return ok
+end
+
+--- DT_WeaponData and the row name whose ItemId is `item`.
+local function weaponRow(item)
+    for _, dt in ipairs(FindAllOf("DataTable") or {}) do
+        if valid(dt) and str(dt:GetFName()) == "DT_WeaponData" then
+            local okN, names = pcall(function() return dt:GetRowNames() end)
+            for _, n in ipairs(okN and names or {}) do
+                local id = str(n)
+                local okR, row = pcall(function() return dt:FindRow(id) end)
+                if okR and row ~= nil and str(row.ItemId) == item then return dt, id, row end
+            end
+            return dt, nil, nil
+        end
+    end
+    return nil, nil, nil
+end
+
+--- Text of a soft object pointer (the asset path), as items.lua reads it.
+local function softText(v)
+    for _, f in ipairs({
+        function() return v:ToString() end,
+        function() local o = v:get() return o and o:GetFullName() end,
+        function()
+            local lib = StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
+            return lib:Conv_SoftObjectReferenceToString(v)
+        end,
+    }) do
+        local ok, out = pcall(f)
+        if ok and out ~= nil and not str(out):find("^TSoftObjectPtr") then return str(out) end
+    end
+    return str(v)
+end
+
+--- The row's WeaponConfig as text, or "?".
+local function rowConfig(item)
+    local _, id, row = weaponRow(item)
+    if not row then return "row not found" end
+    local ok, v = pcall(function() return row.WeaponConfig end)
+    return id .. " -> " .. (ok and softText(v) or "?")
+end
+
+--- B2: points the HeiMoShangPrologue row's WeaponConfig at the copy. Tries, in order: writing the field
+--- on what FindRow gave (works only if it is the table's own row), then AddRow (replaces the row).
+--- Logs which way changed the table. Returns true when a fresh FindRow shows the copy.
+---@return boolean
+function M.link()
+    if not valid(copy) then
+        weaponsLog.warn("config link · no copy (run Make config copy first) · skipped")
+        return false
+    end
+    local ok = false
+    try("config link", function()
+        local dt, id, row = weaponRow(ITEM)
+        if not row then
+            weaponsLog.warn("config link · row " .. ITEM .. " not found in DT_WeaponData")
+            return
+        end
+        local lib = StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
+        local okS, soft = pcall(function() return lib:Conv_ObjectToSoftObjectReference(copy) end)
+        weaponsLog.info("config link · soft ref of the copy · "
+            .. (okS and softText(soft) or ("failed: " .. tostring(soft))))
+        local value = okS and soft or copy
+        local function linked() return rowConfig(ITEM):find(COPY_NAME, 1, true) ~= nil end
+        local tries = {
+            { "field on FindRow", function() row.WeaponConfig = value end },
+            { "AddRow", function() row.WeaponConfig = value; dt:AddRow(id, row) end },
+        }
+        for _, t in ipairs(tries) do
+            local okT, err = pcall(t[2])
+            ok = okT and linked()
+            weaponsLog.info("config link · " .. t[1] .. " · " .. (okT and (ok and "row changed" or "no change")
+                or ("failed: " .. tostring(err))))
+            if ok then break end
+        end
+        weaponsLog.info("config link · row " .. rowConfig(ITEM))
+        weaponsLog.info("config link · row " .. rowConfig(SHARED) .. " (must be unchanged)")
+    end, "weapons")
+    return ok
+end
+
+--- B3: configs held by the player: object properties of the pawn and of its objects one level down whose
+--- class name ends in WeaponConfig_C. Also both rows and whether the copy is still alive.
+function M.status()
+    try("config status", function()
+        weaponsLog.info("config rows · " .. rowConfig(ITEM) .. " · " .. rowConfig(SHARED))
+        weaponsLog.info("config copy · " .. (valid(copy) and ("alive · " .. str(copy:GetFullName())) or "none"))
+        local pawn = ue.player()
+        if not pawn then
+            weaponsLog.info("equipped config · no player")
+            return
+        end
+        local found, seen = {}, {}
+        local function scan(obj, where, depth)
+            for _, p in ipairs(properties(obj)) do
+                if p.type == "Object" then
+                    local okV, v = pcall(function() return obj[p.name] end)
+                    if okV and valid(v) then
+                        local cls = str(v:GetClass():GetFName())
+                        local full = str(v:GetFullName())
+                        if cls:find("WeaponConfig_C$") then
+                            found[#found + 1] = where .. p.name .. "=" .. full:gsub("^%S+ ", "")
+                        elseif depth > 0 and not seen[full] then
+                            seen[full] = true
+                            scan(v, where .. p.name .. ".", depth - 1)
+                        end
+                    end
+                end
+            end
+        end
+        scan(pawn, "", 1)
+        weaponsLog.chunks("equipped config · " .. #found, #found > 0 and table.concat(found, ", ") or "none found")
+    end, "weapons")
+end
+
+--- B4: the copy's multiplier maps (read only), with the ways tried.
+function M.multipliers()
+    if not valid(copy) then
+        weaponsLog.info("config copy multipliers · no copy · skipped")
+        return
+    end
+    try("config copy multipliers", function()
+        for _, p in ipairs(properties(copy)) do
+            if p.type == "Map" and p.name:lower():find("multiplier", 1, true) then
+                local parts = {}
+                local okE, err = pcall(function()
+                    copy[p.name]:ForEach(function(k, v)
+                        local key = k:get()
+                        local okT, tag = pcall(function() return str(key.TagName) end)
+                        parts[#parts + 1] = ((okT and tag ~= "nil") and tag or str(key)) .. "=" .. str(v)
+                    end)
+                end)
+                weaponsLog.chunks("config copy multipliers · " .. p.name .. " · ForEach "
+                    .. (okE and "ok" or ("failed: " .. tostring(err))),
+                    #parts > 0 and table.concat(parts, ", ") or "empty")
+            end
+        end
+    end, "weapons")
+end
+
+return M
