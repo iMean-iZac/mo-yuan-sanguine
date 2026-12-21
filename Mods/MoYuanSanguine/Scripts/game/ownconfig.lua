@@ -16,7 +16,10 @@ local M = {}
 
 local ITEM, SHARED = "HeiMoShangPrologue", "HeiMoShang"
 local COPY_NAME = "Weapon_Hun_MoYuanSanguine"
-local RF_PUBLIC, RF_STANDALONE = 0x1, 0x2 -- standalone: the garbage collector keeps the copy
+-- Run 1: with Public|Standalone the copy was gone 30 s later (garbage collected). r2 adds MarkAsRootSet,
+-- which puts the new object in the root set at construction, so the garbage collector never frees it.
+local RF_PUBLIC, RF_STANDALONE, RF_MARK_AS_ROOT_SET = 0x1, 0x2, 0x80
+local CHECK_MS = 30000 -- run 1 lost the copy within 30 s: r2 checks it again after that time
 
 local copy -- the B1 copy, kept for the whole Lua state
 
@@ -65,7 +68,7 @@ function M.makeCopy()
             return
         end
         local okC, made = pcall(StaticConstructObject, src:GetClass(), src:GetOuter(), FName(COPY_NAME),
-            RF_PUBLIC | RF_STANDALONE, 0, false, false, src)
+            RF_PUBLIC | RF_STANDALONE | RF_MARK_AS_ROOT_SET, 0, false, false, src)
         if not okC or not valid(made) then
             weaponsLog.warn("config copy · not made: " .. tostring(made))
             return
@@ -76,6 +79,13 @@ function M.makeCopy()
         weaponsLog.chunks("config copy arrays", arrays(copy))
         weaponsLog.chunks("config original arrays", arrays(src))
         ok = true
+        local kept = made
+        ExecuteWithDelay(CHECK_MS, function()
+            ExecuteInGameThread(function()
+                weaponsLog.info("config copy · " .. (CHECK_MS // 1000) .. " s after · "
+                    .. (valid(kept) and "alive" or "gone (garbage collected?)"))
+            end)
+        end)
     end, "weapons")
     return ok
 end
@@ -126,7 +136,8 @@ end
 ---@return boolean
 function M.link()
     if not valid(copy) then
-        weaponsLog.warn("config link · no copy (run Make config copy first) · skipped")
+        weaponsLog.warn("config link · no copy " .. (copy and "(made, then gone)" or "(run Make config copy first)")
+            .. " · skipped")
         return false
     end
     local ok = false
