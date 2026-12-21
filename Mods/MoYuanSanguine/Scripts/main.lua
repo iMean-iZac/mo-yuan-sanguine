@@ -43,7 +43,7 @@ end)
 loadLog.info("start " .. VERSION .. (BUILD_TAG ~= "" and ("+" .. BUILD_TAG) or "") .. " · UE4SS " .. ue4ss
     .. " · " .. _VERSION .. " · state " .. STATE_ID)
 
-probe.paths()
+probe.paths(TEST)
 if TEST then keys.refresh(true) end
 
 --- Runs the save-load reads on the game thread, a few seconds after the load so the save is in place.

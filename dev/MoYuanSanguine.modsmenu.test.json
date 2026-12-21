@@ -37,6 +37,12 @@
       "help": "Off by default. On: the mod reads Steam's config\\loginusers.vdf on this PC, only to find your most recent Steam account's save folder. It writes nothing there, sends nothing and keeps nothing; the ID shows only in UE4SS.log, inside the save path.\nOff: that file is never opened. Turned on by mistake? Turn it off: nothing was stored. Other platforms: set SaveFile in MoYuanSanguine.config.json."
     },
     {
+      "key": "SaveFile",
+      "type": "readonly",
+      "label": "Save file (set by hand)",
+      "help": "Set by hand: SaveFile in Mods\\MoYuanSanguine\\MoYuanSanguine.config.json, the full path of your save file, for example <STEAM>/PBZ/<Path>/PBZSaveGame.sav (type / rather than \\). The row shows it as you typed it. The Give row backs this file up first. Empty: the mod uses Find my Steam save folder, if on.\nThis row takes no change."
+    },
+    {
       "key": "HeadTest",
       "type": "heading",
       "id": "TestRows",
