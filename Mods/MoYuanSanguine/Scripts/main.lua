@@ -10,7 +10,7 @@
 -- With the loop off: Mods Menu changes are not applied live and the probe key modifier is read once at start.
 
 local VERSION = "1.0.0"
-local BUILD_TAG = "stage-2.1.6a.r4" -- empty in releases
+local BUILD_TAG = "stage-2.1.6a.r5" -- empty in releases
 local WATCH_LOOP = false -- 2.1.5 runs 2 and 3: kept off in 2.1.6 (no Mods Menu reading needed)
 
 local log = require("log")

@@ -1,7 +1,7 @@
 -- game/give.lua: 2.1.6 Give and remove the prologue item (test builds only).
 -- Probe key+F9 gives the game's own item HeiMoShangPrologue with PBZBackPackSubsystem:AddWeaponItem,
 -- after a two-press confirmation and a backup of the save file (game/backup.lua).
--- Probe key+F10 removes it with PBZBackPackSubsystem:RemoveWeaponByID, unless it is in a weapon slot.
+-- Probe key+F10 tries the remove calls of run 6 in order (r5), unless the item is in a weapon slot.
 -- 2.1.6a run 2: MainWeapons holds the two weapon SLOTS, not the owned weapons; the owned weapons are
 -- the keys of MainWeaponInfos. CurrentMainWeaponID is only logged (it showed a weapon in no slot).
 -- The decisions come from logic/give.lua. Every other read here is read-only (status, G12 save path).
@@ -165,9 +165,20 @@ function M.giveKey()
     end, "items")
 end
 
---- 2.1.6a r3 (remove diagnosis, run 3 showed the item still owned right after the call):
---- the first remove uses bIsNormalWeapon=true; if the item is still owned 5 s later, the next press uses false.
-local removeNormal = true
+--- 2.1.6a r5 (run 6 try, validated by iMean-iZac 2026-12-21): RemoveWeaponByID does nothing for this
+--- item (runs 3 and 4), so each press of the remove key tries the next call below, in order. The key
+--- stops trying once a call has removed the item (checked 5 s later). ClearWeapon, ReplaceWeapon,
+--- ReplaceWeaponByIndex and the forced loadout functions are never called.
+local TRIES = {
+    { label = "DisposeWeapon(" .. M.ITEM .. ", true)",
+        call = function(bp) return bp:DisposeWeapon(FName(M.ITEM), true) end },
+    { label = "DisposeWeapon(" .. M.ITEM .. ", false)",
+        call = function(bp) return bp:DisposeWeapon(FName(M.ITEM), false) end },
+    { label = "RemovePropsFromBackPack(1, " .. M.ITEM .. ", true)",
+        call = function(bp) return bp:RemovePropsFromBackPack(1, FName(M.ITEM), true) end },
+}
+local tryIndex = 1
+local worked = nil
 
 --- "HasWeapon(true)=<b>, HasWeapon(false)=<b>" (read-only game calls; "?" when a call fails).
 local function hasWeapon(bp)
@@ -179,13 +190,14 @@ local function hasWeapon(bp)
     return table.concat(parts, ", ")
 end
 
---- The backpack line plus HasWeapon, now and again 1 s and 5 s later (the game may update it later).
-local function checkAfterRemove(normal)
-    local function check(label)
-        M.backpackLine(label)
-        try(label .. " has", function()
+--- The backpack line plus HasWeapon, now and again 1 s and 5 s later; the 5 s check gives the verdict.
+local function checkAfterRemove(index)
+    local label = TRIES[index].label
+    local function check(what)
+        M.backpackLine(what)
+        try(what .. " has", function()
             local bp = backpack()
-            if bp then itemsLog.info(label .. " · " .. hasWeapon(bp)) end
+            if bp then itemsLog.info(what .. " · " .. hasWeapon(bp)) end
         end, "items")
     end
     check("backpack after")
@@ -193,30 +205,33 @@ local function checkAfterRemove(normal)
         ExecuteWithDelay(ms, function()
             ExecuteInGameThread(function()
                 check("backpack after " .. (ms // 1000) .. " s")
-                if ms == 5000 then
-                    try("remove verdict", function()
-                        local bp = backpack()
-                        local list = bp and owned(bp)
-                        local still = list and decide.decide(list, M.ITEM) == "skip"
-                        if still and normal then
-                            removeNormal = false
-                            itemsLog.warn("remove " .. M.ITEM .. " · still owned 5 s after RemoveWeaponByID(..., true)"
-                                .. " · press the remove key again to try bIsNormalWeapon=false")
-                        elseif still then
-                            itemsLog.warn("remove " .. M.ITEM
-                                .. " · still owned 5 s after RemoveWeaponByID(..., false)")
-                        else
-                            itemsLog.info("remove " .. M.ITEM .. " · gone 5 s after RemoveWeaponByID(..., "
-                                .. tostring(normal) .. ")")
-                        end
-                    end, "items")
-                end
+                if ms ~= 5000 then return end
+                try("remove verdict", function()
+                    local bp = backpack()
+                    local list = bp and owned(bp)
+                    if not list then
+                        itemsLog.warn("remove " .. M.ITEM .. " · owned list unreadable 5 s after " .. label)
+                        return
+                    end
+                    if decide.decide(list, M.ITEM) ~= "skip" then
+                        worked = label
+                        itemsLog.info("remove " .. M.ITEM .. " · gone 5 s after " .. label .. " · this call works")
+                    elseif index < #TRIES then
+                        tryIndex = index + 1
+                        itemsLog.warn("remove " .. M.ITEM .. " · still owned 5 s after " .. label
+                            .. " · press the remove key again to try " .. TRIES[tryIndex].label)
+                    else
+                        tryIndex = #TRIES + 1
+                        itemsLog.warn("remove " .. M.ITEM .. " · still owned 5 s after " .. label
+                            .. " · no call removed the item: stop rule, Reload without saving")
+                    end
+                end, "items")
             end)
         end)
     end
 end
 
---- Probe key+F10: removes the item unless it is not owned or is in a weapon slot.
+--- Probe key+F10: tries the next remove call, unless the item is not owned or is in a weapon slot.
 function M.removeKey()
     try("remove", function()
         local bp = backpack()
@@ -231,19 +246,23 @@ function M.removeKey()
             return
         end
         if answer ~= "remove" then
-            itemsLog.info("remove " .. M.ITEM .. " · refused, " .. answer)
+            itemsLog.info("remove " .. M.ITEM .. " · refused, " .. answer
+                .. (worked and (" · the call that worked: " .. worked) or ""))
             return
         end
-        local normal = removeNormal
-        itemsLog.info("remove " .. M.ITEM .. " · before · " .. hasWeapon(bp))
-        local okC, r = pcall(function() return bp:RemoveWeaponByID(FName(M.ITEM), normal) end)
-        if okC then
-            itemsLog.info("remove " .. M.ITEM .. " · RemoveWeaponByID(" .. M.ITEM .. ", " .. tostring(normal)
-                .. ") · returned " .. str(r))
-        else
-            itemsLog.error("remove " .. M.ITEM .. " · RemoveWeaponByID failed: " .. tostring(r))
+        if tryIndex > #TRIES then
+            itemsLog.warn("remove " .. M.ITEM .. " · all " .. #TRIES .. " calls tried, nothing called")
+            return
         end
-        checkAfterRemove(normal)
+        local index = tryIndex
+        itemsLog.info("remove " .. M.ITEM .. " · try " .. index .. "/" .. #TRIES .. " · before · " .. hasWeapon(bp))
+        local okC, r = pcall(TRIES[index].call, bp)
+        if okC then
+            itemsLog.info("remove " .. M.ITEM .. " · " .. TRIES[index].label .. " · returned " .. str(r))
+        else
+            itemsLog.error("remove " .. M.ITEM .. " · " .. TRIES[index].label .. " failed: " .. tostring(r))
+        end
+        checkAfterRemove(index)
     end, "items")
 end
 
@@ -261,6 +280,8 @@ function M.status()
                 itemsLog.info("remove candidate " .. owner .. ":" .. name .. " · params " .. params(f))
             end
         end)
+        local okF, r = pcall(function() return bp:HasForcedWeaponLoadout() end)
+        itemsLog.info("forced loadout · HasForcedWeaponLoadout()=" .. (okF and str(r) or "?"))
     end, "items")
     M.savePath()
 end
