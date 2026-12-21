@@ -23,7 +23,7 @@ Priorities: **Must** holds back the release; **Should** is planned for the relea
 
 | ID | Feature | Done when (what a player sees) | Depends on |
 | :--- | :--- | :--- | :--- |
-| F5 | ***Mods Menu settings***. The TS version had three rows: Enabled, Look and Damage scale. With the prologue item as the carrier they are ***rethought in [2.1.8 Mods Menu settings (untempered)](ROADMAP.md#s2-1-8)***: ***Damage scale*** (a multiplier on the prologue item's damage) is kept; ***Look*** is likely not needed (the item has the PrlgS look by itself); what ***Enabled*** means for an item already given is ***not decided yet***. | Each setting shows in Mods Menu, is saved, and takes effect as its row says. | [2.1.1 Probe: UE4SS in this game](ROADMAP.md#s2-1-1) |
+| F5 | ***Mods Menu settings***. The TS version had three rows: Enabled, Look and Damage scale. With the prologue item as the carrier they are ***rethought in [2.1.8 Mods Menu settings (untempered)](ROADMAP.md#s2-1-8)***: ***Damage scale*** (a multiplier on the prologue item's damage) is kept and comes with [2.1.9 Untempered damage](ROADMAP.md#s2-1-9); ***no Look row*** (the item has the PrlgS look by itself) and ***no Enabled row*** (turning the mod off is done in UEMM) (iMean-iZac, 2026-12-21). The page also holds the Give, Remove and Find my Steam save folder rows from 2.1.7. | Each setting shows in Mods Menu, is saved, and takes effect as its row says. | [2.1.1 Probe: UE4SS in this game](ROADMAP.md#s2-1-1) |
 
 ### Could
 

@@ -1,14 +1,20 @@
 {
   "title": "Mo Yuan Sanguine",
-  "description": "Test build 1.0.0+stage-2.1.7b.r1. Gives and removes the prologue Sanguine on request (rows below). Everything else only reads.",
+  "description": "Gives you the game's prologue Sanguine on request, with its Prologue moves, after backing your save up. Remove it by clicking on the Remove button.",
   "version": "1.0.0",
   "settings": [
+    {
+      "key": "HeadPrologue",
+      "type": "heading",
+      "id": "PrologueSanguine",
+      "label": "Prologue Sanguine"
+    },
     {
       "key": "GiveItem",
       "type": "action",
       "label": "Give the prologue Sanguine",
       "ack": true,
-      "help": "Gives the prologue Sanguine, a normal game item, if you don't own it. First the mod backs your save up into Mods\\MoYuanSanguine\\backups (path in UE4SS.log): no backup, no give. Needs SaveFile in the mod's config or Find my Steam save folder on. Once saved, by you or an autosave, the item stays in your save, also with the mod off. Done = given. Still Sent = nothing given; UE4SS.log says why."
+      "help": "Gives the prologue Sanguine, a normal game item, if you don't own it. First the mod backs your save up into Mods\\MoYuanSanguine\\backups (path in UE4SS.log): no backup, no give. Needs SaveFile in the mod's config or Find my Steam save folder on. Once saved, by you or an autosave, the item stays in your save, also with the mod off.\nDone = given. Still Sent = nothing given; UE4SS.log says why."
     },
     {
       "key": "RemoveItem",
@@ -18,39 +24,23 @@
       "help": "Removes the prologue Sanguine from your save (the mod must be on). Unequip it first: the row refuses while it is in slot 1 or 2. Save afterwards to keep it removed. Done = removed. Still Sent = nothing removed (not owned, or in a slot); UE4SS.log says why."
     },
     {
+      "key": "HeadSave",
+      "type": "heading",
+      "id": "SaveFolder",
+      "label": "Save folder"
+    },
+    {
       "key": "FindSteamSave",
       "type": "toggle",
       "label": "Find my Steam save folder",
       "default": false,
-      "help": "Off by default. On: the mod reads Steam's config\\loginusers.vdf on this PC, only to find your most recent Steam account's save folder. It writes nothing there, sends nothing and keeps nothing; the ID shows only in UE4SS.log, inside the save path. Off: that file is never opened. Turned on by mistake? Turn it off: nothing was stored. Other platforms: set SaveFile in MoYuanSanguine.config.json."
+      "help": "Off by default. On: the mod reads Steam's config\\loginusers.vdf on this PC, only to find your most recent Steam account's save folder. It writes nothing there, sends nothing and keeps nothing; the ID shows only in UE4SS.log, inside the save path.\nOff: that file is never opened. Turned on by mistake? Turn it off: nothing was stored. Other platforms: set SaveFile in MoYuanSanguine.config.json."
     },
     {
-      "key": "ProbePing",
-      "type": "toggle",
-      "label": "Probe ping",
-      "default": false,
-      "help": "Test row: switching it only writes a line in UE4SS.log. It changes nothing in the game."
-    },
-    {
-      "key": "ProbeKeys",
-      "type": "choice",
-      "label": "Probe keys",
-      "default": "Ctrl",
-      "options": [
-        {
-          "value": "Ctrl",
-          "label": "Ctrl"
-        },
-        {
-          "value": "Alt",
-          "label": "Alt"
-        },
-        {
-          "value": "AltGr",
-          "label": "AltGr"
-        }
-      ],
-      "help": "Test row: the modifier held with F7 (status), F8 (damage read), F9 (give, press twice) and F10 (remove). Read once when the game starts. Test builds only."
+      "key": "SaveFile",
+      "type": "readonly",
+      "label": "Save file (set by hand)",
+      "help": "Set by hand: SaveFile in Mods\\MoYuanSanguine\\MoYuanSanguine.config.json, the full path of your save file, for example <STEAM>/PBZ/<Path>/PBZSaveGame.sav (type / rather than \\). The row shows it as you typed it. The Give row backs this file up first. Empty: the mod uses Find my Steam save folder, if on.\nThis row takes no change."
     }
   ]
 }

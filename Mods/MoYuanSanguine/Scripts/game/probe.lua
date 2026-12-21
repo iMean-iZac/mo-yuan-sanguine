@@ -11,6 +11,7 @@ local saveLog = log.tagged("save")
 local temperingLog = log.tagged("tempering")
 local weaponsLog = log.tagged("weapons")
 local ue = require("game.ue")
+local config = require("logic.config")
 local str, try, valid, properties = ue.str, ue.try, ue.valid, ue.properties
 local PLAIN_TYPES = ue.PLAIN
 
@@ -23,7 +24,10 @@ local MOD_FOLDERS = {
     "../../../platform/steam/ue4ss/Mods/",
     "Mods/",
 }
-local CONFIG_DEFAULTS = '{ "ProbePing": false, "ProbeKeys": "Ctrl", "FindSteamSave": false }\n'
+-- Release builds write only the rows players see: Mods Menu shows every key of the file (2.1.8 F-1).
+local CONFIG_DEFAULTS = '{ "FindSteamSave": false }\n'
+local CONFIG_DEFAULTS_TEST = '{ "ProbePing": false, "ProbeKeys": "Ctrl", "FindSteamSave": false }\n'
+local TEST_KEYS = { "ProbePing", "ProbeKeys" }
 
 -- Run 1 found the Wooden config at this path. The PrlgS paths are guesses: the first one that
 -- exists is the answer. A config not in memory is loaded from its path (LoadAsset), which reads
@@ -86,7 +90,24 @@ function M.logTests()
 end
 
 --- Q7: working folder, and whether the mod's own files and the Bridge folder open.
-function M.paths()
+--- 2.1.8: the release build drops the test-only keys from an existing config (Mods Menu shows every key
+--- as a row, run 1 finding F-1) and keeps every other key as it is. Writes only when it removed one.
+local function tidyConfig(path, text, test)
+    if test then return end
+    local out, removed = config.dropKeys(text, TEST_KEYS)
+    if #removed == 0 then return end
+    local w, err = io.open(path, "w")
+    if not w then
+        loadLog.warn("config.json not tidied · " .. tostring(err))
+        return
+    end
+    w:write(out)
+    w:close()
+    loadLog.info("config.json tidied · removed " .. table.concat(removed, ", "))
+end
+
+---@param test boolean test build (keeps the test-only keys and their defaults)
+function M.paths(test)
     try("paths", function()
         -- No io.popen("cd"): on Windows it opens a console window over the game.
         -- Which relative folder opens our own file tells where the working folder is.
@@ -109,12 +130,14 @@ function M.paths()
         local configPath = modsFolder .. MOD .. "/" .. MOD .. ".config.json"
         local f = io.open(configPath, "r")
         if f then
-            loadLog.info("config.json found · " .. (f:read("a") or ""):gsub("%s+", " "))
+            local text = f:read("a") or ""
             f:close()
+            loadLog.info("config.json found · " .. text:gsub("%s+", " "))
+            tidyConfig(configPath, text, test)
         else
             local out, err = io.open(configPath, "w")
             if out then
-                out:write(CONFIG_DEFAULTS)
+                out:write(test and CONFIG_DEFAULTS_TEST or CONFIG_DEFAULTS)
                 out:close()
                 loadLog.info("config.json created with defaults · " .. configPath)
             else
