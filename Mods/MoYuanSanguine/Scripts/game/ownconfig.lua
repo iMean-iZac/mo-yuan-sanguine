@@ -1,7 +1,7 @@
 -- game/ownconfig.lua: 2.1.9a Probe: Own weapon config (test builds only).
 -- Route B: B1 copies the PrlgS config in memory, B2 points the DT_WeaponData row of HeiMoShangPrologue at
 -- the copy, B3 logs which config the player holds, B4 reads the copy's multiplier maps.
--- Route A: A1 logs the engine version.
+-- Route A: A1 logs the engine version. pak-1 (K1 to K3): looks for the test asset of our own pak.
 -- Writes (validated exception to read-only probes, iMean-iZac 2026-12-21): ONE new object (B1) and ONE
 -- data table field (B2), in memory only. Nothing is saved by the mod; a Relaunch undoes both.
 -- The tempered config (WeaponSnapSoulData) and the HeiMoShang (Infernal Rouge) row are never written.
@@ -201,6 +201,18 @@ function M.status()
         end
         scan(pawn, "", 1)
         weaponsLog.chunks("equipped config · " .. #found, #found > 0 and table.concat(found, ", ") or "none found")
+    end, "weapons")
+end
+
+-- pak-1: one CurveFloat cooked by iMean-iZac into Content\Paks\~mods (MoYuanSanguine_P.pak/.ucas/.utoc).
+local PAK_TEST = { label = "pak test asset", paths = { "/Game/Mods/MoYuanSanguine/MYS_PakTest.MYS_PakTest" } }
+
+--- pak-1 K-1/K-2: whether the test asset of our own pak is found (read only).
+function M.pakTest()
+    try("pak test asset", function()
+        local obj, how = probe.findConfig(PAK_TEST)
+        weaponsLog.info(obj and ("pak test asset found · " .. str(obj:GetClass():GetFName()) .. " · " .. how)
+            or ("pak test asset not found · " .. PAK_TEST.paths[1]))
     end, "weapons")
 end
 

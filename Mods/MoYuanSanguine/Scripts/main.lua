@@ -81,6 +81,7 @@ if TEST then
         give.status()
         steamid.check("F7")
         ownconfig.status()
+        ownconfig.pakTest()
     end)
     -- F8: Q1 to Q4 in full, with the multiplier map entries and the player's stats.
     keys.bind("F8", function()

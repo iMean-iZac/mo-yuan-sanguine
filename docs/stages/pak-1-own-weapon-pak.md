@@ -1,6 +1,6 @@
 # Stage pak-1: Own weapon pak (route A)
 
-**Type:** Probe · **Status:** Plan, waiting for iMean-iZac's ✅ · **Branch:** `claude/pak-own-weapon`, from `develop` · **Depends on:** [2.1.9a Own weapon config](2.1.9a-own-weapon-config-probe.md) (merged; route A questions A1 and A2 answered) · **Build tag:** `1.0.0+stage-pak-1.r1`
+**Type:** Probe · **Status:** Plan validated (iMean-iZac ✅, 2026-12-21); editor steps P1 to P5 on iMean-iZac's side · **Branch:** `claude/pak-own-weapon`, from `develop` · **Depends on:** [2.1.9a Own weapon config](2.1.9a-own-weapon-config-probe.md) (merged; route A questions A1 and A2 answered) · **Build tag:** `1.0.0+stage-pak-1.r1`
 
 ## Goal
 
@@ -16,6 +16,8 @@ Make the prologue item's ***own weapon config as a real asset in a .pak***, inst
 - ***The game is never saved*** in the round, and no weapon is given or touched.
 
 ## Steps
+
+The click-by-click guide for P1 to P5: [pak-1 editor steps](pak-1-editor-steps.md).
 
 ```mermaid
 flowchart LR
@@ -44,7 +46,7 @@ flowchart LR
 | :--- | :--- | :--- | :--- |
 | P1 Editor | Unreal Engine ***5.7*** from the Epic Games Launcher (it installs the latest 5.7 hotfix). Default modules; other platforms (Android, iOS, Linux) not needed. | Check the exact version in Help → About Unreal Editor and send it. | iMean-iZac |
 | P2 Class dump | The game's own classes as headers, so our project knows `/Script/ProjectPBZ`. | UE4SS: enable the GUI console, Dumpers tab → ***Generate UHT compatible headers*** (and ***Dump CXX headers*** for reading). Send the file list (names only). | iMean-iZac, I read the dump |
-| P3 Project | A blank ***C++*** project named exactly ***ProjectPBZ***, so its `/Game` folder maps to the game's `ProjectPBZ/Content`. | New Project → Games → Blank, C++, name `ProjectPBZ`. No game classes yet (P4 needs none). | iMean-iZac, my step guide |
+| P3 Project | A blank ***Blueprint*** project named exactly ***ProjectPBZ***, so its `/Game` folder maps to the game's `ProjectPBZ/Content`. Blueprint needs no Visual Studio; code comes in pak-2. | New Project → Games → Blank, Blueprint, name `ProjectPBZ`. No game classes yet (P4 needs none). | iMean-iZac, my step guide |
 | P4 Test asset | One tiny asset of a ***plain engine class*** at `/Game/Mods/MoYuanSanguine/MYS_PakTest`. | Content Browser → Miscellaneous → ***Curve*** → CurveFloat, one key (an engine class, so no game class is needed). | iMean-iZac, my step guide |
 | P5 Cook | The asset alone in its own chunk, cooked as IoStore: `.pak` + `.ucas` + `.utoc`. | Project Settings → Packaging: Use Io Store ✔, Use Pak File ✔, Generate Chunks ✔; a Primary Asset Label gives the folder chunk 1; Package for Windows; rename `pakchunk1-Windows.*` to `MoYuanSanguine_P.*`; copy the 3 files to `<PBZ>\ProjectPBZ\Content\Paks\~mods`. | iMean-iZac, my step guide |
 | P6 Lookup | Test build only: Probe key+F7 also logs the test asset. | `StaticFindObject`, then `LoadAsset` on `/Game/Mods/MoYuanSanguine/MYS_PakTest.MYS_PakTest`; logs `pak test asset found · CurveFloat` or `not found`. | me |
