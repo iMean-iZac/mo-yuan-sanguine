@@ -1,4 +1,6 @@
--- MoYuanSanguine: 2.1.7b Feature: Give and remove actions (2.1.7 Untempered weapon creation, test build).
+-- MoYuanSanguine 1.0.0. 2.1.8: BUILD_TAG is empty in the repo (the release build); scripts/package.sh dev <tag>
+-- sets it for a test build. Test builds only: probe reads at each load, Probe key+F7 to F10, debug log lines.
+-- 2.1.7b Feature: Give and remove actions (2.1.7 Untempered weapon creation).
 -- Mods Menu rows GiveItem and RemoveItem (actions with ack) give and remove the game's item HeiMoShangPrologue;
 -- a row shows Done only when it worked. The FindSteamSave toggle lets game/steamid.lua find the save for the
 -- backup when "SaveFile" is not set. 2.1.7a: a 1 s game-thread loop reads ONLY the Mods Menu events file.
@@ -14,12 +16,12 @@
 -- 2.1.7a brings back a 1 s loop that reads the events file only. The probe key modifier is still read once at start.
 
 local VERSION = "1.0.0"
-local BUILD_TAG = "stage-2.1.7b.r1" -- empty in releases
-local GIVE_KEYS = true -- 2.1.7b: F9/F10 bound again in test builds
+local BUILD_TAG = "" -- empty in releases; set by scripts/package.sh dev <tag>
+local TEST = BUILD_TAG ~= ""
 
 local log = require("log")
 local loadLog, probeLog, saveLog = log.tagged("load"), log.tagged("probe"), log.tagged("save")
-log.level = "debug" -- test build
+log.level = TEST and "debug" or "info"
 
 local probe = require("game.probe")
 local damage = require("game.damage")
@@ -42,14 +44,16 @@ loadLog.info("start " .. VERSION .. (BUILD_TAG ~= "" and ("+" .. BUILD_TAG) or "
     .. " · " .. _VERSION .. " · state " .. STATE_ID)
 
 probe.paths()
-keys.refresh(true)
+if TEST then keys.refresh(true) end
 
 --- Runs the save-load reads on the game thread, a few seconds after the load so the save is in place.
 local function probeSoon()
     ExecuteWithDelay(3000, function()
         ExecuteInGameThread(function()
-            probe.onSaveLoaded(STATE_ID)
-            damage.onSaveLoaded()
+            if TEST then
+                probe.onSaveLoaded(STATE_ID)
+                damage.onSaveLoaded()
+            end
             give.backpackLine("backpack")
             steamid.check("load")
         end)
@@ -64,19 +68,19 @@ local okHook, hookErr = pcall(RegisterHook, "/Script/Engine.PlayerController:Cli
 end)
 loadLog.info("hook ClientRestart " .. (okHook and "registered" or ("failed: " .. tostring(hookErr))))
 
--- Probe keys (modifier chosen in Mods Menu, Ctrl by default).
--- F7: every save-load read again, the backpack line, the check functions' parameters and G12 Save path.
-keys.bind("F7", function()
-    probeLog.info("probe now · state " .. STATE_ID)
-    probe.onSaveLoaded(STATE_ID)
-    damage.onSaveLoaded()
-    give.status()
-    steamid.check("F7")
-end)
--- F8: Q1 to Q4 in full, with the multiplier map entries and the player's stats.
-keys.bind("F8", damage.deep)
--- F9 give and F10 remove the prologue item: test builds only (BUILD_TAG not empty).
-if BUILD_TAG ~= "" and GIVE_KEYS then
+-- Test builds only: Probe keys (modifier chosen in Mods Menu, Ctrl by default).
+if TEST then
+    -- F7: every save-load read again, the backpack line, the check functions' parameters and G12 Save path.
+    keys.bind("F7", function()
+        probeLog.info("probe now · state " .. STATE_ID)
+        probe.onSaveLoaded(STATE_ID)
+        damage.onSaveLoaded()
+        give.status()
+        steamid.check("F7")
+    end)
+    -- F8: Q1 to Q4 in full, with the multiplier map entries and the player's stats.
+    keys.bind("F8", damage.deep)
+    -- F9 give and F10 remove the prologue item (the same code as the rows).
     keys.bind("F9", give.giveKey)
     keys.bind("F10", give.removeKey)
     loadLog.info("test keys F9 give, F10 remove " .. give.ITEM .. " (test build)")
@@ -86,7 +90,7 @@ end
 events.on("GiveItem", give.giveAction)
 events.on("RemoveItem", give.removeAction)
 events.onChanged(function()
-    probe.events(true)
+    if TEST then probe.events(true) end
     steamid.check("change")
 end)
 events.start()
