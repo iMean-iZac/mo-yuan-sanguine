@@ -22,6 +22,18 @@ function M.pending(text, done)
     return list, tonumber(("\n" .. text):match("\nChanged=(%d+)") or "")
 end
 
+--- 2.1.7b: the new done mark after a batch of actions: the highest number whose action worked, never lower
+--- than the old mark. A refused action keeps its row at Sent (the menu shows Done only at or above the mark).
+---@param done integer the old mark
+---@param results table list of { n = integer, ok = boolean }
+---@return integer
+function M.nextMark(done, results)
+    for _, r in ipairs(results) do
+        if r.ok and r.n > done then done = r.n end
+    end
+    return done
+end
+
 --- The mark in the done file, 0 when it holds none.
 ---@param text string|nil
 ---@return integer

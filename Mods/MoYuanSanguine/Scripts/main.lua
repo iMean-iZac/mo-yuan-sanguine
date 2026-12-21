@@ -1,7 +1,8 @@
--- MoYuanSanguine: 2.1.7a Probe: Events loop and save folder (2.1.7 Untempered weapon creation, test build).
--- 2.1.7a: a 1 s game-thread loop reads ONLY the Mods Menu events file (game/events.lua); the test action row
--- ProbeAction only writes a log line and the done mark; the FindSteamSave toggle lets game/steamid.lua read
--- Steam's loginusers.vdf (read-only). F9 give and F10 remove are NOT bound: nothing is given or removed.
+-- MoYuanSanguine: 2.1.7b Feature: Give and remove actions (2.1.7 Untempered weapon creation, test build).
+-- Mods Menu rows GiveItem and RemoveItem (actions with ack) give and remove the game's item HeiMoShangPrologue;
+-- a row shows Done only when it worked. The FindSteamSave toggle lets game/steamid.lua find the save for the
+-- backup when "SaveFile" is not set. 2.1.7a: a 1 s game-thread loop reads ONLY the Mods Menu events file.
+-- Test builds also keep Probe key+F9 (double press) and F10, which call the same code as the rows.
 -- Before 2.1.7a: 2.1.6a Give, look and remove (2.1.6 Give and remove the prologue item, test builds only).
 -- Test keys: Probe key+F9 gives the game's own item HeiMoShangPrologue (after a two-press confirmation and a
 -- backup of the save file), Probe key+F10 removes it (never the weapon in hand). Everything else only reads.
@@ -13,8 +14,8 @@
 -- 2.1.7a brings back a 1 s loop that reads the events file only. The probe key modifier is still read once at start.
 
 local VERSION = "1.0.0"
-local BUILD_TAG = "stage-2.1.7a.r1" -- empty in releases
-local GIVE_KEYS = false -- 2.1.7a is read-only for the game: F9/F10 stay unbound
+local BUILD_TAG = "stage-2.1.7b.r1" -- empty in releases
+local GIVE_KEYS = true -- 2.1.7b: F9/F10 bound again in test builds
 
 local log = require("log")
 local loadLog, probeLog, saveLog = log.tagged("load"), log.tagged("probe"), log.tagged("save")
@@ -81,8 +82,9 @@ if BUILD_TAG ~= "" and GIVE_KEYS then
     loadLog.info("test keys F9 give, F10 remove " .. give.ITEM .. " (test build)")
 end
 
--- 2.1.7a P2: the test action row only logs and marks itself done. P3: a change re-checks the Steam consent.
-events.on("ProbeAction", function() return true end)
+-- 2.1.7b: the player rows. A change re-checks the Steam consent (2.1.7a P3).
+events.on("GiveItem", give.giveAction)
+events.on("RemoveItem", give.removeAction)
 events.onChanged(function()
     probe.events(true)
     steamid.check("change")

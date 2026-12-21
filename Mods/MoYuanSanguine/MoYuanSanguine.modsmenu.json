@@ -1,21 +1,28 @@
 {
   "title": "Mo Yuan Sanguine",
-  "description": "Test build 1.0.0+stage-2.1.7a.r1. Reads the game and the Mods Menu events file. Gives and removes nothing.",
+  "description": "Test build 1.0.0+stage-2.1.7b.r1. Gives and removes the prologue Sanguine on request (rows below). Everything else only reads.",
   "version": "1.0.0",
   "settings": [
+    {
+      "key": "GiveItem",
+      "type": "action",
+      "label": "Give the prologue Sanguine",
+      "ack": true,
+      "help": "Gives the prologue Sanguine, a normal game item, if you don't own it. First the mod backs your save up into Mods\\MoYuanSanguine\\backups (path in UE4SS.log): no backup, no give. Needs SaveFile in the mod's config or Find my Steam save folder on. Once saved, by you or an autosave, the item stays in your save, also with the mod off. Done = given. Still Sent = nothing given; UE4SS.log says why."
+    },
+    {
+      "key": "RemoveItem",
+      "type": "action",
+      "label": "Remove the prologue Sanguine",
+      "ack": true,
+      "help": "Removes the prologue Sanguine from your save (the mod must be on). Unequip it first: the row refuses while it is in slot 1 or 2. Save afterwards to keep it removed. Done = removed. Still Sent = nothing removed (not owned, or in a slot); UE4SS.log says why."
+    },
     {
       "key": "FindSteamSave",
       "type": "toggle",
       "label": "Find my Steam save folder",
       "default": false,
-      "help": "Off by default. On: the mod reads Steam's config\\loginusers.vdf on this PC, only to find your most recent Steam account's save folder. It writes nothing there, sends nothing anywhere and keeps no copy; the ID shows only in UE4SS.log, inside the save path. Off: that file is never opened. Other platforms: set SaveFile in MoYuanSanguine.config.json."
-    },
-    {
-      "key": "ProbeAction",
-      "type": "action",
-      "label": "Probe action",
-      "ack": true,
-      "help": "Test row: a press only writes a line in UE4SS.log and marks the row Done. It changes nothing in the game or the save. Test builds only."
+      "help": "Off by default. On: the mod reads Steam's config\\loginusers.vdf on this PC, only to find your most recent Steam account's save folder. It writes nothing there, sends nothing and keeps nothing; the ID shows only in UE4SS.log, inside the save path. Off: that file is never opened. Turned on by mistake? Turn it off: nothing was stored. Other platforms: set SaveFile in MoYuanSanguine.config.json."
     },
     {
       "key": "ProbePing",
@@ -30,11 +37,20 @@
       "label": "Probe keys",
       "default": "Ctrl",
       "options": [
-        { "value": "Ctrl", "label": "Ctrl" },
-        { "value": "Alt", "label": "Alt" },
-        { "value": "AltGr", "label": "AltGr" }
+        {
+          "value": "Ctrl",
+          "label": "Ctrl"
+        },
+        {
+          "value": "Alt",
+          "label": "Alt"
+        },
+        {
+          "value": "AltGr",
+          "label": "AltGr"
+        }
       ],
-      "help": "Test row: the modifier held with F7 (status) and F8 (damage read). Read once when the game starts. Test builds only."
+      "help": "Test row: the modifier held with F7 (status), F8 (damage read), F9 (give, press twice) and F10 (remove). Read once when the game starts. Test builds only."
     }
   ]
 }
