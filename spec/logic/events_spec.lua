@@ -1,0 +1,41 @@
+-- busted tests for logic/events.lua (2.1.7a P2 Action seen).
+package.path = "Mods/MoYuanSanguine/Scripts/?.lua;" .. package.path
+local events = require("logic.events")
+
+local FILE = "; Mods Menu events\nChanged=100\nAction=101 ProbeAction\nAction=102 ProbeAction\nEnd=1\n"
+
+describe("logic.events.pending", function()
+    it("returns every action above the mark, oldest first, and the change number", function()
+        local list, changed = events.pending(FILE, 0)
+        assert.are.same({ { n = 101, key = "ProbeAction" }, { n = 102, key = "ProbeAction" } }, list)
+        assert.are.equal(100, changed)
+    end)
+    it("skips actions at or below the mark", function()
+        assert.are.same({ { n = 102, key = "ProbeAction" } }, (events.pending(FILE, 101)))
+        assert.are.same({}, (events.pending(FILE, 102)))
+    end)
+    it("returns nil while End=1 is missing", function()
+        assert.is_nil(events.pending("Changed=1\nAction=2 ProbeAction\n", 0))
+        assert.is_nil(events.pending(nil, 0))
+    end)
+    it("reads an action on the first line", function()
+        assert.are.same({ { n = 5, key = "X" } }, (events.pending("Action=5 X\nEnd=1\n", 0)))
+    end)
+end)
+
+describe("logic.events.mark", function()
+    it("reads the done mark under its comment", function()
+        assert.are.equal(102, events.mark("; done\nAction=102\n"))
+    end)
+    it("is 0 without a mark", function()
+        assert.are.equal(0, events.mark(nil))
+        assert.are.equal(0, events.mark("; nothing\n"))
+    end)
+end)
+
+describe("logic.events.pending, change line", function()
+    it("reads Changed on the first line", function()
+        local _, changed = events.pending("Changed=15\nEnd=1\n", 0)
+        assert.are.equal(15, changed)
+    end)
+end)
