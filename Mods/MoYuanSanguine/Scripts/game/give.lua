@@ -1,7 +1,7 @@
 -- game/give.lua: 2.1.6 Give and remove the prologue item (test builds only).
 -- Probe key+F9 gives the game's own item HeiMoShangPrologue with PBZBackPackSubsystem:AddWeaponItem,
 -- after a two-press confirmation and a backup of the save file (game/backup.lua).
--- Probe key+F10 tries the remove calls of run 6 in order (r5), unless the item is in a weapon slot.
+-- Probe key+F10 removes it with DisposeWeapon(id, true) (proven in 2.1.6a run 6), unless it is in a weapon slot.
 -- 2.1.6a run 2: MainWeapons holds the two weapon SLOTS, not the owned weapons; the owned weapons are
 -- the keys of MainWeaponInfos. CurrentMainWeaponID is only logged (it showed a weapon in no slot).
 -- The decisions come from logic/give.lua. Every other read here is read-only (status, G12 save path).
@@ -25,10 +25,8 @@ local armedAt = nil
 local SAVE_WORDS = { "save", "slot", "user", "steam", "path" }
 --- Backpack functions whose parameters 2.1.5 did not log (A11: the slot 2 check).
 local CHECK_FUNCTIONS = { "HasWeapon", "IsEquipWeaponsByID", "GetEquipmentNormalWeapons", "GetAllNormalWeapons" }
---- 2.1.6a r4 (read-only): words of backpack functions that might take an item away, listed with their
---- parameters on F7 (run 4: RemoveWeaponByID does nothing for HeiMoShangPrologue). Nothing is called.
-local REMOVE_WORDS = { "remove", "dispose", "clear", "delete", "discard", "drop", "sell", "lose", "forced",
-    "loadout", "replace", "consume", "reduce" }
+--- 2.1.6b G13 Side effects (read-only): words of number properties that might hold the money (Dust).
+local WALLET_WORDS = { "dust", "money", "coin", "currency", "wealth" }
 
 local function backpack()
     local bp = FindFirstOf("PBZBackPackSubsystem")
@@ -165,21 +163,6 @@ function M.giveKey()
     end, "items")
 end
 
---- 2.1.6a r5 (run 6 try, validated by iMean-iZac 2026-12-21): RemoveWeaponByID does nothing for this
---- item (runs 3 and 4), so each press of the remove key tries the next call below, in order. The key
---- stops trying once a call has removed the item (checked 5 s later). ClearWeapon, ReplaceWeapon,
---- ReplaceWeaponByIndex and the forced loadout functions are never called.
-local TRIES = {
-    { label = "DisposeWeapon(" .. M.ITEM .. ", true)",
-        call = function(bp) return bp:DisposeWeapon(FName(M.ITEM), true) end },
-    { label = "DisposeWeapon(" .. M.ITEM .. ", false)",
-        call = function(bp) return bp:DisposeWeapon(FName(M.ITEM), false) end },
-    { label = "RemovePropsFromBackPack(1, " .. M.ITEM .. ", true)",
-        call = function(bp) return bp:RemovePropsFromBackPack(1, FName(M.ITEM), true) end },
-}
-local tryIndex = 1
-local worked = nil
-
 --- "HasWeapon(true)=<b>, HasWeapon(false)=<b>" (read-only game calls; "?" when a call fails).
 local function hasWeapon(bp)
     local parts = {}
@@ -190,48 +173,36 @@ local function hasWeapon(bp)
     return table.concat(parts, ", ")
 end
 
---- The backpack line plus HasWeapon, now and again 1 s and 5 s later; the 5 s check gives the verdict.
-local function checkAfterRemove(index)
-    local label = TRIES[index].label
-    local function check(what)
-        M.backpackLine(what)
-        try(what .. " has", function()
-            local bp = backpack()
-            if bp then itemsLog.info(what .. " · " .. hasWeapon(bp)) end
-        end, "items")
-    end
-    check("backpack after")
-    for _, ms in ipairs({ 1000, 5000 }) do
-        ExecuteWithDelay(ms, function()
-            ExecuteInGameThread(function()
-                check("backpack after " .. (ms // 1000) .. " s")
-                if ms ~= 5000 then return end
-                try("remove verdict", function()
-                    local bp = backpack()
-                    local list = bp and owned(bp)
-                    if not list then
-                        itemsLog.warn("remove " .. M.ITEM .. " · owned list unreadable 5 s after " .. label)
-                        return
-                    end
-                    if decide.decide(list, M.ITEM) ~= "skip" then
-                        worked = label
-                        itemsLog.info("remove " .. M.ITEM .. " · gone 5 s after " .. label .. " · this call works")
-                    elseif index < #TRIES then
-                        tryIndex = index + 1
-                        itemsLog.warn("remove " .. M.ITEM .. " · still owned 5 s after " .. label
-                            .. " · press the remove key again to try " .. TRIES[tryIndex].label)
-                    else
-                        tryIndex = #TRIES + 1
-                        itemsLog.warn("remove " .. M.ITEM .. " · still owned 5 s after " .. label
-                            .. " · no call removed the item: stop rule, Reload without saving")
-                    end
-                end, "items")
-            end)
-        end)
-    end
+--- G13 (read-only): "<Class>.<Property>=<number>" for each number property of the backpack and the
+--- player state whose name holds a WALLET_WORDS word, or "none found".
+local function walletLine(label)
+    try("wallet", function()
+        local parts = {}
+        local objects = { backpack() }
+        local okP, ps = pcall(FindFirstOf, "PlayerState")
+        if okP and valid(ps) then objects[#objects + 1] = ps end
+        for _, obj in ipairs(objects) do
+            local c = obj:GetClass()
+            while valid(c) do
+                local owner = str(c:GetFName())
+                pcall(function()
+                    c:ForEachProperty(function(p)
+                        local name = str(p:GetFName())
+                        if not hasWord(name, WALLET_WORDS) then return end
+                        local okV, v = pcall(function() return obj[name] end)
+                        if okV and type(v) == "number" then parts[#parts + 1] = owner .. "." .. name .. "=" .. v end
+                    end)
+                end)
+                local okS, super = pcall(function() return c:GetSuperStruct() end)
+                c = okS and super or nil
+            end
+        end
+        itemsLog.info("wallet " .. label .. " · " .. (#parts > 0 and table.concat(parts, ", ") or "none found"))
+    end, "items")
 end
 
---- Probe key+F10: tries the next remove call, unless the item is not owned or is in a weapon slot.
+--- Probe key+F10: DisposeWeapon(id, true), unless the item is not owned or is in a weapon slot.
+--- Logs the backpack at once, then the wallet and the verdict 5 s later.
 function M.removeKey()
     try("remove", function()
         local bp = backpack()
@@ -246,23 +217,35 @@ function M.removeKey()
             return
         end
         if answer ~= "remove" then
-            itemsLog.info("remove " .. M.ITEM .. " · refused, " .. answer
-                .. (worked and (" · the call that worked: " .. worked) or ""))
+            itemsLog.info("remove " .. M.ITEM .. " · refused, " .. answer)
             return
         end
-        if tryIndex > #TRIES then
-            itemsLog.warn("remove " .. M.ITEM .. " · all " .. #TRIES .. " calls tried, nothing called")
-            return
-        end
-        local index = tryIndex
-        itemsLog.info("remove " .. M.ITEM .. " · try " .. index .. "/" .. #TRIES .. " · before · " .. hasWeapon(bp))
-        local okC, r = pcall(TRIES[index].call, bp)
+        walletLine("before")
+        local label = "DisposeWeapon(" .. M.ITEM .. ", true)"
+        local okC, r = pcall(function() return bp:DisposeWeapon(FName(M.ITEM), true) end)
         if okC then
-            itemsLog.info("remove " .. M.ITEM .. " · " .. TRIES[index].label .. " · returned " .. str(r))
+            itemsLog.info("remove " .. M.ITEM .. " · " .. label .. " · returned " .. str(r))
         else
-            itemsLog.error("remove " .. M.ITEM .. " · " .. TRIES[index].label .. " failed: " .. tostring(r))
+            itemsLog.error("remove " .. M.ITEM .. " · " .. label .. " failed: " .. tostring(r))
         end
-        checkAfterRemove(index)
+        M.backpackLine("backpack after")
+        ExecuteWithDelay(5000, function()
+            ExecuteInGameThread(function()
+                walletLine("after")
+                try("remove verdict", function()
+                    local bp2 = backpack()
+                    local list2 = bp2 and owned(bp2)
+                    if not list2 then
+                        itemsLog.warn("remove " .. M.ITEM .. " · owned list unreadable 5 s after")
+                    elseif decide.decide(list2, M.ITEM) == "skip" then
+                        itemsLog.warn("remove " .. M.ITEM .. " · still owned 5 s after · " .. hasWeapon(bp2)
+                            .. " · stop rule, Reload without saving")
+                    else
+                        itemsLog.info("remove " .. M.ITEM .. " · gone 5 s after · " .. hasWeapon(bp2))
+                    end
+                end, "items")
+            end)
+        end)
     end, "items")
 end
 
@@ -276,9 +259,6 @@ function M.status()
         for _, n in ipairs(CHECK_FUNCTIONS) do want[n] = true end
         eachFunction(bp:GetClass(), function(owner, name, f)
             if want[name] then itemsLog.info("check function " .. owner .. ":" .. name .. " · params " .. params(f)) end
-            if owner == "PBZBackPackSubsystem" and hasWord(name, REMOVE_WORDS) then
-                itemsLog.info("remove candidate " .. owner .. ":" .. name .. " · params " .. params(f))
-            end
         end)
         local okF, r = pcall(function() return bp:HasForcedWeaponLoadout() end)
         itemsLog.info("forced loadout · HasForcedWeaponLoadout()=" .. (okF and str(r) or "?"))
