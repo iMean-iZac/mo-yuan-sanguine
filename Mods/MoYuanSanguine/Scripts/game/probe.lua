@@ -23,7 +23,7 @@ local MOD_FOLDERS = {
     "../../../platform/steam/ue4ss/Mods/",
     "Mods/",
 }
-local CONFIG_DEFAULTS = '{ "ProbePing": false, "ProbeKeys": "Ctrl" }\n'
+local CONFIG_DEFAULTS = '{ "ProbePing": false, "ProbeKeys": "Ctrl", "FindSteamSave": false }\n'
 
 -- Run 1 found the Wooden config at this path. The PrlgS paths are guesses: the first one that
 -- exists is the answer. A config not in memory is loaded from its path (LoadAsset), which reads
@@ -209,6 +209,9 @@ function M.weapon(label)
     end
     return nil
 end
+
+--- The mods folder that worked (ends with "/"), or nil while it isn't known.
+function M.modsFolder() return modsFolder end
 
 --- Path of the mod's config.json, or nil while the mods folder isn't known.
 ---@return string|nil
