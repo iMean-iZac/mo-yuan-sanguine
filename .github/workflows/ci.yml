@@ -21,8 +21,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Install luacheck
-        run: sudo apt-get update -q && sudo apt-get install -y -q lua-check
+      - name: Install luacheck and busted
+        run: sudo apt-get update -q && sudo apt-get install -y -q lua-check lua-busted
 
       - name: Lint the Lua code
         run: |
@@ -30,4 +30,12 @@ jobs:
             luacheck --no-color .
           else
             echo "No Lua files yet: nothing to lint."
+          fi
+
+      - name: Unit tests (busted)
+        run: |
+          if [ -d spec ]; then
+            busted --output=TAP spec
+          else
+            echo "No spec folder yet: no unit tests."
           fi

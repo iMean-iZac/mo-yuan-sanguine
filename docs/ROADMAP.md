@@ -61,7 +61,7 @@ and a prologue item the player asked for stays in the inventory as a normal game
 | <a id="s2-1-3"></a>2.1.3 | Probe | Damage rules | Find how the game computes damage and what a weapon upgrade changes (base attack, multipliers or weapon power), on the default Sanguine and the Wooden, at two upgrade levels, on the dummy. | Every question is answered with a log line or a dummy measurement, and the game behaves exactly as without the mod. | [2.1.1 Probe: UE4SS in this game](#s2-1-1) |
 | <a id="s2-1-4"></a>2.1.4 | Probe | New weapon item | Find the weapon table, whether a row already carries the PrlgS config, how a tempered weapon links to its tempered config, which functions add a weapon, and what the save keeps per weapon. Done: [findings](findings/2.1.4-new-weapon-item.md). | Every question is answered with a log line, and the game behaves exactly as without the mod. | [2.1.1 Probe: UE4SS in this game](#s2-1-1) |
 | <a id="s2-1-5"></a>2.1.5 | Probe | Rescue and save folder | Read only, before anything that can't be undone (iMean-iZac, 2026-12-20): does the game have a function that removes or deletes a weapon (name and parameters, never called), where are the saves, and can Lua open a save file read-only (for a backup made by the mod before the give)? If no remove function exists, the stage stops and the carrier choice goes back to iMean-iZac (option B, the Wooden, leaves nothing in a save). Done: [findings](findings/2.1.5-rescue.md) (remove function `RemoveWeaponByID` found; one save file; Lua reads it; Damage Lab dropped from test rounds after the load crash isolation). | Every question is answered with a log line, and the game behaves exactly as without the mod. | [2.1.4 Probe: New weapon item](#s2-1-4) |
-| <a id="s2-1-6"></a>2.1.6 | Feature | Give and remove the prologue item | Test builds only: a key gives the player `HeiMoShangPrologue` with `AddWeaponItem`, another key removes it with the function found in 2.1.5, and the give first backs up the save (by the mod if Lua can, else by hand) after a confirmation. Give, check and remove first ***without saving*** (a Reload undoes all); the one save comes only once the remove works. Learn whether it shows in the inventory, can be equipped, plays the PrlgS moves, its name, icon, level and power, its `MainWeaponInfos` entry, what tempering the default Sanguine does to it, whether it survives a save and a Reload, whether the remove works before and after a save, and what the save shows once the mod is removed. Exception to "Never save the game" for this stage only (iMean-iZac, 2026-12-20): one in-game save, on a throwaway copy of a backed-up save. | Every question is answered with a log line or an in-game check; release builds don't carry the keys. | [2.1.5 Probe: Rescue and save folder](#s2-1-5)<br>[2.2.1 Tooling: test tools](#s2-2-1) |
+| <a id="s2-1-6"></a>2.1.6 | Feature | Give and remove the prologue item | Test builds only: a key gives the player `HeiMoShangPrologue` with `AddWeaponItem`, another key removes it with the function found in 2.1.5, and the give first backs up the save (by the mod if Lua can, else by hand) after a confirmation. Give, check and remove first ***without saving*** (a Reload undoes all); the one save comes only once the remove works. Learn whether it shows in the inventory, can be equipped, plays the PrlgS moves, its name, icon, level and power, its `MainWeaponInfos` entry, what tempering the default Sanguine does to it, whether it survives a save and a Reload, whether the remove works before and after a save, and what the save shows once the mod is removed. Exception to "Never save the game" for this stage only (iMean-iZac, 2026-12-20): saves only in 2.1.6c, after a by-hand safety copy of the whole save folder (the game keeps one save file). Split in four sub-stages, each with its own round and PR (iMean-iZac, 2026-12-20): ***2.1.6a*** Give, look and remove (no save), ***2.1.6b*** Owned, not equipped (no save), ***2.1.6c*** The saves, ***2.1.6d*** Tempered save and slot 2 (no save). | Every question is answered with a log line or an in-game check; release builds don't carry the keys. | [2.1.5 Probe: Rescue and save folder](#s2-1-5)<br>[2.2.1 Tooling: test tools](#s2-2-1) |
 | <a id="s2-1-7"></a>2.1.7 | Feature | Untempered weapon creation | F1 Prologue moves: the player asks for the prologue item with an ***opt-in Mods Menu action*** that shows a warning (the item can't be removed once saved); the mod gives it only if the player doesn't own it yet (iMean-iZac, 2026-12-20). Before the give, the action shows a confirmation message with the ***save folder path*** (also in the log), then ***backs the save up itself*** if [2.1.5](#s2-1-5) and [2.1.6](#s2-1-6) show Lua can copy it, and logs the backup's path; otherwise it asks the player for a ***manual backup***, for example with ***UEMM's save backup*** (iMean-iZac, 2026-12-20). A second action, ***Remove the prologue item***, is the rescue proven in 2.1.6. These actions are the mod's first Mods Menu rows, so 2.1.6 also brings the Mods Menu descriptor and the events-file reading; the other rows stay in 2.1.8. F7 Start-up line | Unit tests pass and every in-game case passes on an untempered save. | [2.1.6 Feature: Give and remove the prologue item](#s2-1-6) |
 | <a id="s2-1-8"></a>2.1.8 | Feature | Mods Menu settings (untempered) | F5 Mods Menu settings (rows rethought for the prologue item) | Unit tests pass, every row shows, is saved and takes effect in game. | [2.1.7 Feature: Untempered weapon creation](#s2-1-7) |
 | <a id="s2-1-9"></a>2.1.9 | Feature | Untempered damage | F4 Damage, for the prologue item. The hit log is reworked first (it stays off until then, see the [2.1.4 findings](findings/2.1.4-new-weapon-item.md)). | Unit tests pass and the dummy damage over time matches the reference weapon in the same round. | [2.1.3 Probe: Damage rules](#s2-1-3)<br>[2.1.8 Feature: Mods Menu settings (untempered)](#s2-1-8) |
@@ -104,51 +104,55 @@ Not numbered yet: this becomes Theme 3 once v2.0.0 is out.
 
 ## Dependency graph
 
-Solid arrows are hard dependencies, dotted ones are soft. Colours give the stage type: blue
-probe, purple tooling, grey design, green feature, amber release. See
-[the workflow](WORKFLOW.md#dependencies) for what they mean.
+Solid arrows are hard dependencies, dotted ones are soft. The graph is split in two charts, one per release. Each box is a stage; its border colour gives the stage type, as each caption says: purple-grey = probe, gold = tooling, dark wine = design, copper = feature, green = release. The type is also in the stage name or in the tables above, so the chart reads without colour. The second chart starts with the stages of the first chart that it depends on. See
+[the workflow](WORKFLOW.md#dependencies) for what the arrows mean.
 
 ```mermaid
 flowchart LR
-  P1[2.1.1 Probe: UE4SS] --> P2[2.1.2 Probe: Mo Yuan]
-  P1 --> P3[2.1.3 Probe: Damage rules]
-  P1 --> T1[2.2.1 Test tools]
-  P1 --> P6[2.1.4 Probe: New weapon item]
+  %% caption: v1.0.0 stages. Border colours: probe purple-grey, tooling gold, feature copper, release green.
+  P1("2.1.1 Probe: UE4SS") --> P2("2.1.2 Probe: Mo Yuan")
+  P1 --> P3("2.1.3 Probe: Damage rules")
+  P1 --> T1("2.2.1 Test tools")
+  P1 --> P6("2.1.4 Probe: New weapon item")
   T1 --> P6
-  P6 --> P7[2.1.5 Probe: Rescue and save folder]
-  P7 --> F0[2.1.6 Give and remove the prologue item]
+  P6 --> P7("2.1.5 Probe: Rescue and save folder")
+  P7 --> F0("2.1.6 Give and remove the prologue item")
   T1 --> F0
-  F0 --> F1[2.1.7 Untempered weapon creation]
-  F1 --> F2[2.1.8 Mods Menu settings]
-  F2 --> F3[2.1.9 Untempered damage]
+  F0 --> F1("2.1.7 Untempered weapon creation")
+  F1 --> F2("2.1.8 Mods Menu settings")
+  F2 --> F3("2.1.9 Untempered damage")
   P3 --> F3
-  F1 --> R1[2.1.10 Release v1.0.0]
+  F1 --> R1("2.1.10 Release v1.0.0")
   F2 --> R1
   F3 --> R1
-  P2 --> P4[2.3.1 Probe: Move catalog]
-  R1 -.-> P4
-  P4 --> P5[2.3.2 Moves on player]
-  P4 --> D1[2.3.3 Design: tempered moveset]
+  class P1,P2,P3,P6,P7 probe
+  class T1 tooling
+  class F0,F1,F2,F3 feature
+  class R1 release
+```
+
+```mermaid
+flowchart LR
+  %% caption: v2.0.0 stages. The first four boxes repeat stages of the v1.0.0 chart. Border colours: probe purple-grey, tooling gold, design dark wine, feature copper, release green.
+  P2("2.1.2 Probe: Mo Yuan") --> P4("2.3.1 Probe: Move catalog")
+  R1("2.1.10 Release v1.0.0") -.-> P4
+  P4 --> P5("2.3.2 Moves on player")
+  P4 --> D1("2.3.3 Design: tempered moveset")
   P5 --> D1
-  P5 --> F4[2.3.4 Tempered weapon creation]
+  P5 --> F4("2.3.4 Tempered weapon creation")
   D1 --> F4
-  T1 --> F4
+  T1("2.2.1 Test tools") --> F4
   R1 --> F4
-  F4 --> F5[2.3.5 Mods Menu settings]
-  F5 --> F6[2.3.6 Tempered damage]
-  P3 --> F6
-  F4 --> R2[2.3.7 Release v2.0.0]
+  F4 --> F5("2.3.5 Mods Menu settings")
+  F5 --> F6("2.3.6 Tempered damage")
+  P3("2.1.3 Probe: Damage rules") --> F6
+  F4 --> R2("2.3.7 Release v2.0.0")
   F5 --> R2
   F6 --> R2
-  classDef probe fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
-  classDef tooling fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
-  classDef design fill:#eef0f3,stroke:#57606a,color:#1f2328
-  classDef feature fill:#dcfce7,stroke:#16a34a,color:#14532d
-  classDef release fill:#fef3c7,stroke:#d97706,color:#78350f
-  class P1,P2,P3,P4,P6,P7 probe
+  class P2,P3,P4 probe
   class T1 tooling
   class D1 design
-  class F0,P5,F1,F2,F3,F4,F5,F6 feature
+  class P5,F4,F5,F6 feature
   class R1,R2 release
 ```
 
