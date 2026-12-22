@@ -1,6 +1,6 @@
 # Stage pak-1: Own weapon pak (route A)
 
-**Type:** Probe · **Status:** Plan validated (iMean-iZac ✅, 2026-12-21); editor steps P1 to P5 on iMean-iZac's side · **Branch:** `claude/pak-own-weapon`, from `develop` · **Depends on:** [2.1.9a Own weapon config](2.1.9a-own-weapon-config-probe.md) (merged; route A questions A1 and A2 answered) · **Build tag:** `1.0.0+stage-pak-1.r1`
+**Type:** Probe · **Status:** Passed (run 2, 2026-12-22, [findings](../findings/pak-1-own-weapon-pak.md)); run 1 not passed (wrong lookup way) · **Branch:** `claude/pak-own-weapon`, from `develop` · **Depends on:** [2.1.9a Own weapon config](2.1.9a-own-weapon-config-probe.md) (merged; route A questions A1 and A2 answered) · **Build tag:** `1.0.0+stage-pak-1.r1`
 
 ## Goal
 
@@ -92,5 +92,5 @@ flowchart LR
 
 ## Done when
 
-- [ ] K1 to K3 each have an answer in the findings.
+- [x] K1 to K3 each have an answer in the findings.
 - [ ] The next step is chosen with iMean-iZac: pak-2 (weapon config in the pak) or stop route A.
