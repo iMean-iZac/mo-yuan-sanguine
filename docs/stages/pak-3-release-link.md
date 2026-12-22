@@ -1,6 +1,6 @@
 # Stage pak-3: Release link
 
-**Type:** Feature · **Status:** Plan validated (iMean-iZac ✅, 2026-12-22 20:41 UTC); r1 built (release-shaped zip) · **Branch:** `claude/pak-own-weapon`, from `develop` · **Depends on:** [pak-2 Weapon config in our pak](pak-2-weapon-config-pak.md) (done, merged in `develop`, PR 23) · **Build:** release-shaped zip `mo-yuan-sanguine-1.0.0-release-shaped-pak-3.r1.zip` (release build: no test rows, no Probe keys, info log)
+**Type:** Feature · **Status:** Plan validated (iMean-iZac ✅, 2026-12-22 20:41 UTC); r1 built (release-shaped zip); run 1 sent 2026-12-22 (P-00, P-2 to P-4 pass, P-1 to confirm: a save load undoes the link and the mod links again, [results](../testing/results/2026-12-22-pak-3-run1.md), [findings](../findings/pak-3-release-link.md)) · **Branch:** `claude/pak-own-weapon`, from `develop` · **Depends on:** [pak-2 Weapon config in our pak](pak-2-weapon-config-pak.md) (done, merged in `develop`, PR 23) · **Build:** release-shaped zip `mo-yuan-sanguine-1.0.0-release-shaped-pak-3.r1.zip` (release build: no test rows, no Probe keys, info log)
 
 ## Goal
 
@@ -81,8 +81,8 @@ flowchart LR
 
 ## Assumed, not checked (each is checked by the case named)
 
-- ***The weapon table is there at the main menu (P-1):*** if it is, the link is done before any save loads, so an item ***already in a slot*** when a save loads also runs on our config. If the table only appears when a save loads, the link may come ***after*** the game has built the weapon in hand; that weapon could keep PrlgS until it is unequipped and equipped again. Today both configs are the same, so nothing would look different; it starts to matter once our config changes. That case is written as a finding, and the fix gets its own plan before our config changes.
-- ***The row change lasts while the game runs (P-1, P-2):*** 2.1.9a and pak-2c showed it lasts until a Relaunch. The save-load re-check catches a reset if one ever happens.
+- ***The weapon table is there at the main menu (P-1):*** if it is, the link is done before any save loads, so an item ***already in a slot*** when a save loads also runs on our config. If the table only appears when a save loads, the link may come ***after*** the game has built the weapon in hand; that weapon could keep PrlgS until it is unequipped and equipped again. Today both configs are the same, so nothing would look different; it starts to matter once our config changes. That case is written as a finding, and the fix gets its own plan before our config changes. ***Result (run 1):*** the table is there at the main menu (F1), but a save load undoes the link (F2), so the slotted-item case stays open for the same reason.
+- ***The row change lasts while the game runs (P-1, P-2):*** 2.1.9a and pak-2c showed it lasts until a Relaunch. The save-load re-check catches a reset if one ever happens. ***Result (run 1): wrong.*** A save load undoes the link; the re-check linked again about 3 s after the load (findings F2).
 - ***A missing pak is harmless (P-3):*** the mod never writes our path into the row unless our config loaded, so the game never looks for a file that is not there.
 - ***The pak alone is harmless:*** with the pak in `~mods` and the mod off, nothing points at our config; the game never loads it. Not run in the round (it adds nothing the pak-1 and pak-2 rounds did not show: our pak replaces no game file).
 
@@ -103,6 +103,6 @@ As in the [pak-2 plan](pak-2-weapon-config-pak.md) (Versions section), with no e
 ## Done when
 
 - [x] iMean-iZac validates this plan (✅, 2026-12-22 20:41 UTC).
-- [ ] The release build links the prologue item to our pak's config by itself, Infernal Rouge unchanged (P-1, P-2).
-- [ ] With the pak missing, the mod changes nothing and the item keeps the game's config (P-3).
-- [ ] Results and findings written, P-1's timing (main menu or save load) recorded.
+- [x] The release build links the prologue item to our pak's config by itself, Infernal Rouge unchanged (P-1, P-2; run 1), and again after each save load (findings F2).
+- [x] With the pak missing, the mod changes nothing and the item keeps the game's config (P-3, run 1).
+- [x] Results and findings written, P-1's timing (main menu or save load) recorded: the table is there at the main menu (findings F1).
