@@ -5,6 +5,8 @@
 -- Writes (validated exception to read-only probes, iMean-iZac 2026-12-21): ONE new object (B1) and ONE
 -- data table field (B2), in memory only. Nothing is saved by the mod; a Relaunch undoes both.
 -- The tempered config (WeaponSnapSoulData) and the HeiMoShang (Infernal Rouge) row are never written.
+-- pak-2c: the same row field can point at the config of our own pak instead (Link pak config row), also in
+-- memory only.
 
 local log = require("log")
 local weaponsLog = log.tagged("weapons")
@@ -130,16 +132,11 @@ local function rowConfig(item)
     return id .. " -> " .. (ok and softText(v) or "?")
 end
 
---- B2: points the HeiMoShangPrologue row's WeaponConfig at the copy. Tries, in order: writing the field
+--- B2: points the HeiMoShangPrologue row's WeaponConfig at target. Tries, in order: writing the field
 --- on what FindRow gave (works only if it is the table's own row), then AddRow (replaces the row).
---- Logs which way changed the table. Returns true when a fresh FindRow shows the copy.
+--- Logs which way changed the table. Returns true when a fresh FindRow shows a path holding mark.
 ---@return boolean
-function M.link()
-    if not valid(copy) then
-        weaponsLog.warn("config link · no copy " .. (copy and "(made, then gone)" or "(run Make config copy first)")
-            .. " · skipped")
-        return false
-    end
+local function linkRow(target, what, mark)
     local ok = false
     try("config link", function()
         local dt, id, row = weaponRow(ITEM)
@@ -148,11 +145,11 @@ function M.link()
             return
         end
         local lib = StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
-        local okS, soft = pcall(function() return lib:Conv_ObjectToSoftObjectReference(copy) end)
-        weaponsLog.info("config link · soft ref of the copy · "
+        local okS, soft = pcall(function() return lib:Conv_ObjectToSoftObjectReference(target) end)
+        weaponsLog.info("config link · soft ref of the " .. what .. " · "
             .. (okS and softText(soft) or ("failed: " .. tostring(soft))))
-        local value = okS and soft or copy
-        local function linked() return rowConfig(ITEM):find(COPY_NAME, 1, true) ~= nil end
+        local value = okS and soft or target
+        local function linked() return rowConfig(ITEM):find(mark, 1, true) ~= nil end
         local tries = {
             { "field on FindRow", function() row.WeaponConfig = value end },
             { "AddRow", function() row.WeaponConfig = value; dt:AddRow(id, row) end },
@@ -168,6 +165,17 @@ function M.link()
         weaponsLog.info("config link · row " .. rowConfig(SHARED) .. " (must be unchanged)")
     end, "weapons")
     return ok
+end
+
+--- B2 (2.1.9a): links the row to the runtime copy.
+---@return boolean
+function M.link()
+    if not valid(copy) then
+        weaponsLog.warn("config link · no copy " .. (copy and "(made, then gone)" or "(run Make config copy first)")
+            .. " · skipped")
+        return false
+    end
+    return linkRow(copy, "copy", COPY_NAME)
 end
 
 --- B3: configs held by the player: object properties of the pawn and of its objects one level down whose
@@ -209,7 +217,7 @@ end
 M.PAK_CONFIG = "/Game/Mods/MoYuanSanguine/Weapon_Hun_MoYuanSanguine.Weapon_Hun_MoYuanSanguine"
 local PAK_ASSETS = {
     { label = "pak test asset", path = "/Game/Mods/MoYuanSanguine/MYS_PakTest.MYS_PakTest" },
-    { label = "pak config", path = M.PAK_CONFIG },
+    { label = "pak config", path = M.PAK_CONFIG, lists = true },
 }
 
 --- Loads an asset of our pak. UE4SS's own lookups miss our pak's packages (pak-1 run 2), the engine's
@@ -235,8 +243,21 @@ function M.pakTest()
             weaponsLog.info(a.label .. " ways · " .. table.concat(ways, " · "))
             weaponsLog.info(obj and (a.label .. " found · " .. str(obj:GetClass():GetFName()) .. " · " .. how)
                 or (a.label .. " not found · " .. a.path))
+            if obj and a.lists then weaponsLog.chunks("pak config arrays", arrays(obj)) end
         end, "weapons")
     end
+end
+
+--- pak-2c: links the row to the config of our own pak. The row keeps only its path: the game loads it
+--- from the pak when the item needs it, so the mod does not keep it in memory.
+---@return boolean
+function M.linkPak()
+    local obj = M.loadPak(M.PAK_CONFIG)
+    if not obj then
+        weaponsLog.warn("config link · pak config not found (is MoYuanSanguine_P in ~mods?) · skipped")
+        return false
+    end
+    return linkRow(obj, "pak config", "/Game/Mods/MoYuanSanguine/")
 end
 
 function M.multipliers()

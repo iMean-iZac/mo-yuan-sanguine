@@ -1,6 +1,6 @@
 # Stage pak-2: Weapon config in our pak
 
-**Type:** Probe · **Status:** pak-2a done (D-1 and D-2 passed, 2026-12-22, [findings](../findings/pak-2a-weapon-config-class.md)); arrays choice A All in the pak (iMean-iZac, 2026-12-22); pak-2b plan validated (iMean-iZac ✅, 2026-12-22 14:09 UTC); pak-2b r1 built; ***pak-2b done*** (run 1 passed, 2026-12-22, [results](../testing/results/2026-12-22-pak-2b-run1.md), [findings](../findings/pak-2b-config-without-references.md), PR 22 merged); pak-2c plan written, waiting for iMean-iZac's ✅ · **Branch:** `claude/pak-own-weapon`, from `develop` · **Depends on:** [pak-1 Own weapon pak](pak-1-own-weapon-pak.md) (merged in `develop`, PR 21) · **Build tags:** `1.0.0+stage-pak-2a.r1` (pak-2a), `1.0.0+stage-pak-2b.r1` (pak-2b, first build)
+**Type:** Probe · **Status:** pak-2a done (D-1 and D-2 passed, 2026-12-22, [findings](../findings/pak-2a-weapon-config-class.md)); arrays choice A All in the pak (iMean-iZac, 2026-12-22); pak-2b plan validated (iMean-iZac ✅, 2026-12-22 14:09 UTC); pak-2b r1 built; ***pak-2b done*** (run 1 passed, 2026-12-22, [results](../testing/results/2026-12-22-pak-2b-run1.md), [findings](../findings/pak-2b-config-without-references.md), PR 22 merged); pak-2c plan validated (iMean-iZac ✅, 2026-12-22 18:59 UTC); pak-2c r1 built · **Branch:** `claude/pak-own-weapon`, from `develop` · **Depends on:** [pak-1 Own weapon pak](pak-1-own-weapon-pak.md) (merged in `develop`, PR 21) · **Build tags:** `1.0.0+stage-pak-2a.r1` (pak-2a), `1.0.0+stage-pak-2b.r1` (pak-2b, first build), `1.0.0+stage-pak-2c.r1` (pak-2c, first build)
 
 ## Goal
 
@@ -101,7 +101,7 @@ flowchart LR
 
 ### pak-2c Filled config, linked and equipped (one short read, one short round)
 
-Click-by-click guide for C0 to C3: written with the build, after this plan's ✅ (`pak-2c-editor-steps.md`).
+Click-by-click guide for C0 to C3: [pak-2c steps on your side](pak-2c-editor-steps.md) (C0 now, C1 to C3 after the C0 dump).
 
 ***What it proves:*** the prologue item runs on ***our pak's config*** with the PrlgS moves. Our config gets ***every*** PrlgS value, including the ~71 assets it points at (stored as paths). The mod points the `HeiMoShangPrologue` row at our config, then you give and equip the item. The moves in hand can only come from the row's config: pak-2b's config, with its ability lists empty, would give none.
 
@@ -204,7 +204,7 @@ Everything pak-2 is built and tested with. The editor rows are also in the [pak-
 | PBZModLoader | ***2.2.0*** | Runs Mods Menu | Last noted 2026-12-13 |
 | UEMM | ***2.6.0*** | Installs the mods | Last noted 2026-12-13 |
 | watch-log | ***0.4.0*** (mys-dev-tools v0.4.0) | Live log in rounds | 2.2.1d |
-| Mod dev build | `1.0.0+stage-pak-2b.r1`; `1.0.0+stage-pak-2c.r1` (planned) | pak-2b round; pak-2c C0 and round | This stage |
+| Mod dev build | `1.0.0+stage-pak-2b.r1`; `1.0.0+stage-pak-2c.r1` | pak-2b round; pak-2c C0 and round | This stage |
 
 The rows marked "last noted" or "last checked" were not checked again after that date. If one changed, its new version goes here before the round.
 

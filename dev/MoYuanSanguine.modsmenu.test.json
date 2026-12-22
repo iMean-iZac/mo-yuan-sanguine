@@ -89,6 +89,13 @@
       "label": "Link prologue item to copy (2.1.9a)",
       "ack": true,
       "help": "Test row: points only the prologue Sanguine's item row at the copy, in memory (B2). Infernal Rouge's row is not touched. Nothing is saved; a Relaunch undoes it. Done = linked. Still Sent = not linked; UE4SS.log says why."
+    },
+    {
+      "key": "LinkPakConfig",
+      "type": "action",
+      "label": "Link prologue item to pak config (pak-2c)",
+      "ack": true,
+      "help": "Test row: points only the prologue Sanguine's item row at the weapon config in our pak (MoYuanSanguine_P in ~mods), in memory. Infernal Rouge's row is not touched. Nothing is saved; a Relaunch undoes it. Done = linked. Still Sent = not linked; UE4SS.log says why."
     }
   ]
 }
