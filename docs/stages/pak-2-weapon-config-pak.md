@@ -1,6 +1,6 @@
 # Stage pak-2: Weapon config in our pak
 
-**Type:** Probe · **Status:** pak-2a done (D-1 and D-2 passed, 2026-12-22, [findings](../findings/pak-2a-weapon-config-class.md)); arrays choice A All in the pak (iMean-iZac, 2026-12-22); pak-2b plan validated (iMean-iZac ✅, 2026-12-22 14:09 UTC); pak-2b r1 built; ***pak-2b done*** (run 1 passed, 2026-12-22, [results](../testing/results/2026-12-22-pak-2b-run1.md), [findings](../findings/pak-2b-config-without-references.md), PR 22 merged); pak-2c plan validated (iMean-iZac ✅, 2026-12-22 18:59 UTC); pak-2c r1 built; ***C0 done*** (dump 2026-12-22 19:10 UTC); 2c-3 to 2c-5 built, waiting for C1 to C3 · **Branch:** `claude/pak-own-weapon`, from `develop` · **Depends on:** [pak-1 Own weapon pak](pak-1-own-weapon-pak.md) (merged in `develop`, PR 21) · **Build tags:** `1.0.0+stage-pak-2a.r1` (pak-2a), `1.0.0+stage-pak-2b.r1` (pak-2b, first build), `1.0.0+stage-pak-2c.r1` (pak-2c, first build)
+**Type:** Probe · **Status:** pak-2a done (D-1 and D-2 passed, 2026-12-22, [findings](../findings/pak-2a-weapon-config-class.md)); arrays choice A All in the pak (iMean-iZac, 2026-12-22); pak-2b plan validated (iMean-iZac ✅, 2026-12-22 14:09 UTC); pak-2b r1 built; ***pak-2b done*** (run 1 passed, 2026-12-22, [results](../testing/results/2026-12-22-pak-2b-run1.md), [findings](../findings/pak-2b-config-without-references.md), PR 22 merged); pak-2c plan validated (iMean-iZac ✅, 2026-12-22 18:59 UTC); pak-2c r1 built; ***C0 done*** (dump 2026-12-22 19:10 UTC); C1 to C3 done by iMean-iZac (`.utoc` check passed); ***pak-2c done*** (run 1 passed, 2026-12-22, [results](../testing/results/2026-12-22-pak-2c-run1.md), [findings](../findings/pak-2c-filled-config.md)); ***pak-2 done*** · **Branch:** `claude/pak-own-weapon`, from `develop` · **Depends on:** [pak-1 Own weapon pak](pak-1-own-weapon-pak.md) (merged in `develop`, PR 21) · **Build tags:** `1.0.0+stage-pak-2a.r1` (pak-2a), `1.0.0+stage-pak-2b.r1` (pak-2b, first build), `1.0.0+stage-pak-2c.r1` (pak-2c, first build)
 
 ## Goal
 
@@ -162,7 +162,7 @@ flowchart LR
 - The values hold ***74 addresses***: the ***71 placeholders*** the script makes (55 ability Blueprints, the weapon actor Blueprint, the soft collision config, 2 input bindings, 2 input actions, the scabbard mesh, 5 Wwise sound events, 4 Niagara trail systems), the native passive `GA_HeiMoShang_RebornPassive` (already a C++ stand-in), and two fields ***left on the class default***: `NativeClass` (Unreal sets it) and `TriggerDeviceProperty` (the class-default dump shows the game's default is PrlgS's `DP_Resistance_HasBullet_Ultimate`, so the game keeps it, pak-2b finding G3).
 - The values use ***20 gameplay tags*** (pak-2b's tags file had 6). The game spells one root two ways (`HitReact.AttackType...`, `Hitreact.Material...`); Unreal compares tag names without case.
 - `Deflect Attack Types`: the game's default is `Hitreact.AttackType.Physical.Slash.Default` ×3, PrlgS has `HitReact.AttackType.Physical.Slash.TangBlade.Player` ×3: our config sets PrlgS's (pak-2b finding G4).
-- ***Assumed, not checked:*** the editor's text form of each field is read the way the script writes it. The script's read-back (C2) checks it in the editor; the C-2 dump checks it in the game.
+- ***Assumed, not checked:*** the editor's text form of each field is read the way the script writes it. The script's read-back (C2) checks it in the editor; the C-2 dump checks it in the game. ***Result:*** the C-2 dump equals PrlgS on every field; the read-back needed two fixes for the editor's own text form (findings E3, E4).
 
 | Case | Steps | Pass |
 | :--- | :--- | :--- |
@@ -176,7 +176,7 @@ flowchart LR
 - ***Never save*** in C0 or the round. Stay away from bell points and boss fights (both autosave): the given item must never reach a save. C-5 puts the safety copy back anyway.
 - ***Damage is not checked*** in pak-2c (no training dummy in the test setup). Our config carries PrlgS's multipliers (1.62 / 0 / 1.2), checked in the dump.
 
-***Assumed, not checked (each is checked by the case named):***
+***Assumed, not checked (each is checked by the case named; all four proven in run 1, [findings](../findings/pak-2c-filled-config.md) G3 to G6):***
 
 - ***By path:*** the game finds the assets our config points at by their path, whatever class our stand-in had (an empty `GameplayAbility` Blueprint in our editor, a `LegoAbilityBlueprintGeneratedClass` in the game). C-1's list sizes and C-2's dump show the game's own classes if it holds.
 - ***Loaded again by path:*** the row stores our config's path, and the game loads our config from the pak when the item needs it. The mod does not keep our config in memory (unlike route B's copy, which needed the root set).
@@ -245,4 +245,4 @@ pak-2b's four points are answered: the game reads our fields right (pak-2b run 1
 - [x] The native parent class and the stand-in list are written (pak-2a findings and pak-2b steps above).
 - [x] iMean-iZac chooses how pak-2c fills the arrays: ***A All in the pak*** (2026-12-22).
 - [x] pak-2b: our config loads with the game's class and its dump matches PrlgS on the fields set in 2b-3 (run 1, 2026-12-22).
-- [ ] pak-2c: the prologue item runs on our pak's config with the PrlgS moves, and our config's dump matches PrlgS on every field.
+- [x] pak-2c: the prologue item runs on our pak's config with the PrlgS moves, and our config's dump matches PrlgS on every field (run 1, 2026-12-22).
