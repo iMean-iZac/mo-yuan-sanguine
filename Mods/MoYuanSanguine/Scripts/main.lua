@@ -88,7 +88,7 @@ if TEST then
     keys.bind("F8", function()
         damage.deep()
         ownconfig.multipliers()
-        configdump.run() -- pak-2a: PrlgS config values to <mod folder>/*.dump.json
+        configdump.run() -- pak-2: PrlgS config, its class defaults and our pak config to <mod folder>/*.dump.json
     end)
     -- F9 give and F10 remove the prologue item (the same code as the rows).
     keys.bind("F9", give.giveKey)
