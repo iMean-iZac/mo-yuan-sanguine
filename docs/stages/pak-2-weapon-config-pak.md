@@ -1,6 +1,6 @@
 # Stage pak-2: Weapon config in our pak
 
-**Type:** Probe · **Status:** pak-2a done (D-1 and D-2 passed, 2026-12-22, [findings](../findings/pak-2a-weapon-config-class.md)); pak-2b plan written, waiting for iMean-iZac ✅ · **Branch:** `claude/pak-own-weapon`, from `develop` · **Depends on:** [pak-1 Own weapon pak](pak-1-own-weapon-pak.md) (merged in `develop`, PR 21) · **Build tags:** `1.0.0+stage-pak-2a.r1` (pak-2a), `1.0.0+stage-pak-2b.r1` (pak-2b, first build)
+**Type:** Probe · **Status:** pak-2a done (D-1 and D-2 passed, 2026-12-22, [findings](../findings/pak-2a-weapon-config-class.md)); arrays choice A All in the pak (iMean-iZac, 2026-12-22); pak-2b plan written, waiting for iMean-iZac ✅ · **Branch:** `claude/pak-own-weapon`, from `develop` · **Depends on:** [pak-1 Own weapon pak](pak-1-own-weapon-pak.md) (merged in `develop`, PR 21) · **Build tags:** `1.0.0+stage-pak-2a.r1` (pak-2a), `1.0.0+stage-pak-2b.r1` (pak-2b, first build)
 
 ## Goal
 
@@ -109,10 +109,10 @@ pak-2a counted ***about 74 referenced assets*** (55 abilities, 9 others, up to 1
 
 | Option | What | Cost | Risk |
 | :--- | :--- | :--- | :--- |
-| ***A All in the pak*** (my pick) | pak-2c fills every field in the editor. | One more script; no extra clicks for iMean-iZac. | 74 stand-ins must sit at exact paths; the dump comparison shows any miss. |
+| ***A All in the pak*** (chosen by iMean-iZac, 2026-12-22) | pak-2c fills every field in the editor. | One more script; no extra clicks for iMean-iZac. | 74 stand-ins must sit at exact paths; the dump comparison shows any miss. |
 | B Arrays at runtime | Our pak config holds only the fields without references (as in pak-2b); the mod copies abilities, executions, combos, sounds and trails from PrlgS into it at load. | Lua code instead of a script. | Lua writes into arrays and maps are ***unproven*** in UE4SS 4.0.0; needs PrlgS loaded at every start. |
 
-pak-2b is the same under both options. The choice only changes pak-2c.
+pak-2b is the same under both options. The choice only changes pak-2c. ***iMean-iZac chose A*** (decision card, 2026-12-22 14:07 UTC). B stays the fallback only if pak-2c shows A cannot work, and would come back to iMean-iZac first.
 
 ## Scope (written out)
 
@@ -132,11 +132,10 @@ pak-2b is the same under both options. The choice only changes pak-2c.
 - ***Default values:*** when one of our values equals the stand-in's default, the editor does not write it, and the game then uses ***its own*** default for that field. In pak-2b the stand-in defaults are the C++ constructor values from the dump (1.0 for the two quality multipliers) and zero or empty for the rest. pak-2b dumps the game's real defaults, so pak-2c's stand-ins can copy them.
 - ***Code I cannot compile here:*** I have no Unreal Engine on my side. The first build on your PC may show compile errors; paste them and I fix them.
 - ***Effort:*** about one hour on your side for B1 to B4 (one C++ conversion, one build, one script, one package).
-- ***The arrays choice*** (A or B above) is yours; it only changes pak-2c.
 
 ## Done when
 
 - [x] The native parent class and the stand-in list are written (pak-2a findings and pak-2b steps above).
-- [ ] iMean-iZac chooses how pak-2c fills the arrays (A in the pak, or B at runtime).
+- [x] iMean-iZac chooses how pak-2c fills the arrays: ***A All in the pak*** (2026-12-22).
 - [ ] pak-2b: our config loads with the game's class and its dump matches PrlgS on the fields set in 2b-3.
 - [ ] pak-2c: the prologue item runs on our pak's config with the PrlgS moves.
