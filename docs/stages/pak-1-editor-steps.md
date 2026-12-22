@@ -34,7 +34,7 @@ The game's own classes, written out as files, so a later project can rebuild the
 ## P3 Project
 
 1. Launcher → Unreal Engine 5.7 → Launch → **Games** → **Blank**.
-2. Project type ***Blueprint*** (no code needed for pak-1, and no Visual Studio). Starter Content ***off***.
+2. Project type ***Blueprint*** (no code needed for pak-1). Starter Content ***off***.
 3. Project name exactly ***`ProjectPBZ`***. It must match the game's, so our `/Game` folder lands in the game's `ProjectPBZ\Content`. Location: any folder ***outside*** the game folder, for example `D:\UE\ProjectPBZ`.
 4. Create.
 
@@ -49,6 +49,7 @@ The game's own classes, written out as files, so a later project can rebuild the
 
 ## P5 Cook and copy
 
+0. Packaging for Windows needs ***Visual Studio Community*** (free) with the workload ***Game development with C++*** and a ***Windows SDK*** ticked, even for a Blueprint project (the editor says "Windows SDK was not properly installed" without it; iMean-iZac, 2026-12-22). Platforms → Windows shows the SDK status and the version UE 5.7.4 wants. Restart the PC after the install.
 1. Edit → Project Settings → **Packaging**: ***Use Pak File*** ✔, ***Use Io Store*** ✔, ***Generate Chunks*** ✔. (Use Io Store may sit under the advanced arrow ▾.)
 2. Platforms (toolbar) → **Windows** → **Package Project** → pick an output folder outside the game, for example `D:\UE\out`. Wait for "Packaging complete" (the first time takes a while).
 3. In `D:\UE\out\Windows\ProjectPBZ\Content\Paks\` find the three files that start with ***`pakchunk1-Windows`*** (`.pak`, `.ucas`, `.utoc`). Leave `pakchunk0-*` and `global.*` alone: those are the empty project, never copy them.
@@ -59,6 +60,6 @@ The game's own classes, written out as files, so a later project can rebuild the
 
 ## Out
 
-- Any game class, the weapon config, Visual Studio, a C++ project (pak-2).
+- Any game class, the weapon config, a C++ project (pak-2).
 - Changing or replacing any file of the game. The only game-folder edit is the UE4SS settings in P2, and it's put back in P2 step 5.
 - The project folder goes in no repo for now.

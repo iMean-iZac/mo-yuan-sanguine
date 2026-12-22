@@ -46,7 +46,7 @@ flowchart LR
 | :--- | :--- | :--- | :--- |
 | P1 Editor | Unreal Engine ***5.7*** from the Epic Games Launcher (it installs the latest 5.7 hotfix). Default modules; other platforms (Android, iOS, Linux) not needed. | Check the exact version in Help → About Unreal Editor and send it. | iMean-iZac |
 | P2 Class dump | The game's own classes as headers, so our project knows `/Script/ProjectPBZ`. | UE4SS: enable the GUI console, Dumpers tab → ***Generate UHT compatible headers*** (and ***Dump CXX headers*** for reading). Send the file list (names only). | iMean-iZac, I read the dump |
-| P3 Project | A blank ***Blueprint*** project named exactly ***ProjectPBZ***, so its `/Game` folder maps to the game's `ProjectPBZ/Content`. Blueprint needs no Visual Studio; code comes in pak-2. | New Project → Games → Blank, Blueprint, name `ProjectPBZ`. No game classes yet (P4 needs none). | iMean-iZac, my step guide |
+| P3 Project | A blank ***Blueprint*** project named exactly ***ProjectPBZ***, so its `/Game` folder maps to the game's `ProjectPBZ/Content`. Code comes in pak-2. Packaging (P5) still needs Visual Studio with a Windows SDK. | New Project → Games → Blank, Blueprint, name `ProjectPBZ`. No game classes yet (P4 needs none). | iMean-iZac, my step guide |
 | P4 Test asset | One tiny asset of a ***plain engine class*** at `/Game/Mods/MoYuanSanguine/MYS_PakTest`. | Content Browser → Miscellaneous → ***Curve*** → CurveFloat, one key (an engine class, so no game class is needed). | iMean-iZac, my step guide |
 | P5 Cook | The asset alone in its own chunk, cooked as IoStore: `.pak` + `.ucas` + `.utoc`. | Project Settings → Packaging: Use Io Store ✔, Use Pak File ✔, Generate Chunks ✔; a Primary Asset Label gives the folder chunk 1; Package for Windows; rename `pakchunk1-Windows.*` to `MoYuanSanguine_P.*`; copy the 3 files to `<PBZ>\ProjectPBZ\Content\Paks\~mods`. | iMean-iZac, my step guide |
 | P6 Lookup | Test build only: Probe key+F7 also logs the test asset. | `StaticFindObject`, then `LoadAsset` on `/Game/Mods/MoYuanSanguine/MYS_PakTest.MYS_PakTest`; logs `pak test asset found · CurveFloat` or `not found`. | me |
@@ -80,7 +80,7 @@ flowchart LR
 ## Points to question (orange box in the message)
 
 - ***Custom engine build.*** The game's version string ends in `+d7d6573d27c0`, which looks like the studio's own engine build. If they changed the cooked format, a stock 5.7 editor's pak may not load or may crash at start. K-1 tells us; Parting Hooks suggests it works.
-- ***Disk space.*** The editor needs about 40 to 60 GB, the project a few GB more.
+- ***Disk space.*** The editor needs about 40 to 60 GB, Visual Studio with the C++ workload about 10 to 20 GB, the project a few GB more.
 - ***Weapon config needs the game's Blueprint class.*** `PBZ_MainWeaponConfig_C` is a Blueprint class in the game's content, not only in its code. pak-2 will need a stand-in of it in our project. That is why pak-1 uses a plain engine class first.
 
 ## Out
