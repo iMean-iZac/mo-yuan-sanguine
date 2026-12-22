@@ -81,12 +81,13 @@ The same files are in the repo under `editor/` (text only, no `.uasset`).
 
 ## B4 Package
 
-Same as pak-1 P5, with two differences: the first packaging of a C++ project ***compiles the game build too*** (it takes longer), and ***MYS_Label must have Apply Recursively off***, which the script did (its `MYS_Label Rules` line shows `bApplyRecursively=False`).
+The packaging you did in pak-1, step ***P5 Cook and copy*** of the [pak-1 editor steps](pak-1-editor-steps.md), written out again below. Two things differ from pak-1: the first packaging of a C++ project ***compiles the game build too*** (it takes longer), and ***MYS_Label must have Apply Recursively off***. The script did that in B3: its `MYS_Label Rules` line no longer lists `bApplyRecursively`, which means it is off (the line prints only values that are not 0 or False).
 
-1. Platforms → Packaging Settings: ***Full Rebuild*** ✔ (as in pak-1). File → Save All.
-2. Platforms → **Package Project** → **Windows** → ***Shipping*** → output folder outside the game and outside OneDrive (as in pak-1).
-3. In `<output>\Windows\ProjectPBZ\Content\Paks\` take the three ***`pakchunk1-Windows`*** files and rename them `MoYuanSanguine_P.pak`, `.ucas`, `.utoc` (as in pak-1).
-4. ***Never copy `pakchunk0-*` or `global.*` anywhere.*** From now on `pakchunk0` holds the stand-ins, which would replace real game files.
+1. Check, without changing anything if it is already so (pak-1 set it): Edit → Project Settings → ***Packaging***: ***Use Pak File*** ✔, ***Use Io Store*** ✔ (may sit under the advanced arrow ▾), ***Generate Chunks*** ✔, and under Advanced, ***Additional Asset Directories to Cook*** holds `/Game/Mods/MoYuanSanguine`.
+2. Platforms → Packaging Settings: ***Full Rebuild*** ✔. File → Save All.
+3. Platforms → **Package Project** → **Windows** → ***Shipping*** → **Package Project** → output folder outside the game and outside OneDrive (pak-1 used `C:\UnrealEngine\out`). Wait for "Packaging complete".
+4. In `<output>\Windows\ProjectPBZ\Content\Paks\` take the three ***`pakchunk1-Windows`*** files (`.pak`, `.ucas`, `.utoc`), copy them to the desktop and rename them `MoYuanSanguine_P.pak`, `MoYuanSanguine_P.ucas`, `MoYuanSanguine_P.utoc`.
+4b. ***Never copy `pakchunk0-*` or `global.*` anywhere.*** From now on `pakchunk0` holds the stand-ins, which would replace real game files.
 5. ***Do not*** copy `MoYuanSanguine_P.*` into the game yet. I first list the files in your `.utoc`: it must hold only files from `/Game/Mods/MoYuanSanguine/` (our config, the pak-1 test curve and the label). If anything from `/PBZCombatAsset/` is in it, I fix the label settings and you package again.
 
 ***Send:*** `MoYuanSanguine_P.utoc` (attach it) and the three file sizes.
