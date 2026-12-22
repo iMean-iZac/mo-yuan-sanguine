@@ -1,6 +1,6 @@
 # Stage pak-2: Weapon config in our pak
 
-**Type:** Probe · **Status:** pak-2a done (D-1 and D-2 passed, 2026-12-22, [findings](../findings/pak-2a-weapon-config-class.md)); arrays choice A All in the pak (iMean-iZac, 2026-12-22); pak-2b plan written, waiting for iMean-iZac ✅ · **Branch:** `claude/pak-own-weapon`, from `develop` · **Depends on:** [pak-1 Own weapon pak](pak-1-own-weapon-pak.md) (merged in `develop`, PR 21) · **Build tags:** `1.0.0+stage-pak-2a.r1` (pak-2a), `1.0.0+stage-pak-2b.r1` (pak-2b, first build)
+**Type:** Probe · **Status:** pak-2a done (D-1 and D-2 passed, 2026-12-22, [findings](../findings/pak-2a-weapon-config-class.md)); arrays choice A All in the pak (iMean-iZac, 2026-12-22); pak-2b plan validated (iMean-iZac ✅, 2026-12-22 14:09 UTC); pak-2b r1 built · **Branch:** `claude/pak-own-weapon`, from `develop` · **Depends on:** [pak-1 Own weapon pak](pak-1-own-weapon-pak.md) (merged in `develop`, PR 21) · **Build tags:** `1.0.0+stage-pak-2a.r1` (pak-2a), `1.0.0+stage-pak-2b.r1` (pak-2b, first build)
 
 ## Goal
 
@@ -40,6 +40,8 @@ flowchart LR
 | D-2 | Install the pak-2a dev zip, Relaunch, load, wait 30 s, Probe key+F8, quit; attach the dump file | ***Pass*** (`config dump written · 33 fields`, no crash, no error line) |
 
 ### pak-2b Stand-ins and a config without references (short round)
+
+Click-by-click guide for B1 to B4: [pak-2b editor steps](pak-2b-editor-steps.md).
 
 ***What it proves:*** the game reads our asset's fields right. Our config holds every PrlgS value that ***points at no other asset***, and the mod reads it back with the same dumper as pak-2a, so the two dumps can be compared field by field. No link, no give: with its ability lists empty, the config would give no moves.
 
@@ -81,14 +83,14 @@ flowchart LR
 
 | Step | What | How | Done by |
 | :--- | :--- | :--- | :--- |
-| 2b-1 Native stand-ins | One plugin ***`PBZCombatAsset`*** (code + content, like the game's). Its module `PBZCombatAsset` declares: `UPBZ_WeaponConfigBase` (the 7 fields, same order, same constructor defaults); a C++ class `UMYS_MainWeaponConfigFields` holding the ***25 Blueprint fields in the game's order*** (C++ names without spaces; names do not matter, order and types do); the structs of [findings F3](../findings/pak-2a-weapon-config-class.md) (C++ copies of the two Blueprint structs too); empty stand-in classes `UWeaponSoftCollisionConfig`, `UInputActionBinding`, `UAkAudioEvent`, and `UGA_HeiMoShang_RebornPassive` (parent `UGameplayAbility`). | Text files under `editor/Plugins/PBZCombatAsset/` in the repo, written by me from the header dump. | me |
+| 2b-1 Native stand-ins | One plugin ***`PBZCombatAsset`*** (code + content, like the game's). Its module `PBZCombatAsset` declares: `UPBZ_WeaponConfigBase` (the 7 fields, same order, same constructor defaults); a C++ class `UMYS_MainWeaponConfigFields` holding the ***25 Blueprint fields in the game's order*** (C++ names without spaces; names do not matter, order and types do); the structs of [findings F3](../findings/pak-2a-weapon-config-class.md) (C++ copies of the two Blueprint structs too); empty stand-in classes `UWeaponSoftCollisionConfig`, `UInputActionBinding`, `UAkAudioEvent`, and `UGA_HeiMoShang_RebornPassive` (parent `UGameplayAbility`); plus `UMYS_PakTools`, three editor helpers for the script (set a field from Unreal's text form, read it back, check a tag). | Text files under `editor/Plugins/PBZCombatAsset/` in the repo, written by me from the header dump. | me |
 | 2b-2 Tags | The gameplay tags our config uses (`Weapon.Type.HeiMoShang`, the three `Damage.Attack.Target.*`...), so the editor accepts them. | `editor/Config/Tags/MoYuanSanguine.ini`. | me |
-| 2b-3 Script | Makes the stand-in Blueprint ***`PBZ_MainWeaponConfig`*** at `/PBZCombatAsset/Prototypes/Config/` (parent `UMYS_MainWeaponConfigFields`), then ***our config*** `Weapon_Hun_MoYuanSanguine` in `/Game/Mods/MoYuanSanguine/` with the PrlgS values that point at no asset: QualityMultiplier, ShachiQualityMultiplier, Weapon Equip Tags, Change Weapon Cooldown, Deflect Attach Sockets, both multiplier maps, Unarm Shown, Unequip Shown. | `editor/Python/make_config.py`, run once in the editor. | me (script), iMean-iZac (one click) |
+| 2b-3 Script | Makes the stand-in Blueprint ***`PBZ_MainWeaponConfig`*** at `/PBZCombatAsset/Prototypes/Config/` (parent `UMYS_MainWeaponConfigFields`), then ***our config*** `Weapon_Hun_MoYuanSanguine` in `/Game/Mods/MoYuanSanguine/` with the PrlgS values that point at no asset: QualityMultiplier, ShachiQualityMultiplier, Weapon Equip Tags, Change Weapon Cooldown, Deflect Attach Sockets, both multiplier maps, Unarm Shown, Unequip Shown. It also turns ***Apply Recursively*** off on `MYS_Label`. | `editor/Python/make_config.py`, run once in the editor. | me (script), iMean-iZac (one click) |
 | 2b-4 Dumper r2 | Test build: Probe key+F8 writes ***three files***: PrlgS again (maps now read entry by entry, `false` kept), the ***class defaults*** (`PBZ_MainWeaponConfig_CDO.dump.json`), and ***our pak config*** (`Weapon_Hun_MoYuanSanguine.dump.json`). Probe key+F7 logs `pak config found · <class>` or `not found`. | `game/configdump.lua`, `game/ownconfig.lua`. Read only on the game. | me |
 | B1 C++ project | The project gets a code folder. | Editor: Tools → New C++ Class → None → Create. Visual Studio (already installed) opens; close it. | iMean-iZac, my step guide |
 | B2 Build | Our plugin and tags in the project, built. | Copy `editor/Plugins` and `editor/Config` into `C:\UnrealEngine\ProjectPBZ`; right-click `ProjectPBZ.uproject` → Generate Visual Studio project files; build ***Development Editor***; open the editor. | iMean-iZac, my step guide |
 | B3 Script | Stand-in Blueprint + our config. | Tools → Execute Python Script → `make_config.py`. | iMean-iZac |
-| B4 Package | As pak-1 (chunk 1 → `MoYuanSanguine_P.*`), with ***one change***: on `MYS_Label`, untick ***Apply Recursively***, so the stand-ins our config points at stay out of chunk 1. Attach `MoYuanSanguine_P.utoc`; I list the files in it before it goes into `~mods`. | My step guide. | iMean-iZac |
+| B4 Package | As pak-1 (chunk 1 → `MoYuanSanguine_P.*`), with ***one change***, made by the script in B3: `MYS_Label` has ***Apply Recursively*** off, so the stand-ins our config points at stay out of chunk 1. Attach `MoYuanSanguine_P.utoc`; I list the files in it before it goes into `~mods`: only files from `/Game/Mods/MoYuanSanguine/` (our config, the pak-1 test curve, the label). | My step guide. | iMean-iZac |
 
 | Case | Steps | Pass |
 | :--- | :--- | :--- |
