@@ -31,6 +31,7 @@ local give = require("game.give")
 local events = require("game.events")
 local steamid = require("game.steamid")
 local ownconfig = require("game.ownconfig")
+local configdump = require("game.configdump")
 
 -- One id per Lua state: after a hot reload, a doubled hook shows two different ids for one load.
 math.randomseed(os.time())
@@ -83,10 +84,11 @@ if TEST then
         ownconfig.status()
         ownconfig.pakTest()
     end)
-    -- F8: Q1 to Q4 in full, with the multiplier map entries and the player's stats.
+    -- F8: Q1 to Q4 in full, with the multiplier map entries and the player's stats; pak-2a config dump.
     keys.bind("F8", function()
         damage.deep()
         ownconfig.multipliers()
+        configdump.run() -- pak-2a: PrlgS config values to <mod folder>/*.dump.json
     end)
     -- F9 give and F10 remove the prologue item (the same code as the rows).
     keys.bind("F9", give.giveKey)

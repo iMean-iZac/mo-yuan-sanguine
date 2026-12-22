@@ -1,6 +1,6 @@
 # Stage pak-2: Weapon config in our pak
 
-**Type:** Probe · **Status:** Plan, waiting for iMean-iZac's ✅ · **Branch:** `claude/pak-own-weapon`, from `develop` · **Depends on:** [pak-1 Own weapon pak](pak-1-own-weapon-pak.md) (merged in `develop`, PR 21) · **Build tag:** `1.0.0+stage-pak-2a.r1` (first build)
+**Type:** Probe · **Status:** Plan validated (iMean-iZac ✅, 2026-12-22); pak-2a built · **Branch:** `claude/pak-own-weapon`, from `develop` · **Depends on:** [pak-1 Own weapon pak](pak-1-own-weapon-pak.md) (merged in `develop`, PR 21) · **Build tag:** `1.0.0+stage-pak-2a.r1` (first build)
 
 ## Goal
 
@@ -42,7 +42,7 @@ flowchart LR
 | Step | What | How | Done by |
 | :--- | :--- | :--- | :--- |
 | 2a-1 Class dump | The game's class headers, so I see the native parent of `PBZ_MainWeaponConfig_C` and its fields. | [pak-1 editor steps](pak-1-editor-steps.md), P2: UE4SS GUI → Dumpers → ***Generate UHT Compatible Headers*** and ***Dump CXX Headers***. Zip the two dump folders and attach them in the thread. | iMean-iZac |
-| 2a-2 Value dump | Every field of the PrlgS config, written as text: plain values, and the ***path*** of every object it points at (abilities, animations...). | Test build: Probe key+F8 writes `Mods\MoYuanSanguine\dumps\Weapon_Hun_HeiMoShang_Prologue.json` (read only, nothing in the game is changed). Attach the file. | me (code), iMean-iZac (one game start, one key press) |
+| 2a-2 Value dump | Every field of the PrlgS config, written as text: plain values, and the ***path*** of every object it points at (abilities, animations...). | Test build: Probe key+F8 writes `Mods\MoYuanSanguine\Weapon_Hun_HeiMoShang_Prologue.dump.json` (the mod folder: Lua cannot make a new folder) (read only, nothing in the game is changed). Attach the file. | me (code), iMean-iZac (one game start, one key press) |
 | 2a-3 Reading | The native parent class, the list of field types, the list of classes the config points at. | I read both dumps. | me |
 | 2a-4 Stand-in list | Which classes need a stand-in in our project, at which paths, and which can stay empty. | Written into the pak-2b plan. | me |
 

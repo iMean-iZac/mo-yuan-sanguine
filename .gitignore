@@ -18,3 +18,6 @@ Thumbs.db
 
 # Save backups made by the 2.1.6 give key (test builds): never committed
 Mods/MoYuanSanguine/backups/*.bak
+
+# pak-2a config value dumps (test builds): never committed
+Mods/MoYuanSanguine/*.dump.json
