@@ -87,7 +87,7 @@ flowchart LR
 | 2b-2 Tags | The gameplay tags our config uses (`Weapon.Type.HeiMoShang`, the three `Damage.Attack.Target.*`...), so the editor accepts them. | `editor/Config/Tags/MoYuanSanguine.ini`. | me |
 | 2b-3 Script | Makes the stand-in Blueprint ***`PBZ_MainWeaponConfig`*** at `/PBZCombatAsset/Prototypes/Config/` (parent `UMYS_MainWeaponConfigFields`), then ***our config*** `Weapon_Hun_MoYuanSanguine` in `/Game/Mods/MoYuanSanguine/` with the PrlgS values that point at no asset: QualityMultiplier, ShachiQualityMultiplier, Weapon Equip Tags, Change Weapon Cooldown, Deflect Attach Sockets, both multiplier maps, Unarm Shown, Unequip Shown. It also turns ***Apply Recursively*** off on `MYS_Label`. | `editor/Python/make_config.py`, run once in the editor. | me (script), iMean-iZac (one click) |
 | 2b-4 Dumper r2 | Test build: Probe key+F8 writes ***three files***: PrlgS again (maps now read entry by entry, `false` kept), the ***class defaults*** (`PBZ_MainWeaponConfig_CDO.dump.json`), and ***our pak config*** (`Weapon_Hun_MoYuanSanguine.dump.json`). Probe key+F7 logs `pak config found · <class>` or `not found`. | `game/configdump.lua`, `game/ownconfig.lua`. Read only on the game. | me |
-| B1 C++ project | The project gets a code folder. | Editor: Tools → New C++ Class → None → Create. Visual Studio (already installed) opens; close it. | iMean-iZac, my step guide |
+| B1 C++ project | The project gets a code folder. | Editor: Tools → New C++ Class → None → Create. Visual Studio Community 2022 opens; close it. | iMean-iZac, my step guide |
 | B2 Build | Our plugin and tags in the project, built. | Copy `editor/Plugins` and `editor/Config` into `C:\UnrealEngine\ProjectPBZ`; right-click `ProjectPBZ.uproject` → Generate Visual Studio project files; build ***Development Editor***; open the editor. | iMean-iZac, my step guide |
 | B3 Script | Stand-in Blueprint + our config. | Tools → Execute Python Script → `make_config.py`. | iMean-iZac |
 | B4 Package | As pak-1 (chunk 1 → `MoYuanSanguine_P.*`), with ***one change***, made by the script in B3: `MYS_Label` has ***Apply Recursively*** off, so the stand-ins our config points at stay out of chunk 1. Attach `MoYuanSanguine_P.utoc`; I list the files in it before it goes into `~mods`: only files from `/Game/Mods/MoYuanSanguine/` (our config, the pak-1 test curve, the label). | My step guide. | iMean-iZac |
@@ -115,6 +115,26 @@ pak-2a counted ***about 74 referenced assets*** (55 abilities, 9 others, up to 1
 | B Arrays at runtime | Our pak config holds only the fields without references (as in pak-2b); the mod copies abilities, executions, combos, sounds and trails from PrlgS into it at load. | Lua code instead of a script. | Lua writes into arrays and maps are ***unproven*** in UE4SS 4.0.0; needs PrlgS loaded at every start. |
 
 pak-2b is the same under both options. The choice only changes pak-2c. ***iMean-iZac chose A*** (decision card, 2026-12-22 14:07 UTC). B stays the fallback only if pak-2c shows A cannot work, and would come back to iMean-iZac first.
+
+## Versions
+
+Everything pak-2 is built and tested with. The editor rows are also in the [pak-2b editor steps](pak-2b-editor-steps.md), with the Visual Studio details.
+
+| What | Version | Used for | Source |
+| :--- | :--- | :--- | :--- |
+| Phantom Blade Zero (Steam) | build ***26936481*** | Every round | Last checked 2026-12-13 (2.1.1 setup); not checked again since. |
+| Game engine | Unreal Engine ***5.7.4*** (`5.7.4-304629+d7d6573d27c0`) | What our pak must match | 2.1.9a A1 |
+| Unreal Editor | ***5.7.4***, Epic Games Launcher | B1 to B4 | pak-1 P1, iMean-iZac 2026-12-22 |
+| Visual Studio | ***Community 2022*** (17.14 recommended), MSVC v143 14.44, Windows SDK 10.0.26100 | B1, B2, B4 | Epic's Visual Studio page for UE 5.7; 2026 is Experimental there, so not used (iMean-iZac, 2026-12-22) |
+| Python | The editor's own, through Python Editor Script Plugin | B3 | Ships with the editor |
+| UE4SS | ***4.0.0*** (installed by UEMM) | The mod (Lua 5.4) | 2.1.1 setup; the mod's `start` line shows it every round |
+| Mods Menu and its UE4SS Bridge | Mods Menu ***1.5.0***, Bridge package ***1.5.0*** (bridge 0.3.1) | Mod rows | Last noted 2026-12-13 |
+| PBZModLoader | ***2.2.0*** | Runs Mods Menu | Last noted 2026-12-13 |
+| UEMM | ***2.6.0*** | Installs the mods | Last noted 2026-12-13 |
+| watch-log | ***0.4.0*** (mys-dev-tools v0.4.0) | Live log in rounds | 2.2.1d |
+| Mod dev build | `1.0.0+stage-pak-2b.r1` | pak-2b round | This stage |
+
+The rows marked "last noted" or "last checked" were not checked again after that date. If one changed, its new version goes here before the round.
 
 ## Scope (written out)
 

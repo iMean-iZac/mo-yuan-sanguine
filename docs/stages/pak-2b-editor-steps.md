@@ -12,6 +12,22 @@ flowchart LR
   class B1,B2,B3,B4 you
 ```
 
+## Versions you need
+
+Check these before B1. The game side (game build, UE4SS, Mods Menu, watch-log) is in the [pak-2 plan](pak-2-weapon-config-pak.md), section Versions.
+
+| What | Version | Why |
+| :--- | :--- | :--- |
+| Unreal Editor | ***5.7.4***, from the Epic Games Launcher | Same engine as the game (`5.7.4-304629+d7d6573d27c0`). Your editor is 5.7.4 (pak-1 P1, iMean-iZac 2026-12-22). |
+| Visual Studio | ***Community 2022***, 17.8 or later, ***17.14*** recommended | Epic's Visual Studio page gives 2022 as the default for UE 5.7 and lists ***2026 as Experimental***, so we don't use 2026 (iMean-iZac had 2026 before, 2026-12-22). |
+| Visual Studio workloads | ***Game development with C++*** and ***Desktop development with C++*** | The C++ compiler and the Unreal tools for B1 and B2. |
+| MSVC build tools | ***v143, 14.44*** (the one Visual Studio 2022 17.14 installs); minimum 14.44.35211 | Epic's minimum for UE 5.7. Epic's page says 14.51 is not supported. |
+| Windows SDK | ***10.0.26100*** recommended, 10.0.22621 minimum | B2 build and B4 packaging (pak-1 already needed one). Platforms → Windows shows the SDK status. |
+| .NET | Nothing to install | The engine brings its own .NET for its build tool. Epic lists .NET 10.0 only for Visual Studio 2026. |
+| Python | Nothing to install | B3 uses the editor's own Python, through the ***Python Editor Script Plugin*** that ships with 5.7.4. |
+
+If Visual Studio 2026 is still installed next to 2022, B1 step 2 below makes the editor open 2022.
+
 ## What is in the zip
 
 | Folder | What | Goes to |
@@ -25,9 +41,10 @@ The same files are in the repo under `editor/` (text only, no `.uasset`).
 ## B1 Make the project a C++ project
 
 1. Open `ProjectPBZ` in the editor.
-2. Tools → ***New C++ Class...*** → pick ***None*** → Next → Name `MYSStub` → ***Create Class***.
-3. The editor compiles it (a few minutes the first time) and may open Visual Studio. Close Visual Studio, then close the editor.
-4. Check: `C:\UnrealEngine\ProjectPBZ` now has a `Source` folder and a `ProjectPBZ.sln` file.
+2. Edit → Editor Preferences → General → ***Source Code*** → Source Code Editor: ***Visual Studio 2022***. Restart the editor if it asks.
+3. Tools → ***New C++ Class...*** → pick ***None*** → Next → Name `MYSStub` → ***Create Class***.
+4. The editor compiles it (a few minutes the first time) and may open Visual Studio. Close Visual Studio, then close the editor.
+5. Check: `C:\UnrealEngine\ProjectPBZ` now has a `Source` folder and a `ProjectPBZ.sln` file.
 
 `MYSStub` is an empty class. It only turns the project into a C++ project, which a plugin with code needs.
 
