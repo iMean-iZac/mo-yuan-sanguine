@@ -207,10 +207,28 @@ end
 -- pak-1: one CurveFloat cooked by iMean-iZac into Content\Paks\~mods (MoYuanSanguine_P.pak/.ucas/.utoc).
 local PAK_TEST = { label = "pak test asset", paths = { "/Game/Mods/MoYuanSanguine/MYS_PakTest.MYS_PakTest" } }
 
---- pak-1 K-1/K-2: whether the test asset of our own pak is found (read only).
+--- pak-1: whether the test asset of our own pak is found (read only). r2 (run 1 found nothing) also tries the
+--- package path alone and the engine's own soft-path load, and logs each way, to tell "not mounted" from
+--- "mounted but not loadable".
 function M.pakTest()
     try("pak test asset", function()
         local obj, how = probe.findConfig(PAK_TEST)
+        local ways = { "find/LoadAsset " .. (obj and how or "nil") }
+        if not obj then
+            local okP, pkg = pcall(LoadAsset, "/Game/Mods/MoYuanSanguine/MYS_PakTest")
+            ways[#ways + 1] = "LoadAsset package " .. ((okP and valid(pkg)) and "ok" or tostring(okP and "nil" or pkg))
+            if okP and valid(pkg) then obj, how = pkg, "package path" end
+        end
+        if not obj then
+            local lib = StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
+            local okS, res = pcall(function()
+                local sp = lib:MakeSoftObjectPath(PAK_TEST.paths[1])
+                return lib:LoadAsset_Blocking(lib:Conv_SoftObjPathToSoftObjRef(sp))
+            end)
+            ways[#ways + 1] = "LoadAsset_Blocking " .. ((okS and valid(res)) and "ok" or tostring(okS and "nil" or res))
+            if okS and valid(res) then obj, how = res, "LoadAsset_Blocking" end
+        end
+        weaponsLog.info("pak test ways · " .. table.concat(ways, " · "))
         weaponsLog.info(obj and ("pak test asset found · " .. str(obj:GetClass():GetFName()) .. " · " .. how)
             or ("pak test asset not found · " .. PAK_TEST.paths[1]))
     end, "weapons")
