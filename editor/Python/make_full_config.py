@@ -169,7 +169,7 @@ def from_dump(v):
 
 
 def canon(v):
-    """Same shape for both sides: empty values dropped, tags as names, case and float noise ignored."""
+    """Same shape for both sides: empty, False and 0 dropped, tags as names, case and float noise ignored."""
     if isinstance(v, dict):
         if set(v) == {"TagName"}:
             return canon(v["TagName"])
@@ -180,10 +180,11 @@ def canon(v):
         return d or None
     if isinstance(v, list):
         return [canon(x) for x in v] or None
+    # False and 0 count as empty: inside lists the editor leaves out values equal to the default (C2 run 2).
     if isinstance(v, bool):
-        return v
+        return v or None
     if isinstance(v, (int, float)):
-        return round(float(v), 4)
+        return round(float(v), 4) or None
     if isinstance(v, str):
         return None if v.lower() in ("", "none") else v.lower()
     return v
@@ -360,6 +361,26 @@ def self_check():
     assert sum(1 for c in refs.values() if c != "Class") == 71, len(refs)
     got = canon(parse('(A=(TagName="X"),B=,C=BlueprintGeneratedClass\'"/P/Q.Q_C"\',D=1.620000)'))
     assert got == {"A": "x", "C": "/p/q.q_c", "D": 1.62}, got
+    # C2 run 2 editor text (first entries, as pasted by iMean-iZac): same as the dump.
+    ed = ('((Channel="Execution",ExecutionType=(TagName="Execution.Type.Combat"),ExecutionAbility="/Script/Engine.'
+          'BlueprintGeneratedClass\'/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/ExE/GA_Hun_BEx_HeiMoShang_'
+          'M_01.GA_Hun_BEx_HeiMoShang_M_01_C\'",ExecutedAbility="/Script/Engine.BlueprintGeneratedClass\'/PBZCombatAsset/'
+          'ActorData/Players/Hun/Abilities/HeiMoShang/ExE/GA_Hun_BEd_HeiMoShang_M_01.GA_Hun_BEd_HeiMoShang_M_01_C\'",'
+          'bRequiresEquippedWeapon=True))')
+    assert canon(parse(ed)) == canon(from_dump(fields["ExecutionAnims"][:1])), canon(parse(ed))
+    ed = ('(((TagName="Weapon.Sound.Stab.Heavy"), (Sound="/Script/PBZCombatAsset.AkAudioEvent\'/Game/Wwise/Events/SFX/'
+          'Combat/Special/Hero_Special/Hun/Common/Wave_Stab_BaDao/SFX_Combat_Hun_TangBlade_Stab_Heavy.SFX_Combat_Hun_'
+          'TangBlade_Stab_Heavy\'")))')
+    assert canon(parse(ed)) == canon(from_dump(fields["Sounds"][:1])), canon(parse(ed))
+    ed = ('(((TagName="Weapon.Trail.Normal.A"), (OnWeapon=True,Slot="TrailStart2",Scale=(X=1.000000,Y=1.000000,'
+          'Z=1.000000),TagRequirementTrails=((OnWeapon=True,Slot="TrailStart2",Particle="/Script/Niagara.NiagaraSystem\''
+          '/PBZVFXPack/VFX/BattleFX/MoYuan/NS_MoYuan_Trail_Basic_001.NS_MoYuan_Trail_Basic_001\'",Scale=(X=1.000000,'
+          'Y=1.000000,Z=1.000000),TagRequirements=(IgnoreTags=(GameplayTags=((TagName="CharacterState.AbilityState.'
+          'HeiMoShang.Buff"))))),(OnWeapon=True,Slot="TrailStart2",Particle="/Script/Niagara.NiagaraSystem\'/PBZVFXPack/'
+          'VFX/BattleFX/MoYuan/NS_MoYuan_Trail_Charged_001.NS_MoYuan_Trail_Charged_001\'",Scale=(X=1.000000,Y=1.000000,'
+          'Z=1.000000),TagRequirements=(RequireTags=(GameplayTags=((TagName="CharacterState.AbilityState.HeiMoShang.'
+          'Buff")))))))))')
+    assert canon(parse(ed)) == canon(from_dump(fields["Trails"][:1])), canon(parse(ed))
     got = canon(parse('("/Script/Engine.BlueprintGeneratedClass\'/P/Q.Q_C\'",(M="/Script/Engine.SkeletalMesh\'/H/S.S\'"))'))
     assert got == ["/p/q.q_c", {"M": "/h/s.s"}], got
     print("make_full_config self-check ok · %d fields · %d addresses" % (len(fields), len(refs)))
