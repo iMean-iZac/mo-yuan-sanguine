@@ -93,4 +93,4 @@ flowchart LR
 ## Done when
 
 - [x] K1 to K3 each have an answer in the findings.
-- [ ] The next step is chosen with iMean-iZac: pak-2 (weapon config in the pak) or stop route A.
+- [x] The next step is chosen with iMean-iZac: pak-2 (weapon config in the pak) or stop route A. ***pak-2 chosen*** (2026-12-22).
