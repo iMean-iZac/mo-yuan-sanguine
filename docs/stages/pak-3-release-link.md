@@ -1,6 +1,6 @@
 # Stage pak-3: Release link
 
-**Type:** Feature · **Status:** Plan written 2026-12-22, waiting for iMean-iZac's ✅ · **Branch:** `claude/pak-own-weapon`, from `develop` · **Depends on:** [pak-2 Weapon config in our pak](pak-2-weapon-config-pak.md) (done, merged in `develop`, PR 23) · **Build:** release-shaped zip `mo-yuan-sanguine-1.0.0-release-shaped-pak-3.r1.zip` (release build: no test rows, no Probe keys, info log)
+**Type:** Feature · **Status:** Plan validated (iMean-iZac ✅, 2026-12-22 20:41 UTC); r1 built (release-shaped zip) · **Branch:** `claude/pak-own-weapon`, from `develop` · **Depends on:** [pak-2 Weapon config in our pak](pak-2-weapon-config-pak.md) (done, merged in `develop`, PR 23) · **Build:** release-shaped zip `mo-yuan-sanguine-1.0.0-release-shaped-pak-3.r1.zip` (release build: no test rows, no Probe keys, info log)
 
 ## Goal
 
@@ -47,7 +47,7 @@ flowchart LR
 
 | Step | What | Where | Done by |
 | :--- | :--- | :--- | :--- |
-| pak3-1 Automatic link | The 1-second events loop also runs the link check until the link is done or the pak is found missing, then stops looking. The save-load hook asks for one more check. The link itself is pak-2c's code (`linkPak`, `linkRow`): it only writes our config's path into the row ***after*** our config has really loaded, so the row never points at a missing file. The decision (wait, link, stop, check again) is a small pure function with its own busted spec. Log lines, all `[weapons]` at info level so they show in the release build: `config link · ... row changed`, both rows (`... (must be unchanged)` for Infernal Rouge), `config link · checked at save load · still linked`, and when the pak is missing `config link · pak config not found · the prologue item keeps the game's config`. The test row ***Link pak config*** is removed (the link is automatic now). | `game/ownconfig.lua`, `logic/link.lua` (new, with `spec/link_spec.lua`), `main.lua`, test descriptor. | me |
+| pak3-1 Automatic link | The 1-second events loop also runs the link check until the link is done or the pak is found missing, then stops looking. The save-load hook asks for one more check. The link itself is pak-2c's code (`linkPak`, `linkRow`): it only writes our config's path into the row ***after*** our config has really loaded, so the row never points at a missing file. The decision (wait, link, stop, check again) is a small pure function with its own busted spec. Log lines, all `[weapons]` at info level so they show in the release build: `config link · ... row changed`, both rows (`... (must be unchanged)` for Infernal Rouge), `config link · done before any save load` (or `done after save load N`), `config link · checked after save load N · still linked`, and when the pak is missing `config link · pak config not found (MoYuanSanguine_P not in ~mods?) · the prologue item keeps the game's config`. The test row ***Link pak config*** is removed (the link is automatic now). | `game/ownconfig.lua`, `logic/link.lua` (new, with `spec/link_spec.lua`), `main.lua`, test descriptor. | me |
 | pak3-2 Checks | busted (CI runs Lua 5.1), `luacheck .`, a stub run of the release build: pak found (links once, re-check at save load) and pak missing (one warn, no further load tries). | `spec/`, stub outside the repo. | me |
 | pak3-3 Zip and page | `scripts/package.sh release`, renamed to the release-shaped zip name above. Round page with the cases below. | `/mnt/project-files/mys-mod/dev/`. | me |
 
@@ -70,9 +70,9 @@ flowchart LR
 | Case | Steps | Pass |
 | :--- | :--- | :--- |
 | P-00 | Safety copy back (game closed). Install the pak-3 release-shaped zip. The pak-2c `MoYuanSanguine_P.*` stays in `<PBZ>\ProjectPBZ\Content\Paks\~mods`. Start watch-log with `-OnlyMod -Watch weapons,items`. | Files in place |
-| P-1 | Launch. ***At the main menu, before loading anything***, look at the watch-log window. Then load the Manual save and wait 10 s. | `start 1.0.0` (no build tag: release build); `config link · ... row changed`; the prologue row shows `/Game/Mods/MoYuanSanguine/...`; the Infernal Rouge row (`HeiMoShang`) unchanged; after the load, `config link · checked at save load · still linked`. ***Write in Notes whether the link lines came at the main menu or only after the save loaded.*** |
+| P-1 | Launch. ***At the main menu, before loading anything***, look at the watch-log window. Then load the Manual save and wait 10 s. | `start 1.0.0` (no build tag: release build); `config link · ... row changed`; the prologue row shows `/Game/Mods/MoYuanSanguine/...`; the Infernal Rouge row (`HeiMoShang`) unchanged; `config link · done before any save load`; after the load, `config link · checked after save load 1 · still linked`. ***If the link line says `done after save load 1` instead, write it in Notes*** (the weapon table came only with the save). |
 | P-2 | Mods Menu → Give, equip the item in slot 2, light and heavy combos, a weapon switch, the trails. Unequip (Wooden back in slot 2), Mods Menu → Remove. | PrlgS moves, look and trails, as in pak-2c (iMean-iZac's eye); item gone; no crash |
-| P-3 | Quit. Move the three `MoYuanSanguine_P.*` files out of `~mods`. Launch, load the Manual save. Give, equip in slot 2, a few swings, unequip, Remove. | `config link · pak config not found · the prologue item keeps the game's config`, ***once***; no `row changed` line; the item still has the PrlgS moves (the game's own config); no crash |
+| P-3 | Quit. Move the three `MoYuanSanguine_P.*` files out of `~mods`. Launch, load the Manual save. Give, equip in slot 2, a few swings, unequip, Remove. | `config link · pak config not found (MoYuanSanguine_P not in ~mods?) · the prologue item keeps the game's config`, ***once***; no `row changed` line; the item still has the PrlgS moves (the game's own config); no crash |
 | P-4 | Quit. Safety copy back. Put the pak back in `~mods` only if you want it there; the next stage does not need it. Send the results with the watch-log window. | Save restored |
 
 - ***Never save***: no bell points, no boss fights (both autosave). The item is removed in P-2 and P-3, and the safety copy goes back in P-4 anyway.
@@ -102,7 +102,7 @@ As in the [pak-2 plan](pak-2-weapon-config-pak.md) (Versions section), with no e
 
 ## Done when
 
-- [ ] iMean-iZac validates this plan (✅).
+- [x] iMean-iZac validates this plan (✅, 2026-12-22 20:41 UTC).
 - [ ] The release build links the prologue item to our pak's config by itself, Infernal Rouge unchanged (P-1, P-2).
 - [ ] With the pak missing, the mod changes nothing and the item keeps the game's config (P-3).
 - [ ] Results and findings written, P-1's timing (main menu or save load) recorded.

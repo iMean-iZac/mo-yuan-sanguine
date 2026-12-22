@@ -66,6 +66,7 @@ end
 
 local okHook, hookErr = pcall(RegisterHook, "/Script/Engine.PlayerController:ClientRestart", function()
     saveLog.debug("hook ClientRestart · state " .. STATE_ID)
+    ownconfig.onSaveLoaded() -- pak-3: the events loop checks the prologue row again
     probe.pauseWatch()
     hits.reset()
     probeSoon()
@@ -97,8 +98,6 @@ if TEST then
     -- 2.1.9a Probe: Own weapon config, Test rows (in-memory writes, undone by a Relaunch).
     events.on("MakeConfigCopy", ownconfig.makeCopy)
     events.on("LinkConfigCopy", ownconfig.link)
-    -- pak-2c: the same row link, to the config of our own pak (in memory, undone by a Relaunch).
-    events.on("LinkPakConfig", ownconfig.linkPak)
 end
 
 -- 2.1.7b: the player rows. A change re-checks the Steam consent (2.1.7a P3).
@@ -110,13 +109,16 @@ events.onChanged(function()
 end)
 events.start()
 
--- 2.1.7a P1: the only loop. It reads the events file (no game objects); the old watch reads and the hit log stay off.
+-- 2.1.7a P1: the only loop. It reads the events file and, until the pak-3 config link is settled, looks at the
+-- weapon table (no other game objects); the old watch reads and the hit log stay off.
 if type(LoopInGameThreadWithDelay) == "function" then
     local ok, err = pcall(LoopInGameThreadWithDelay, 1000, function()
         pcall(events.check)
+        pcall(ownconfig.autoLink) -- pak-3 Release link: looks only until linked (or the pak is missing)
         return false
     end)
-    loadLog.info("events loop " .. (ok and "on · every 1000 ms · events file only" or ("failed: " .. tostring(err))))
+    loadLog.info("events loop " .. (ok and "on · every 1000 ms · events file, then the config link until done"
+        or ("failed: " .. tostring(err))))
 else
     loadLog.warn("events loop off · LoopInGameThreadWithDelay missing")
 end

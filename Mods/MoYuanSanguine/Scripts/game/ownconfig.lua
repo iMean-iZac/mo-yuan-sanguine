@@ -5,13 +5,15 @@
 -- Writes (validated exception to read-only probes, iMean-iZac 2026-12-21): ONE new object (B1) and ONE
 -- data table field (B2), in memory only. Nothing is saved by the mod; a Relaunch undoes both.
 -- The tempered config (WeaponSnapSoulData) and the HeiMoShang (Infernal Rouge) row are never written.
--- pak-2c: the same row field can point at the config of our own pak instead (Link pak config row), also in
--- memory only.
+-- pak-2c: the same row field can point at the config of our own pak instead, also in memory only.
+-- pak-3 Release link: autoLink does that by itself in EVERY build (the release build included), once the
+-- weapon table is there and our pak config loads. With the pak missing it changes nothing.
 
 local log = require("log")
 local weaponsLog = log.tagged("weapons")
 local ue = require("game.ue")
 local probe = require("game.probe")
+local link = require("logic.link")
 local str, try, valid, properties = ue.str, ue.try, ue.valid, ue.properties
 
 local M = {}
@@ -248,16 +250,41 @@ function M.pakTest()
     end
 end
 
---- pak-2c: links the row to the config of our own pak. The row keeps only its path: the game loads it
---- from the pak when the item needs it, so the mod does not keep it in memory.
----@return boolean
-function M.linkPak()
-    local obj = M.loadPak(M.PAK_CONFIG)
-    if not obj then
-        weaponsLog.warn("config link · pak config not found (is MoYuanSanguine_P in ~mods?) · skipped")
-        return false
+--- pak-3 Release link. The row keeps only our config's path: the game loads it from the pak when the item
+--- needs it, so the mod does not keep it in memory (pak-2c G5). The path is written only after our config
+--- has loaded, so the row never points at a missing file.
+local PAK_MARK = "/Game/Mods/MoYuanSanguine/"
+local linkState, saveLoads = "wait", 0
+local KEEPS = " · the prologue item keeps the game's config"
+
+--- Called from the save-load hook: the next look checks the row again.
+function M.onSaveLoaded()
+    saveLoads = saveLoads + 1
+    linkState = link.onSaveLoaded(linkState)
+end
+
+--- One look, from the 1-second events loop, while logic/link says one is due.
+function M.autoLink()
+    if not link.due(linkState) then return end
+    local dt, _, row = weaponRow(ITEM)
+    if not dt then return end -- weapon table not loaded yet: look again next second
+    local okC, cfg = pcall(function() return softText(row.WeaponConfig) end)
+    local t = { table = true, onOurs = row ~= nil and okC and cfg:find(PAK_MARK, 1, true) ~= nil }
+    local when = saveLoads == 0 and "before any save load" or ("after save load " .. saveLoads)
+    if t.onOurs then
+        weaponsLog.info("config link · checked " .. when .. " · still linked")
+    else
+        local obj = M.loadPak(M.PAK_CONFIG)
+        t.loaded = obj ~= nil
+        if obj then t.changed = linkRow(obj, "pak config", PAK_MARK) end
     end
-    return linkRow(obj, "pak config", "/Game/Mods/MoYuanSanguine/")
+    linkState = link.after(linkState, t)
+    if t.loaded == false then
+        weaponsLog.warn("config link · pak config not found (MoYuanSanguine_P not in ~mods?)" .. KEEPS)
+    elseif t.loaded then
+        if linkState == "linked" then weaponsLog.info("config link · done " .. when)
+        else weaponsLog.warn("config link · failed" .. KEEPS) end
+    end
 end
 
 function M.multipliers()
