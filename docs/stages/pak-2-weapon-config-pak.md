@@ -125,7 +125,7 @@ Everything pak-2 is built and tested with. The editor rows are also in the [pak-
 | Phantom Blade Zero (Steam) | build ***26936481*** | Every round | Last checked 2026-12-13 (2.1.1 setup); not checked again since. |
 | Game engine | Unreal Engine ***5.7.4*** (`5.7.4-304629+d7d6573d27c0`) | What our pak must match | 2.1.9a A1 |
 | Unreal Editor | ***5.7.4***, Epic Games Launcher | B1 to B4 | pak-1 P1, iMean-iZac 2026-12-22 |
-| Visual Studio | ***Community 2022*** (17.14 recommended), MSVC v143 14.44, Windows SDK 10.0.26100 | B1, B2, B4 | Epic's Visual Studio page for UE 5.7; 2026 is Experimental there, so not used (iMean-iZac, 2026-12-22) |
+| Visual Studio | ***Community 2022*** (17.14 recommended), MSVC v143 14.44, Windows SDK 10.0.26100 | B1, B2, B4 | Epic's Visual Studio page for UE 5.7; 2026 is Experimental there, so not used. Installed with winget, steps in the guide (iMean-iZac, 2026-12-22) |
 | Python | The editor's own, through Python Editor Script Plugin | B3 | Ships with the editor |
 | UE4SS | ***4.0.0*** (installed by UEMM) | The mod (Lua 5.4) | 2.1.1 setup; the mod's `start` line shows it every round |
 | Mods Menu and its UE4SS Bridge | Mods Menu ***1.5.0***, Bridge package ***1.5.0*** (bridge 0.3.1) | Mod rows | Last noted 2026-12-13 |

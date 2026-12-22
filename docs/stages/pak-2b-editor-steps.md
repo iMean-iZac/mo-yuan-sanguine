@@ -26,6 +26,15 @@ Check these before B1. The game side (game build, UE4SS, Mods Menu, watch-log) i
 | .NET | Nothing to install | The engine brings its own .NET for its build tool. Epic lists .NET 10.0 only for Visual Studio 2026. |
 | Python | Nothing to install | B3 uses the editor's own Python, through the ***Python Editor Script Plugin*** that ships with 5.7.4. |
 
+***Getting Visual Studio Community 2022.*** Microsoft's download page offers only 2026 now. iMean-iZac installed 2022 with winget (2026-12-22):
+
+1. Right-click the Start button → ***Terminal*** (or open ***Windows PowerShell***), not as administrator. Any folder works.
+2. Run `winget install -e --id Microsoft.VisualStudio.2022.Community`. The first time, winget may ask you to accept its source terms: type `Y`. Click Yes when Windows asks for admin rights.
+3. Wait for `Successfully installed`. It installs Visual Studio 2022 with no workloads.
+4. Open ***Visual Studio Installer*** from the Start menu → ***Modify*** on Visual Studio 2022 → tick the two workloads in the table. Under Installation details, check that the MSVC v143 14.44 build tools and Windows SDK 10.0.26100 are ticked → Modify.
+
+Don't use the old `aka.ms/vs/17/release` link: Unreal forum users report that it installs 2026 now.
+
 If Visual Studio 2026 is still installed next to 2022, B1 step 2 below makes the editor open 2022.
 
 ## What is in the zip
