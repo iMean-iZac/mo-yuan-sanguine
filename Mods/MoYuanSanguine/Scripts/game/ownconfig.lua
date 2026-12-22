@@ -205,36 +205,40 @@ function M.status()
 end
 
 -- pak-1: one CurveFloat cooked by iMean-iZac into Content\Paks\~mods (MoYuanSanguine_P.pak/.ucas/.utoc).
-local PAK_TEST = { label = "pak test asset", paths = { "/Game/Mods/MoYuanSanguine/MYS_PakTest.MYS_PakTest" } }
+-- Assets in our own pak (pak-1 test curve, pak-2 config), looked up by Probe key+F7 (test builds).
+M.PAK_CONFIG = "/Game/Mods/MoYuanSanguine/Weapon_Hun_MoYuanSanguine.Weapon_Hun_MoYuanSanguine"
+local PAK_ASSETS = {
+    { label = "pak test asset", path = "/Game/Mods/MoYuanSanguine/MYS_PakTest.MYS_PakTest" },
+    { label = "pak config", path = M.PAK_CONFIG },
+}
 
---- pak-1: whether the test asset of our own pak is found (read only). r2 (run 1 found nothing) also tries the
---- package path alone and the engine's own soft-path load, and logs each way, to tell "not mounted" from
---- "mounted but not loadable".
-function M.pakTest()
-    try("pak test asset", function()
-        local obj, how = probe.findConfig(PAK_TEST)
-        local ways = { "find/LoadAsset " .. (obj and how or "nil") }
-        if not obj then
-            local okP, pkg = pcall(LoadAsset, "/Game/Mods/MoYuanSanguine/MYS_PakTest")
-            ways[#ways + 1] = "LoadAsset package " .. ((okP and valid(pkg)) and "ok" or tostring(okP and "nil" or pkg))
-            if okP and valid(pkg) then obj, how = pkg, "package path" end
-        end
-        if not obj then
-            local lib = StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
-            local okS, res = pcall(function()
-                local sp = lib:MakeSoftObjectPath(PAK_TEST.paths[1])
-                return lib:LoadAsset_Blocking(lib:Conv_SoftObjPathToSoftObjRef(sp))
-            end)
-            ways[#ways + 1] = "LoadAsset_Blocking " .. ((okS and valid(res)) and "ok" or tostring(okS and "nil" or res))
-            if okS and valid(res) then obj, how = res, "LoadAsset_Blocking" end
-        end
-        weaponsLog.info("pak test ways · " .. table.concat(ways, " · "))
-        weaponsLog.info(obj and ("pak test asset found · " .. str(obj:GetClass():GetFName()) .. " · " .. how)
-            or ("pak test asset not found · " .. PAK_TEST.paths[1]))
-    end, "weapons")
+--- Loads an asset of our pak. UE4SS's own lookups miss our pak's packages (pak-1 run 2), the engine's
+--- LoadAsset_Blocking finds them. Returns obj or nil, how it was found, and the ways tried (for the log).
+function M.loadPak(path)
+    local obj, how = probe.findConfig({ label = path, paths = { path } })
+    local ways = { "find/LoadAsset " .. (obj and how or "nil") }
+    if not obj then
+        local lib = StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
+        local okS, res = pcall(function()
+            return lib:LoadAsset_Blocking(lib:Conv_SoftObjPathToSoftObjRef(lib:MakeSoftObjectPath(path)))
+        end)
+        ways[#ways + 1] = "LoadAsset_Blocking " .. ((okS and valid(res)) and "ok" or tostring(okS and "nil" or res))
+        if okS and valid(res) then obj, how = res, "LoadAsset_Blocking" end
+    end
+    return obj, how, ways
 end
 
---- B4: the copy's multiplier maps (read only), with the ways tried.
+function M.pakTest()
+    for _, a in ipairs(PAK_ASSETS) do
+        try(a.label, function()
+            local obj, how, ways = M.loadPak(a.path)
+            weaponsLog.info(a.label .. " ways · " .. table.concat(ways, " · "))
+            weaponsLog.info(obj and (a.label .. " found · " .. str(obj:GetClass():GetFName()) .. " · " .. how)
+                or (a.label .. " not found · " .. a.path))
+        end, "weapons")
+    end
+end
+
 function M.multipliers()
     if not valid(copy) then
         weaponsLog.info("config copy multipliers · no copy · skipped")
