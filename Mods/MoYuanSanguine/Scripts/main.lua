@@ -97,6 +97,8 @@ if TEST then
     -- 2.1.9a Probe: Own weapon config, Test rows (in-memory writes, undone by a Relaunch).
     events.on("MakeConfigCopy", ownconfig.makeCopy)
     events.on("LinkConfigCopy", ownconfig.link)
+    -- pak-2c: the same row link, to the config of our own pak (in memory, undone by a Relaunch).
+    events.on("LinkPakConfig", ownconfig.linkPak)
 end
 
 -- 2.1.7b: the player rows. A change re-checks the Steam consent (2.1.7a P3).

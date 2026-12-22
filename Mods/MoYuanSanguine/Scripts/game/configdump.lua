@@ -15,7 +15,7 @@ local str, valid, try = ue.str, ue.valid, ue.try
 
 local M = {}
 
-local MAX_DEPTH = 6 -- structs in arrays in structs...: deeper than this is written as text only
+local MAX_DEPTH = 12 -- structs in arrays in structs...: deeper is text only (6 cut the Trails tags, pak-2b G5)
 
 local function kind(prop)
     return (str(prop:GetClass():GetFName()):gsub("Property$", ""))
@@ -148,7 +148,7 @@ local function dump(obj, how, file)
         class = okS and super or nil
     end
     local doc = { object = objectInfo(obj), found = how, classes = classChain(obj),
-        types = types, fields = fields, dumpedBy = "MoYuanSanguine pak-2b" }
+        types = types, fields = fields, dumpedBy = "MoYuanSanguine pak-2c" }
     local path = probe.configPath():gsub("[^/]*$", "") .. file
     local f, err = io.open(path, "w")
     if not f then

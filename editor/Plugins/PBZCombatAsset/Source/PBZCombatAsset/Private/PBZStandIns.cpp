@@ -26,7 +26,8 @@ FString UMYS_PakTools::GetFieldText(UObject* Object, FName FieldName)
 	FString Text;
 	if (const FProperty* Field = Object ? Object->GetClass()->FindPropertyByName(FieldName) : nullptr)
 	{
-		Field->ExportText_InContainer(0, Text, Object, nullptr, Object, PPF_None);
+		// Object as its own delta: values equal to the default print too (pak-2b finding E3).
+		Field->ExportText_InContainer(0, Text, Object, Object, Object, PPF_None);
 	}
 	return Text;
 }

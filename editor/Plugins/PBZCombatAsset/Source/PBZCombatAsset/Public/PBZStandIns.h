@@ -327,7 +327,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "MoYuanSanguine")
 	static bool SetFieldFromText(UObject* Object, FName FieldName, const FString& Text);
 
-	/** One field in Unreal's text form, or an empty text when the field does not exist. */
+	/** One field in Unreal's text form, defaults included, or an empty text when the field does not exist. */
 	UFUNCTION(BlueprintCallable, Category = "MoYuanSanguine")
 	static FString GetFieldText(UObject* Object, FName FieldName);
 
