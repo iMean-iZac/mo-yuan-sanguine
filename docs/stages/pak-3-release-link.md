@@ -1,6 +1,6 @@
 # Stage pak-3: Release link
 
-**Type:** Feature · **Status:** Plan validated (iMean-iZac ✅, 2026-12-22 20:41 UTC); r1 built (release-shaped zip); run 1 sent 2026-12-22 (P-00, P-2 to P-4 pass, P-1 to confirm: a save load undoes the link and the mod links again, [results](../testing/results/2026-12-22-pak-3-run1.md), [findings](../findings/pak-3-release-link.md)) · **Branch:** `claude/pak-own-weapon`, from `develop` · **Depends on:** [pak-2 Weapon config in our pak](pak-2-weapon-config-pak.md) (done, merged in `develop`, PR 23) · **Build:** release-shaped zip `mo-yuan-sanguine-1.0.0-release-shaped-pak-3.r1.zip` (release build: no test rows, no Probe keys, info log)
+**Type:** Feature · **Status:** ***pak-3 done*** · Plan validated (iMean-iZac ✅, 2026-12-22 20:41 UTC); r1 built (release-shaped zip); ***run 1 passed*** 2026-12-22 (P-1 a pass with finding F2, confirmed by iMean-iZac ✅ 21:02 UTC: a save load undoes the link and the mod links again, [results](../testing/results/2026-12-22-pak-3-run1.md), [findings](../findings/pak-3-release-link.md)) · **Branch:** `claude/pak-own-weapon`, from `develop` · **Depends on:** [pak-2 Weapon config in our pak](pak-2-weapon-config-pak.md) (done, merged in `develop`, PR 23) · **Build:** release-shaped zip `mo-yuan-sanguine-1.0.0-release-shaped-pak-3.r1.zip` (release build: no test rows, no Probe keys, info log)
 
 ## Goal
 
