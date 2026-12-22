@@ -112,10 +112,10 @@ def tokens(s):
 
 def scalar(t):
     kind, w = t
+    if "'" in w:  # Class'/Path.Obj': bare at the top, in quotes inside lists and structs (C2 run 1)
+        return w.split("'")[1].strip('"')
     if kind == "s":
         return w
-    if "'" in w:
-        return w.split("'")[1].strip('"')
     if w in ("True", "False"):
         return w == "True"
     try:
@@ -360,6 +360,8 @@ def self_check():
     assert sum(1 for c in refs.values() if c != "Class") == 71, len(refs)
     got = canon(parse('(A=(TagName="X"),B=,C=BlueprintGeneratedClass\'"/P/Q.Q_C"\',D=1.620000)'))
     assert got == {"A": "x", "C": "/p/q.q_c", "D": 1.62}, got
+    got = canon(parse('("/Script/Engine.BlueprintGeneratedClass\'/P/Q.Q_C\'",(M="/Script/Engine.SkeletalMesh\'/H/S.S\'"))'))
+    assert got == ["/p/q.q_c", {"M": "/h/s.s"}], got
     print("make_full_config self-check ok · %d fields · %d addresses" % (len(fields), len(refs)))
 
 
