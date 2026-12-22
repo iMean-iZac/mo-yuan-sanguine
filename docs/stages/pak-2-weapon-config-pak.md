@@ -1,6 +1,6 @@
 # Stage pak-2: Weapon config in our pak
 
-**Type:** Probe · **Status:** pak-2a done (D-1 and D-2 passed, 2026-12-22, [findings](../findings/pak-2a-weapon-config-class.md)); arrays choice A All in the pak (iMean-iZac, 2026-12-22); pak-2b plan validated (iMean-iZac ✅, 2026-12-22 14:09 UTC); pak-2b r1 built; ***pak-2b done*** (run 1 passed, 2026-12-22, [results](../testing/results/2026-12-22-pak-2b-run1.md), [findings](../findings/pak-2b-config-without-references.md), PR 22 merged); pak-2c plan validated (iMean-iZac ✅, 2026-12-22 18:59 UTC); pak-2c r1 built · **Branch:** `claude/pak-own-weapon`, from `develop` · **Depends on:** [pak-1 Own weapon pak](pak-1-own-weapon-pak.md) (merged in `develop`, PR 21) · **Build tags:** `1.0.0+stage-pak-2a.r1` (pak-2a), `1.0.0+stage-pak-2b.r1` (pak-2b, first build), `1.0.0+stage-pak-2c.r1` (pak-2c, first build)
+**Type:** Probe · **Status:** pak-2a done (D-1 and D-2 passed, 2026-12-22, [findings](../findings/pak-2a-weapon-config-class.md)); arrays choice A All in the pak (iMean-iZac, 2026-12-22); pak-2b plan validated (iMean-iZac ✅, 2026-12-22 14:09 UTC); pak-2b r1 built; ***pak-2b done*** (run 1 passed, 2026-12-22, [results](../testing/results/2026-12-22-pak-2b-run1.md), [findings](../findings/pak-2b-config-without-references.md), PR 22 merged); pak-2c plan validated (iMean-iZac ✅, 2026-12-22 18:59 UTC); pak-2c r1 built; ***C0 done*** (dump 2026-12-22 19:10 UTC); 2c-3 to 2c-5 built, waiting for C1 to C3 · **Branch:** `claude/pak-own-weapon`, from `develop` · **Depends on:** [pak-1 Own weapon pak](pak-1-own-weapon-pak.md) (merged in `develop`, PR 21) · **Build tags:** `1.0.0+stage-pak-2a.r1` (pak-2a), `1.0.0+stage-pak-2b.r1` (pak-2b, first build), `1.0.0+stage-pak-2c.r1` (pak-2c, first build)
 
 ## Goal
 
@@ -155,6 +155,14 @@ flowchart LR
 | C1 Build | Copy `editor/Plugins`, `editor/Config` and `editor/Python` into `C:\UnrealEngine\ProjectPBZ` again, build ***Development Editor*** in Visual Studio Community 2022 (the C++ changed), open the editor. | My step guide. | iMean-iZac |
 | C2 Script | Tools → Execute Python Script → `make_full_config.py`. Its last line says how many stand-ins and fields it made, and lists any field that `differs`. | My step guide. | iMean-iZac |
 | C3 Package | As pak-2b B4 (chunk 1 → `MoYuanSanguine_P.*`). Attach `MoYuanSanguine_P.utoc`; I list its packages before it goes into `~mods`: still exactly our config and the pak-1 test curve, ***no stand-in***. | My step guide. | iMean-iZac |
+
+***C0 result (iMean-iZac's dumps, 2026-12-22 19:10 UTC, test build `1.0.0+stage-pak-2c.r1`):***
+
+- Every PrlgS value is readable, the `Trails` tags included: the trail rules of `Weapon.Trail.Normal.A` and `.B` ignore or require `CharacterState.AbilityState.HeiMoShang.Buff` (the buffed trails). Copied as `editor/Python/prlgs_values.json`.
+- The values hold ***74 addresses***: the ***71 placeholders*** the script makes (55 ability Blueprints, the weapon actor Blueprint, the soft collision config, 2 input bindings, 2 input actions, the scabbard mesh, 5 Wwise sound events, 4 Niagara trail systems), the native passive `GA_HeiMoShang_RebornPassive` (already a C++ stand-in), and two fields ***left on the class default***: `NativeClass` (Unreal sets it) and `TriggerDeviceProperty` (the class-default dump shows the game's default is PrlgS's `DP_Resistance_HasBullet_Ultimate`, so the game keeps it, pak-2b finding G3).
+- The values use ***20 gameplay tags*** (pak-2b's tags file had 6). The game spells one root two ways (`HitReact.AttackType...`, `Hitreact.Material...`); Unreal compares tag names without case.
+- `Deflect Attack Types`: the game's default is `Hitreact.AttackType.Physical.Slash.Default` ×3, PrlgS has `HitReact.AttackType.Physical.Slash.TangBlade.Player` ×3: our config sets PrlgS's (pak-2b finding G4).
+- ***Assumed, not checked:*** the editor's text form of each field is read the way the script writes it. The script's read-back (C2) checks it in the editor; the C-2 dump checks it in the game.
 
 | Case | Steps | Pass |
 | :--- | :--- | :--- |

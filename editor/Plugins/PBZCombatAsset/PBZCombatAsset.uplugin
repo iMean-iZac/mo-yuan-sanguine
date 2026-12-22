@@ -1,7 +1,7 @@
 {
 	"FileVersion": 3,
 	"Version": 1,
-	"VersionName": "pak-2b",
+	"VersionName": "pak-2c",
 	"FriendlyName": "PBZCombatAsset (Mo Yuan Sanguine stand-ins)",
 	"Description": "Editor-project stand-ins for the game's PBZCombatAsset plugin, so our weapon config can be saved. Never cooked into the mod's pak.",
 	"Category": "MoYuanSanguine",

@@ -1,0 +1,1138 @@
+{
+  "classes": [
+    "BlueprintGeneratedClass /PBZCombatAsset/Prototypes/Config/PBZ_MainWeaponConfig.PBZ_MainWeaponConfig_C",
+    "Class /Script/PBZCombatAsset.PBZ_WeaponConfigBase",
+    "Class /Script/Engine.PrimaryDataAsset",
+    "Class /Script/Engine.DataAsset",
+    "Class /Script/CoreUObject.Object"
+  ],
+  "dumpedBy": "MoYuanSanguine pak-2c",
+  "fields": {
+    "Ability Break Endure Levels": [],
+    "Attack Type Mapping": [],
+    "Change Armed Ability": {
+      "class": "LegoAbilityBlueprintGeneratedClass",
+      "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/TangBlade/Default/GA_Hun_Tang_ChangeArmed.GA_Hun_Tang_ChangeArmed_C"
+    },
+    "Change Weapon Abilities": [
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/GA_Hun_HeiMoShang_SWT.GA_Hun_HeiMoShang_SWT_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/Prototypes/Abilities/BP_SwitchAttack_DefaultAir.BP_SwitchAttack_DefaultAir_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/Prototypes/Abilities/BP_SwitchAttack_Default.BP_SwitchAttack_Default_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/Prototypes/Abilities/BP_SwitchAttack_DefaultDash.BP_SwitchAttack_DefaultDash_C"
+      }
+    ],
+    "Change Weapon Cooldown": 15,
+    "Deflect Attach Sockets": [
+      "hand_r"
+    ],
+    "Deflect Attack Types": [
+      {
+        "key": -1,
+        "value": {
+          "$struct": "GameplayTag",
+          "TagName": "HitReact.AttackType.Physical.Slash.TangBlade.Player"
+        }
+      },
+      {
+        "key": 1,
+        "value": {
+          "$struct": "GameplayTag",
+          "TagName": "HitReact.AttackType.Physical.Slash.TangBlade.Player"
+        }
+      },
+      {
+        "key": 0,
+        "value": {
+          "$struct": "GameplayTag",
+          "TagName": "HitReact.AttackType.Physical.Slash.TangBlade.Player"
+        }
+      }
+    ],
+    "Deflect Materials": [
+      {
+        "key": -1,
+        "value": {
+          "$struct": "GameplayTag",
+          "TagName": "Hitreact.Material.Deflect.BladeDefault"
+        }
+      }
+    ],
+    "Display Data": [
+      {
+        "$struct": "WeaponDisplayData",
+        "ArmedSocket": "weapon_r_Socket",
+        "ScabbardMesh": {
+          "class": "SkeletalMesh",
+          "path": "/HuaShira/Characters/Hero/Hero_Hun/Weapon/Hun_TangBlade_Scabbard.Hun_TangBlade_Scabbard"
+        },
+        "ScabbardSocket": "Pt_TangBladeScabbard_Back_Socket",
+        "UnarmedSocket": "Pt_TangBlade_Back_Socket",
+        "WeaponClass": {
+          "class": "BlueprintGeneratedClass",
+          "path": "/PBZCombatAsset/ActorData/Players/Hun/Weapon/HeiMoShang/BP_Weapon_Hun_HeiMoShang_Prologue.BP_Weapon_Hun_HeiMoShang_Prologue_C"
+        }
+      }
+    ],
+    "Equip Abilities": [
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/GA_Hun_HeiMoShang_A_Draw.GA_Hun_HeiMoShang_A_Draw_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/GA_Hun_HeiMoShang_A.GA_Hun_HeiMoShang_A_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/GA_Hun_HeiMoShang_AA.GA_Hun_HeiMoShang_AA_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/GA_Hun_HeiMoShang_AAA.GA_Hun_HeiMoShang_AAA_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/GA_Hun_HeiMoShang_AAAA.GA_Hun_HeiMoShang_AAAA_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/GA_Hun_HeiMoShang_AAAAA.GA_Hun_HeiMoShang_AAAAA_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/GA_Hun_HeiMoShang_B_Draw.GA_Hun_HeiMoShang_B_Draw_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/GA_Hun_HeiMoShang_B.GA_Hun_HeiMoShang_B_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/GA_Hun_HeiMoShang_BB.GA_Hun_HeiMoShang_BB_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/GA_Hun_HeiMoShang_BBB.GA_Hun_HeiMoShang_BBB_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/TangBlade/Default/Air/GA_Hun_Tang_Air_A_Draw.GA_Hun_Tang_Air_A_Draw_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/TangBlade/Default/Air/GA_Hun_Tang_Air_A.GA_Hun_Tang_Air_A_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/TangBlade/Default/Air/GA_Hun_Tang_Air_B_Draw.GA_Hun_Tang_Air_B_Draw_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/TangBlade/Default/Air/GA_Hun_Tang_Air_B.GA_Hun_Tang_Air_B_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/GA_Hun_HeiMoShang_A_DashDraw.GA_Hun_HeiMoShang_A_DashDraw_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/GA_Hun_HeiMoShang_A_Dash.GA_Hun_HeiMoShang_A_Dash_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/GA_Hun_HeiMoShang_B_DashDraw.GA_Hun_HeiMoShang_B_DashDraw_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/GA_Hun_HeiMoShang_B_Dash.GA_Hun_HeiMoShang_B_Dash_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/GA_Hun_HeiMoShang_AAAB.GA_Hun_HeiMoShang_AAAB_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/GA_Hun_HeiMoShang_AAABB.GA_Hun_HeiMoShang_AAABB_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/GA_Hun_HeiMoShang_AB.GA_Hun_HeiMoShang_AB_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/GA_Hun_HeiMoShang_ABB.GA_Hun_HeiMoShang_ABB_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/GA_Hun_HeiMoShang_AAB.GA_Hun_HeiMoShang_AAB_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/GA_Hun_HeiMoShang_AABB.GA_Hun_HeiMoShang_AABB_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/TangBlade/GA_Hun_Tang_Stance.GA_Hun_Tang_Stance_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/TangBlade/GA_Hun_AdvancedDash_Tang.GA_Hun_AdvancedDash_Tang_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/GA_Hun_HeiMoShang_C1.GA_Hun_HeiMoShang_C1_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/TangBlade/ExE/GA_SimpleExecution_Tang.GA_SimpleExecution_Tang_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/TangBlade/Default/GA_Hun_Tang_A_Snap.GA_Hun_Tang_A_Snap_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/TangBlade/Default/GA_Hun_Tang_B_Snap.GA_Hun_Tang_B_Snap_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/Prototypes/Abilities/BP_SwitchAttack_DefaultUI.BP_SwitchAttack_DefaultUI_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/TangBlade/GA_Hun_Tang_PerfectDodge.GA_Hun_Tang_PerfectDodge_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/TangBlade/GA_Hun_Tang_HoldDeflect.GA_Hun_Tang_HoldDeflect_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/TangBlade/GA_Hun_SpecialDash_Tang.GA_Hun_SpecialDash_Tang_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/TangBlade/GA_Hun_AdvancedDash_Continuous_02_Tang.GA_Hun_AdvancedDash_Continuous_02_Tang_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/TangBlade/GA_Hun_AdvancedDash_Continuous_03_Tang.GA_Hun_AdvancedDash_Continuous_03_Tang_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Mobs/054_ZuoShang/Ability/Abilities/GA_Hun_BDEx_ZuoShang_CA_02_Fixed.GA_Hun_BDEx_ZuoShang_CA_02_Fixed_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/GA_Hun_HeiMoShang_AAAAAA.GA_Hun_HeiMoShang_AAAAAA_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/GA_Hun_HeiMoShang_BBBB.GA_Hun_HeiMoShang_BBBB_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/GA_Hun_HeiMoShang_AAAAAB.GA_Hun_HeiMoShang_AAAAAB_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/GA_Hun_HeiMoShang_AAAAABB.GA_Hun_HeiMoShang_AAAAABB_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/GA_Hun_HeiMoShang_AAAAB_Alt.GA_Hun_HeiMoShang_AAAAB_Alt_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/TangBlade/Default/GA_Hun_Tang_Buff.GA_Hun_Tang_Buff_C"
+      },
+      {
+        "class": "LegoAbilityBlueprintGeneratedClass",
+        "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/GA_Hun_HeiMoShang_Reborn.GA_Hun_HeiMoShang_Reborn_C"
+      }
+    ],
+    "Equip Effects": [],
+    "Equip Passive Abilities": [
+      {
+        "class": "Class",
+        "path": "/Script/PBZCombatAsset.GA_HeiMoShang_RebornPassive"
+      }
+    ],
+    "ExecutionAnims": [
+      {
+        "$struct": "PBZExecutionAnimEntry",
+        "Channel": "Execution",
+        "ContinuousExecutionTargetingType": {
+          "$struct": "GameplayTag",
+          "TagName": "None"
+        },
+        "ExecutedAbility": {
+          "class": "LegoAbilityBlueprintGeneratedClass",
+          "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/ExE/GA_Hun_BEd_HeiMoShang_M_01.GA_Hun_BEd_HeiMoShang_M_01_C"
+        },
+        "ExecutionAbility": {
+          "class": "LegoAbilityBlueprintGeneratedClass",
+          "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/ExE/GA_Hun_BEx_HeiMoShang_M_01.GA_Hun_BEx_HeiMoShang_M_01_C"
+        },
+        "ExecutionType": {
+          "$struct": "GameplayTag",
+          "TagName": "Execution.Type.Combat"
+        },
+        "ExecutorIgnoredTags": {
+          "$struct": "GameplayTagContainer",
+          "GameplayTags": [],
+          "ParentTags": []
+        },
+        "ExecutorRequiredTags": {
+          "$struct": "GameplayTagContainer",
+          "GameplayTags": [],
+          "ParentTags": []
+        },
+        "TargetIgnoredTags": {
+          "$struct": "GameplayTagContainer",
+          "GameplayTags": [],
+          "ParentTags": []
+        },
+        "TargetRequiredTags": {
+          "$struct": "GameplayTagContainer",
+          "GameplayTags": [],
+          "ParentTags": []
+        },
+        "bRequiresEquippedWeapon": true,
+        "bRequiresNavigation": false
+      },
+      {
+        "$struct": "PBZExecutionAnimEntry",
+        "Channel": "Execution",
+        "ContinuousExecutionTargetingType": {
+          "$struct": "GameplayTag",
+          "TagName": "None"
+        },
+        "ExecutedAbility": {
+          "class": "LegoAbilityBlueprintGeneratedClass",
+          "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/ExE/GA_Hun_BEd_HeiMoShang_M_02.GA_Hun_BEd_HeiMoShang_M_02_C"
+        },
+        "ExecutionAbility": {
+          "class": "LegoAbilityBlueprintGeneratedClass",
+          "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/ExE/GA_Hun_BEx_HeiMoShang_M_02.GA_Hun_BEx_HeiMoShang_M_02_C"
+        },
+        "ExecutionType": {
+          "$struct": "GameplayTag",
+          "TagName": "Execution.Type.Combat"
+        },
+        "ExecutorIgnoredTags": {
+          "$struct": "GameplayTagContainer",
+          "GameplayTags": [],
+          "ParentTags": []
+        },
+        "ExecutorRequiredTags": {
+          "$struct": "GameplayTagContainer",
+          "GameplayTags": [],
+          "ParentTags": []
+        },
+        "TargetIgnoredTags": {
+          "$struct": "GameplayTagContainer",
+          "GameplayTags": [],
+          "ParentTags": []
+        },
+        "TargetRequiredTags": {
+          "$struct": "GameplayTagContainer",
+          "GameplayTags": [],
+          "ParentTags": []
+        },
+        "bRequiresEquippedWeapon": true,
+        "bRequiresNavigation": false
+      },
+      {
+        "$struct": "PBZExecutionAnimEntry",
+        "Channel": "Execution",
+        "ContinuousExecutionTargetingType": {
+          "$struct": "GameplayTag",
+          "TagName": "None"
+        },
+        "ExecutedAbility": {
+          "class": "LegoAbilityBlueprintGeneratedClass",
+          "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/ExE/GA_Hun_BEd_HeiMoShang_M_04.GA_Hun_BEd_HeiMoShang_M_04_C"
+        },
+        "ExecutionAbility": {
+          "class": "LegoAbilityBlueprintGeneratedClass",
+          "path": "/PBZCombatAsset/ActorData/Players/Hun/Abilities/HeiMoShang/ExE/GA_Hun_BEx_HeiMoShang_M_04.GA_Hun_BEx_HeiMoShang_M_04_C"
+        },
+        "ExecutionType": {
+          "$struct": "GameplayTag",
+          "TagName": "Execution.Type.Combat"
+        },
+        "ExecutorIgnoredTags": {
+          "$struct": "GameplayTagContainer",
+          "GameplayTags": [],
+          "ParentTags": []
+        },
+        "ExecutorRequiredTags": {
+          "$struct": "GameplayTagContainer",
+          "GameplayTags": [],
+          "ParentTags": []
+        },
+        "TargetIgnoredTags": {
+          "$struct": "GameplayTagContainer",
+          "GameplayTags": [],
+          "ParentTags": []
+        },
+        "TargetRequiredTags": {
+          "$struct": "GameplayTagContainer",
+          "GameplayTags": [],
+          "ParentTags": []
+        },
+        "bRequiresEquippedWeapon": true,
+        "bRequiresNavigation": false
+      }
+    ],
+    "ExecutionConditions": [],
+    "Linked Anim Layers": [],
+    "NativeClass": {
+      "class": "BlueprintGeneratedClass",
+      "path": "/PBZCombatAsset/Prototypes/Config/PBZ_MainWeaponConfig.PBZ_MainWeaponConfig_C"
+    },
+    "Owning Abilities": [],
+    "Owning Effects": [],
+    "Owning Passive Abilities": [],
+    "QualityMultiplier": 1,
+    "ShachiQualityMultiplier": 1,
+    "SoftCollisionConfig": {
+      "class": "WeaponSoftCollisionConfig",
+      "path": "/PBZCombatAsset/Config/WeaponSoftCollisionConfig/Hun/WSC_Hun_General_SingleHanded.WSC_Hun_General_SingleHanded"
+    },
+    "Sounds": [
+      {
+        "key": {
+          "$struct": "GameplayTag",
+          "TagName": "Weapon.Sound.Stab.Heavy"
+        },
+        "value": {
+          "$struct": "WeaponSoundData",
+          "FromAvatar_27_2709188D4E3088B1B9E9779CF5DA45E4": false,
+          "Offset_24_95CB853A4102748D10046CBD0FAF13D1": 0,
+          "Sound_21_D6348F8E4FAA4263E62C63AFE8750487": {
+            "class": "AkAudioEvent",
+            "path": "/Game/Wwise/Events/SFX/Combat/Special/Hero_Special/Hun/Common/Wave_Stab_BaDao/SFX_Combat_Hun_TangBlade_Stab_Heavy.SFX_Combat_Hun_TangBlade_Stab_Heavy"
+          },
+          "TagRequirementTrails_31_E781604847E91F20FB878ABE7687BB2F": [],
+          "WeaponIndex_17_52CE167941DD121BDE2F74AA7C6933B5": 0
+        }
+      },
+      {
+        "key": {
+          "$struct": "GameplayTag",
+          "TagName": "Weapon.Sound.Stab.Light"
+        },
+        "value": {
+          "$struct": "WeaponSoundData",
+          "FromAvatar_27_2709188D4E3088B1B9E9779CF5DA45E4": false,
+          "Offset_24_95CB853A4102748D10046CBD0FAF13D1": 0,
+          "Sound_21_D6348F8E4FAA4263E62C63AFE8750487": {
+            "class": "AkAudioEvent",
+            "path": "/Game/Wwise/Events/SFX/Combat/Special/Hero_Special/Hun/Common/Wave_Stab_BaDao/SFX_Combat_Hun_TangBlade_Stab_Light.SFX_Combat_Hun_TangBlade_Stab_Light"
+          },
+          "TagRequirementTrails_31_E781604847E91F20FB878ABE7687BB2F": [],
+          "WeaponIndex_17_52CE167941DD121BDE2F74AA7C6933B5": 0
+        }
+      },
+      {
+        "key": {
+          "$struct": "GameplayTag",
+          "TagName": "Weapon.Sound.Wave.Heavy"
+        },
+        "value": {
+          "$struct": "WeaponSoundData",
+          "FromAvatar_27_2709188D4E3088B1B9E9779CF5DA45E4": false,
+          "Offset_24_95CB853A4102748D10046CBD0FAF13D1": 0,
+          "Sound_21_D6348F8E4FAA4263E62C63AFE8750487": {
+            "class": "AkAudioEvent",
+            "path": "/Game/Wwise/Events/SFX/Combat/Special/Hero_Special/Hun/Common/Wave_Stab_BaDao/SFX_Combat_Hun_TangBlade_Wave_Heavy.SFX_Combat_Hun_TangBlade_Wave_Heavy"
+          },
+          "TagRequirementTrails_31_E781604847E91F20FB878ABE7687BB2F": [],
+          "WeaponIndex_17_52CE167941DD121BDE2F74AA7C6933B5": 0
+        }
+      },
+      {
+        "key": {
+          "$struct": "GameplayTag",
+          "TagName": "Weapon.Sound.Wave.Light"
+        },
+        "value": {
+          "$struct": "WeaponSoundData",
+          "FromAvatar_27_2709188D4E3088B1B9E9779CF5DA45E4": false,
+          "Offset_24_95CB853A4102748D10046CBD0FAF13D1": 0,
+          "Sound_21_D6348F8E4FAA4263E62C63AFE8750487": {
+            "class": "AkAudioEvent",
+            "path": "/Game/Wwise/Events/SFX/Combat/Special/Hero_Special/Hun/Common/Wave_Stab_BaDao/SFX_Combat_Hun_TangBlade_Wave_Light.SFX_Combat_Hun_TangBlade_Wave_Light"
+          },
+          "TagRequirementTrails_31_E781604847E91F20FB878ABE7687BB2F": [],
+          "WeaponIndex_17_52CE167941DD121BDE2F74AA7C6933B5": 0
+        }
+      },
+      {
+        "key": {
+          "$struct": "GameplayTag",
+          "TagName": "Weapon.Sound.Unarm.HeiMoShang"
+        },
+        "value": {
+          "$struct": "WeaponSoundData",
+          "FromAvatar_27_2709188D4E3088B1B9E9779CF5DA45E4": false,
+          "Offset_24_95CB853A4102748D10046CBD0FAF13D1": 0,
+          "Sound_21_D6348F8E4FAA4263E62C63AFE8750487": {
+            "class": "AkAudioEvent",
+            "path": "/Game/Wwise/Events/SFX/Combat/Special/Hero_Special/Hun/Common/Wave_Stab_BaDao/ShouDao/SFX_Combat_Hun_TangBlade_ShouDao.SFX_Combat_Hun_TangBlade_ShouDao"
+          },
+          "TagRequirementTrails_31_E781604847E91F20FB878ABE7687BB2F": [],
+          "WeaponIndex_17_52CE167941DD121BDE2F74AA7C6933B5": 0
+        }
+      }
+    ],
+    "Trails": [
+      {
+        "key": {
+          "$struct": "GameplayTag",
+          "TagName": "Weapon.Trail.Normal.A"
+        },
+        "value": {
+          "$struct": "WeaponTrailData",
+          "NSParamBool_31_32C4A33F4F7A7BB60F7569BF232FF1AF": [],
+          "NSParamColor_34_51379282497DB7A7ED6392AEBC584B07": [],
+          "NSParamFloat_32_ADC4471F4C2A83D319556F8A8281D764": [],
+          "NSParamVector_33_F13FE1FF46F6E77DDB88F68ED90E5B9B": [],
+          "OnWeapon_11_835713DC43A5B89C575118937864B37D": true,
+          "Particle_18_D6348F8E4FAA4263E62C63AFE8750487": [],
+          "Scale_37_F42B04134D65F3CA75C7C6865622CBCA": {
+            "$struct": "Vector",
+            "X": 1,
+            "Y": 1,
+            "Z": 1
+          },
+          "Slot_13_982948C746BFFCB86A9C08921A58750C": "TrailStart2",
+          "TagRequirementTrails_43_CD5489C64481F5A69D7963BE89C06CCE": [
+            {
+              "$struct": "WeaponTagRequirementTrailData",
+              "NSParamBool_31_32C4A33F4F7A7BB60F7569BF232FF1AF": [],
+              "NSParamColor_34_51379282497DB7A7ED6392AEBC584B07": [],
+              "NSParamFloat_32_ADC4471F4C2A83D319556F8A8281D764": [],
+              "NSParamVector_33_F13FE1FF46F6E77DDB88F68ED90E5B9B": [],
+              "OnWeapon_11_835713DC43A5B89C575118937864B37D": true,
+              "Particle_18_D6348F8E4FAA4263E62C63AFE8750487": {
+                "class": "NiagaraSystem",
+                "path": "/PBZVFXPack/VFX/BattleFX/MoYuan/NS_MoYuan_Trail_Basic_001.NS_MoYuan_Trail_Basic_001"
+              },
+              "Scale_37_F42B04134D65F3CA75C7C6865622CBCA": {
+                "$struct": "Vector",
+                "X": 1,
+                "Y": 1,
+                "Z": 1
+              },
+              "Slot_13_982948C746BFFCB86A9C08921A58750C": "TrailStart2",
+              "TagRequirements_43_CD5489C64481F5A69D7963BE89C06CCE": {
+                "$struct": "GameplayTagRequirements",
+                "IgnoreTags": {
+                  "$struct": "GameplayTagContainer",
+                  "GameplayTags": [
+                    {
+                      "$struct": "GameplayTag",
+                      "TagName": "CharacterState.AbilityState.HeiMoShang.Buff"
+                    }
+                  ],
+                  "ParentTags": [
+                    {
+                      "$struct": "GameplayTag",
+                      "TagName": "CharacterState.AbilityState.HeiMoShang"
+                    },
+                    {
+                      "$struct": "GameplayTag",
+                      "TagName": "CharacterState.AbilityState"
+                    },
+                    {
+                      "$struct": "GameplayTag",
+                      "TagName": "CharacterState"
+                    }
+                  ]
+                },
+                "RequireTags": {
+                  "$struct": "GameplayTagContainer",
+                  "GameplayTags": [],
+                  "ParentTags": []
+                },
+                "TagQuery": {
+                  "$struct": "GameplayTagQuery",
+                  "AutoDescription": "",
+                  "QueryTokenStream": [],
+                  "TagDictionary": [],
+                  "TokenStreamVersion": 0,
+                  "UserDescription": ""
+                }
+              },
+              "WeaponIndex_17_52CE167941DD121BDE2F74AA7C6933B5": 0
+            },
+            {
+              "$struct": "WeaponTagRequirementTrailData",
+              "NSParamBool_31_32C4A33F4F7A7BB60F7569BF232FF1AF": [],
+              "NSParamColor_34_51379282497DB7A7ED6392AEBC584B07": [],
+              "NSParamFloat_32_ADC4471F4C2A83D319556F8A8281D764": [],
+              "NSParamVector_33_F13FE1FF46F6E77DDB88F68ED90E5B9B": [],
+              "OnWeapon_11_835713DC43A5B89C575118937864B37D": true,
+              "Particle_18_D6348F8E4FAA4263E62C63AFE8750487": {
+                "class": "NiagaraSystem",
+                "path": "/PBZVFXPack/VFX/BattleFX/MoYuan/NS_MoYuan_Trail_Charged_001.NS_MoYuan_Trail_Charged_001"
+              },
+              "Scale_37_F42B04134D65F3CA75C7C6865622CBCA": {
+                "$struct": "Vector",
+                "X": 1,
+                "Y": 1,
+                "Z": 1
+              },
+              "Slot_13_982948C746BFFCB86A9C08921A58750C": "TrailStart2",
+              "TagRequirements_43_CD5489C64481F5A69D7963BE89C06CCE": {
+                "$struct": "GameplayTagRequirements",
+                "IgnoreTags": {
+                  "$struct": "GameplayTagContainer",
+                  "GameplayTags": [],
+                  "ParentTags": []
+                },
+                "RequireTags": {
+                  "$struct": "GameplayTagContainer",
+                  "GameplayTags": [
+                    {
+                      "$struct": "GameplayTag",
+                      "TagName": "CharacterState.AbilityState.HeiMoShang.Buff"
+                    }
+                  ],
+                  "ParentTags": [
+                    {
+                      "$struct": "GameplayTag",
+                      "TagName": "CharacterState.AbilityState.HeiMoShang"
+                    },
+                    {
+                      "$struct": "GameplayTag",
+                      "TagName": "CharacterState.AbilityState"
+                    },
+                    {
+                      "$struct": "GameplayTag",
+                      "TagName": "CharacterState"
+                    }
+                  ]
+                },
+                "TagQuery": {
+                  "$struct": "GameplayTagQuery",
+                  "AutoDescription": "",
+                  "QueryTokenStream": [],
+                  "TagDictionary": [],
+                  "TokenStreamVersion": 0,
+                  "UserDescription": ""
+                }
+              },
+              "WeaponIndex_17_52CE167941DD121BDE2F74AA7C6933B5": 0
+            }
+          ],
+          "WeaponIndex_17_52CE167941DD121BDE2F74AA7C6933B5": 0
+        }
+      },
+      {
+        "key": {
+          "$struct": "GameplayTag",
+          "TagName": "Weapon.Trail.Kick.L"
+        },
+        "value": {
+          "$struct": "WeaponTrailData",
+          "NSParamBool_31_32C4A33F4F7A7BB60F7569BF232FF1AF": [],
+          "NSParamColor_34_51379282497DB7A7ED6392AEBC584B07": [],
+          "NSParamFloat_32_ADC4471F4C2A83D319556F8A8281D764": [],
+          "NSParamVector_33_F13FE1FF46F6E77DDB88F68ED90E5B9B": [],
+          "OnWeapon_11_835713DC43A5B89C575118937864B37D": false,
+          "Particle_18_D6348F8E4FAA4263E62C63AFE8750487": {
+            "class": "NiagaraSystem",
+            "path": "/PBZVFXPack/VFX/BattleFX/Weapon/NS_TrailKick_001.NS_TrailKick_001"
+          },
+          "Scale_37_F42B04134D65F3CA75C7C6865622CBCA": {
+            "$struct": "Vector",
+            "X": 1,
+            "Y": 1,
+            "Z": 1
+          },
+          "Slot_13_982948C746BFFCB86A9C08921A58750C": "foot_l_Socket",
+          "TagRequirementTrails_43_CD5489C64481F5A69D7963BE89C06CCE": [],
+          "WeaponIndex_17_52CE167941DD121BDE2F74AA7C6933B5": 0
+        }
+      },
+      {
+        "key": {
+          "$struct": "GameplayTag",
+          "TagName": "Weapon.Trail.Normal.C"
+        },
+        "value": {
+          "$struct": "WeaponTrailData",
+          "NSParamBool_31_32C4A33F4F7A7BB60F7569BF232FF1AF": [],
+          "NSParamColor_34_51379282497DB7A7ED6392AEBC584B07": [],
+          "NSParamFloat_32_ADC4471F4C2A83D319556F8A8281D764": [],
+          "NSParamVector_33_F13FE1FF46F6E77DDB88F68ED90E5B9B": [],
+          "OnWeapon_11_835713DC43A5B89C575118937864B37D": true,
+          "Particle_18_D6348F8E4FAA4263E62C63AFE8750487": {
+            "class": "NiagaraSystem",
+            "path": "/PBZVFXPack/VFX/BattleFX/MoYuan/NS_MoYuan_Trail_Charged_001.NS_MoYuan_Trail_Charged_001"
+          },
+          "Scale_37_F42B04134D65F3CA75C7C6865622CBCA": {
+            "$struct": "Vector",
+            "X": 1,
+            "Y": 1,
+            "Z": 1
+          },
+          "Slot_13_982948C746BFFCB86A9C08921A58750C": "TrailStart",
+          "TagRequirementTrails_43_CD5489C64481F5A69D7963BE89C06CCE": [],
+          "WeaponIndex_17_52CE167941DD121BDE2F74AA7C6933B5": 0
+        }
+      },
+      {
+        "key": {
+          "$struct": "GameplayTag",
+          "TagName": "Weapon.Trail.Normal.B"
+        },
+        "value": {
+          "$struct": "WeaponTrailData",
+          "NSParamBool_31_32C4A33F4F7A7BB60F7569BF232FF1AF": [],
+          "NSParamColor_34_51379282497DB7A7ED6392AEBC584B07": [],
+          "NSParamFloat_32_ADC4471F4C2A83D319556F8A8281D764": [],
+          "NSParamVector_33_F13FE1FF46F6E77DDB88F68ED90E5B9B": [],
+          "OnWeapon_11_835713DC43A5B89C575118937864B37D": true,
+          "Particle_18_D6348F8E4FAA4263E62C63AFE8750487": [],
+          "Scale_37_F42B04134D65F3CA75C7C6865622CBCA": {
+            "$struct": "Vector",
+            "X": 1,
+            "Y": 1,
+            "Z": 1
+          },
+          "Slot_13_982948C746BFFCB86A9C08921A58750C": "TrailStart2",
+          "TagRequirementTrails_43_CD5489C64481F5A69D7963BE89C06CCE": [
+            {
+              "$struct": "WeaponTagRequirementTrailData",
+              "NSParamBool_31_32C4A33F4F7A7BB60F7569BF232FF1AF": [],
+              "NSParamColor_34_51379282497DB7A7ED6392AEBC584B07": [],
+              "NSParamFloat_32_ADC4471F4C2A83D319556F8A8281D764": [],
+              "NSParamVector_33_F13FE1FF46F6E77DDB88F68ED90E5B9B": [],
+              "OnWeapon_11_835713DC43A5B89C575118937864B37D": true,
+              "Particle_18_D6348F8E4FAA4263E62C63AFE8750487": {
+                "class": "NiagaraSystem",
+                "path": "/PBZVFXPack/VFX/BattleFX/MoYuan/NS_MoYuan_Trail_Strong_001.NS_MoYuan_Trail_Strong_001"
+              },
+              "Scale_37_F42B04134D65F3CA75C7C6865622CBCA": {
+                "$struct": "Vector",
+                "X": 1,
+                "Y": 1,
+                "Z": 1
+              },
+              "Slot_13_982948C746BFFCB86A9C08921A58750C": "TrailStart2",
+              "TagRequirements_43_CD5489C64481F5A69D7963BE89C06CCE": {
+                "$struct": "GameplayTagRequirements",
+                "IgnoreTags": {
+                  "$struct": "GameplayTagContainer",
+                  "GameplayTags": [
+                    {
+                      "$struct": "GameplayTag",
+                      "TagName": "CharacterState.AbilityState.HeiMoShang.Buff"
+                    }
+                  ],
+                  "ParentTags": [
+                    {
+                      "$struct": "GameplayTag",
+                      "TagName": "CharacterState.AbilityState.HeiMoShang"
+                    },
+                    {
+                      "$struct": "GameplayTag",
+                      "TagName": "CharacterState.AbilityState"
+                    },
+                    {
+                      "$struct": "GameplayTag",
+                      "TagName": "CharacterState"
+                    }
+                  ]
+                },
+                "RequireTags": {
+                  "$struct": "GameplayTagContainer",
+                  "GameplayTags": [],
+                  "ParentTags": []
+                },
+                "TagQuery": {
+                  "$struct": "GameplayTagQuery",
+                  "AutoDescription": "",
+                  "QueryTokenStream": [],
+                  "TagDictionary": [],
+                  "TokenStreamVersion": 0,
+                  "UserDescription": ""
+                }
+              },
+              "WeaponIndex_17_52CE167941DD121BDE2F74AA7C6933B5": 0
+            },
+            {
+              "$struct": "WeaponTagRequirementTrailData",
+              "NSParamBool_31_32C4A33F4F7A7BB60F7569BF232FF1AF": [],
+              "NSParamColor_34_51379282497DB7A7ED6392AEBC584B07": [],
+              "NSParamFloat_32_ADC4471F4C2A83D319556F8A8281D764": [],
+              "NSParamVector_33_F13FE1FF46F6E77DDB88F68ED90E5B9B": [],
+              "OnWeapon_11_835713DC43A5B89C575118937864B37D": true,
+              "Particle_18_D6348F8E4FAA4263E62C63AFE8750487": {
+                "class": "NiagaraSystem",
+                "path": "/PBZVFXPack/VFX/BattleFX/MoYuan/NS_MoYuan_Trail_Charged_001.NS_MoYuan_Trail_Charged_001"
+              },
+              "Scale_37_F42B04134D65F3CA75C7C6865622CBCA": {
+                "$struct": "Vector",
+                "X": 1,
+                "Y": 1,
+                "Z": 1
+              },
+              "Slot_13_982948C746BFFCB86A9C08921A58750C": "TrailStart2",
+              "TagRequirements_43_CD5489C64481F5A69D7963BE89C06CCE": {
+                "$struct": "GameplayTagRequirements",
+                "IgnoreTags": {
+                  "$struct": "GameplayTagContainer",
+                  "GameplayTags": [],
+                  "ParentTags": []
+                },
+                "RequireTags": {
+                  "$struct": "GameplayTagContainer",
+                  "GameplayTags": [
+                    {
+                      "$struct": "GameplayTag",
+                      "TagName": "CharacterState.AbilityState.HeiMoShang.Buff"
+                    }
+                  ],
+                  "ParentTags": [
+                    {
+                      "$struct": "GameplayTag",
+                      "TagName": "CharacterState.AbilityState.HeiMoShang"
+                    },
+                    {
+                      "$struct": "GameplayTag",
+                      "TagName": "CharacterState.AbilityState"
+                    },
+                    {
+                      "$struct": "GameplayTag",
+                      "TagName": "CharacterState"
+                    }
+                  ]
+                },
+                "TagQuery": {
+                  "$struct": "GameplayTagQuery",
+                  "AutoDescription": "",
+                  "QueryTokenStream": [],
+                  "TagDictionary": [],
+                  "TokenStreamVersion": 0,
+                  "UserDescription": ""
+                }
+              },
+              "WeaponIndex_17_52CE167941DD121BDE2F74AA7C6933B5": 0
+            }
+          ],
+          "WeaponIndex_17_52CE167941DD121BDE2F74AA7C6933B5": 0
+        }
+      },
+      {
+        "key": {
+          "$struct": "GameplayTag",
+          "TagName": "Weapon.Trail.Kick.R"
+        },
+        "value": {
+          "$struct": "WeaponTrailData",
+          "NSParamBool_31_32C4A33F4F7A7BB60F7569BF232FF1AF": [],
+          "NSParamColor_34_51379282497DB7A7ED6392AEBC584B07": [],
+          "NSParamFloat_32_ADC4471F4C2A83D319556F8A8281D764": [],
+          "NSParamVector_33_F13FE1FF46F6E77DDB88F68ED90E5B9B": [],
+          "OnWeapon_11_835713DC43A5B89C575118937864B37D": false,
+          "Particle_18_D6348F8E4FAA4263E62C63AFE8750487": {
+            "class": "NiagaraSystem",
+            "path": "/PBZVFXPack/VFX/BattleFX/Weapon/NS_TrailKick_001.NS_TrailKick_001"
+          },
+          "Scale_37_F42B04134D65F3CA75C7C6865622CBCA": {
+            "$struct": "Vector",
+            "X": 1,
+            "Y": 1,
+            "Z": 1
+          },
+          "Slot_13_982948C746BFFCB86A9C08921A58750C": "foot_r_Socket",
+          "TagRequirementTrails_43_CD5489C64481F5A69D7963BE89C06CCE": [],
+          "WeaponIndex_17_52CE167941DD121BDE2F74AA7C6933B5": 0
+        }
+      }
+    ],
+    "TriggerDeviceProperty": {
+      "class": "BlueprintGeneratedClass",
+      "path": "/PBZCombatAsset/Config/DeviceProperties/DP_Resistance_HasBullet_Ultimate.DP_Resistance_HasBullet_Ultimate_C"
+    },
+    "Unarm Shown": true,
+    "Unequip Shown": false,
+    "Weapon Attack Multipliers": [
+      {
+        "key": {
+          "$struct": "GameplayTag",
+          "TagName": "Damage.Attack.Target.PhysicalDamage"
+        },
+        "value": 1.62
+      },
+      {
+        "key": {
+          "$struct": "GameplayTag",
+          "TagName": "Damage.Attack.Target.DeflectAngerDamage"
+        },
+        "value": 0
+      },
+      {
+        "key": {
+          "$struct": "GameplayTag",
+          "TagName": "Damage.Attack.Target.AngerDamage"
+        },
+        "value": 1.2
+      }
+    ],
+    "Weapon Attack Multipliers Normalized": [
+      {
+        "key": {
+          "$struct": "GameplayTag",
+          "TagName": "Damage.Attack.Target.PhysicalDamage"
+        },
+        "value": 1.62
+      },
+      {
+        "key": {
+          "$struct": "GameplayTag",
+          "TagName": "Damage.Attack.Target.DeflectAngerDamage"
+        },
+        "value": 0
+      },
+      {
+        "key": {
+          "$struct": "GameplayTag",
+          "TagName": "Damage.Attack.Target.AngerDamage"
+        },
+        "value": 1.2
+      }
+    ],
+    "Weapon Combos": [
+      {
+        "key": {
+          "class": "InputAction",
+          "path": "/PBZInput/InputActions/IA_AttackL_Press.IA_AttackL_Press"
+        },
+        "value": {
+          "class": "InputActionBinding",
+          "path": "/PBZCombatAsset/ActorData/Players/Hun/Weapon/Tang/AIM_Tang_LightAttack.AIM_Tang_LightAttack"
+        }
+      },
+      {
+        "key": {
+          "class": "InputAction",
+          "path": "/PBZInput/InputActions/IA_AttackH_Press.IA_AttackH_Press"
+        },
+        "value": {
+          "class": "InputActionBinding",
+          "path": "/PBZCombatAsset/ActorData/Players/Hun/Weapon/HeiMoShang/AIM_HeiMoShang_HeavyAttack.AIM_HeiMoShang_HeavyAttack"
+        }
+      }
+    ],
+    "Weapon Equip Tags": {
+      "$struct": "GameplayTagContainer",
+      "GameplayTags": [
+        {
+          "$struct": "GameplayTag",
+          "TagName": "Weapon.Type.HeiMoShang"
+        },
+        {
+          "$struct": "GameplayTag",
+          "TagName": "Bullet.Tag.Feature.ShieldBreakLevel.Normal"
+        },
+        {
+          "$struct": "GameplayTag",
+          "TagName": "Weapon.Type.Global.SingleHanded"
+        }
+      ],
+      "ParentTags": [
+        {
+          "$struct": "GameplayTag",
+          "TagName": "Weapon.Type"
+        },
+        {
+          "$struct": "GameplayTag",
+          "TagName": "weapon"
+        },
+        {
+          "$struct": "GameplayTag",
+          "TagName": "Bullet.Tag.Feature.ShieldBreakLevel"
+        },
+        {
+          "$struct": "GameplayTag",
+          "TagName": "Bullet.Tag.Feature"
+        },
+        {
+          "$struct": "GameplayTag",
+          "TagName": "Bullet.Tag"
+        },
+        {
+          "$struct": "GameplayTag",
+          "TagName": "Bullet"
+        },
+        {
+          "$struct": "GameplayTag",
+          "TagName": "Weapon.Type.Global"
+        }
+      ]
+    },
+    "Weapon Owning Tags": {
+      "$struct": "GameplayTagContainer",
+      "GameplayTags": [],
+      "ParentTags": []
+    },
+    "WeaponExecutionConditions": []
+  },
+  "found": "in memory",
+  "object": {
+    "class": "PBZ_MainWeaponConfig_C",
+    "path": "/PBZCombatAsset/ActorData/Players/Hun/Weapon/HeiMoShang/Weapon_Hun_HeiMoShang_Prologue.Weapon_Hun_HeiMoShang_Prologue"
+  },
+  "types": {
+    "Ability Break Endure Levels": {
+      "owner": "PBZ_MainWeaponConfig_C",
+      "type": "Array"
+    },
+    "Attack Type Mapping": {
+      "owner": "PBZ_MainWeaponConfig_C",
+      "type": "Map"
+    },
+    "Change Armed Ability": {
+      "owner": "PBZ_MainWeaponConfig_C",
+      "type": "Class"
+    },
+    "Change Weapon Abilities": {
+      "owner": "PBZ_MainWeaponConfig_C",
+      "type": "Array"
+    },
+    "Change Weapon Cooldown": {
+      "owner": "PBZ_MainWeaponConfig_C",
+      "type": "Double"
+    },
+    "Deflect Attach Sockets": {
+      "owner": "PBZ_MainWeaponConfig_C",
+      "type": "Array"
+    },
+    "Deflect Attack Types": {
+      "owner": "PBZ_MainWeaponConfig_C",
+      "type": "Map"
+    },
+    "Deflect Materials": {
+      "owner": "PBZ_MainWeaponConfig_C",
+      "type": "Map"
+    },
+    "Display Data": {
+      "owner": "PBZ_MainWeaponConfig_C",
+      "type": "Array"
+    },
+    "Equip Abilities": {
+      "owner": "PBZ_MainWeaponConfig_C",
+      "type": "Array"
+    },
+    "Equip Effects": {
+      "owner": "PBZ_MainWeaponConfig_C",
+      "type": "Array"
+    },
+    "Equip Passive Abilities": {
+      "owner": "PBZ_MainWeaponConfig_C",
+      "type": "Array"
+    },
+    "ExecutionAnims": {
+      "owner": "PBZ_WeaponConfigBase",
+      "type": "Array"
+    },
+    "ExecutionConditions": {
+      "owner": "PBZ_WeaponConfigBase",
+      "type": "Array"
+    },
+    "Linked Anim Layers": {
+      "owner": "PBZ_MainWeaponConfig_C",
+      "type": "Array"
+    },
+    "NativeClass": {
+      "owner": "DataAsset",
+      "type": "Class"
+    },
+    "Owning Abilities": {
+      "owner": "PBZ_MainWeaponConfig_C",
+      "type": "Array"
+    },
+    "Owning Effects": {
+      "owner": "PBZ_MainWeaponConfig_C",
+      "type": "Array"
+    },
+    "Owning Passive Abilities": {
+      "owner": "PBZ_MainWeaponConfig_C",
+      "type": "Array"
+    },
+    "QualityMultiplier": {
+      "owner": "PBZ_WeaponConfigBase",
+      "type": "Float"
+    },
+    "ShachiQualityMultiplier": {
+      "owner": "PBZ_WeaponConfigBase",
+      "type": "Float"
+    },
+    "SoftCollisionConfig": {
+      "owner": "PBZ_WeaponConfigBase",
+      "type": "Object"
+    },
+    "Sounds": {
+      "owner": "PBZ_MainWeaponConfig_C",
+      "type": "Map"
+    },
+    "Trails": {
+      "owner": "PBZ_MainWeaponConfig_C",
+      "type": "Map"
+    },
+    "TriggerDeviceProperty": {
+      "owner": "PBZ_WeaponConfigBase",
+      "type": "Class"
+    },
+    "Unarm Shown": {
+      "owner": "PBZ_MainWeaponConfig_C",
+      "type": "Bool"
+    },
+    "Unequip Shown": {
+      "owner": "PBZ_MainWeaponConfig_C",
+      "type": "Bool"
+    },
+    "Weapon Attack Multipliers": {
+      "owner": "PBZ_MainWeaponConfig_C",
+      "type": "Map"
+    },
+    "Weapon Attack Multipliers Normalized": {
+      "owner": "PBZ_MainWeaponConfig_C",
+      "type": "Map"
+    },
+    "Weapon Combos": {
+      "owner": "PBZ_MainWeaponConfig_C",
+      "type": "Map"
+    },
+    "Weapon Equip Tags": {
+      "owner": "PBZ_MainWeaponConfig_C",
+      "type": "Struct"
+    },
+    "Weapon Owning Tags": {
+      "owner": "PBZ_MainWeaponConfig_C",
+      "type": "Struct"
+    },
+    "WeaponExecutionConditions": {
+      "owner": "PBZ_WeaponConfigBase",
+      "type": "Array"
+    }
+  }
+}

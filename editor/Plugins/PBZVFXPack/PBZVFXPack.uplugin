@@ -1,0 +1,14 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "pak-2c",
+	"FriendlyName": "PBZVFXPack (Mo Yuan Sanguine stand-ins)",
+	"Description": "Content-only stand-in of the game's PBZVFXPack plugin, so the editor can save our config's addresses of the trail systems under /PBZVFXPack/. Never cooked into the mod's pak.",
+	"Category": "MoYuanSanguine",
+	"CreatedBy": "iMean-iZac",
+	"CanContainContent": true,
+	"Installed": false,
+	"Plugins": [
+		{ "Name": "Niagara", "Enabled": true }
+	]
+}

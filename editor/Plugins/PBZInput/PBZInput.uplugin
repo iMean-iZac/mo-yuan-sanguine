@@ -1,0 +1,14 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "pak-2c",
+	"FriendlyName": "PBZInput (Mo Yuan Sanguine stand-ins)",
+	"Description": "Content-only stand-in of the game's PBZInput plugin, so the editor can save our config's addresses of the input actions under /PBZInput/. Never cooked into the mod's pak.",
+	"Category": "MoYuanSanguine",
+	"CreatedBy": "iMean-iZac",
+	"CanContainContent": true,
+	"Installed": false,
+	"Plugins": [
+		{ "Name": "EnhancedInput", "Enabled": true }
+	]
+}
